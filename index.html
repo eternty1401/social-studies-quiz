@@ -122,19 +122,30 @@
   .overlay-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 1001; opacity: 0; visibility: hidden; transition: 0.3s; }
   .overlay-bg.show { opacity: 1; visibility: visible; }
 
-  #pwa-install-banner { position: fixed; bottom: -200px; left: 0; width: 100%; background: rgba(30, 30, 50, 0.95); backdrop-filter: blur(15px); color: #fff; padding: 15px 20px; z-index: 10000; box-shadow: 0 -5px 20px rgba(0,0,0,0.3); border-top: 1px solid rgba(255,255,255,0.1); transition: bottom 0.5s ease; }
-  #pwa-install-banner.show { bottom: 0; }
-  .pwa-content { display: flex; align-items: center; gap: 15px; max-width: 1000px; margin: 0 auto; }
-  .pwa-icon { font-size: 2.5rem; background: rgba(255,255,255,0.1); padding: 10px; border-radius: 15px; }
+  /* بنر نصب PWA (بالای صفحه، کوچک، با حذف خودکار بعد از ۲۰ ثانیه) */
+  #pwa-install-banner {
+    position: fixed; top: 70px; left: 50%;
+    width: calc(100% - 30px); max-width: 380px;
+    transform: translate(-50%, -30px); opacity: 0; visibility: hidden;
+    background: rgba(30, 30, 50, 0.92); backdrop-filter: blur(15px);
+    color: #fff; padding: 10px 14px; border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.15);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    z-index: 10000;
+    transition: transform 0.5s ease, opacity 0.5s ease, visibility 0.5s;
+  }
+  #pwa-install-banner.show { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+  .pwa-content { display: flex; align-items: center; gap: 10px; }
+  .pwa-icon { font-size: 1.4rem; background: rgba(255,255,255,0.1); padding: 6px 8px; border-radius: 10px; }
   .pwa-text { flex: 1; text-align: right; }
-  .pwa-text h3 { font-size: 1.1rem; margin-bottom: 5px; font-weight: 900; }
-  .pwa-text p { font-size: 0.8rem; color: #cbd5e1; }
-  .pwa-actions { display: flex; gap: 10px; }
-  .pwa-btn-primary { background: #34d399; color: #0f172a; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 900; font-family: inherit; cursor: pointer; font-size: 0.9rem; }
+  .pwa-text h3 { font-size: 0.85rem; margin-bottom: 2px; font-weight: 900; }
+  .pwa-text p { font-size: 0.7rem; color: #cbd5e1; line-height: 1.4; }
+  .pwa-actions { display: flex; gap: 6px; }
+  .pwa-btn-primary { background: #34d399; color: #0f172a; border: none; padding: 6px 14px; border-radius: 8px; font-weight: 900; font-family: inherit; cursor: pointer; font-size: 0.78rem; }
   .pwa-btn-primary:hover { background: #fff; }
-  .pwa-btn-secondary { background: transparent; color: #94a3b8; border: 1px solid #475569; padding: 10px 20px; border-radius: 10px; font-weight: bold; font-family: inherit; cursor: pointer; font-size: 0.9rem; }
+  .pwa-btn-secondary { background: transparent; color: #94a3b8; border: 1px solid #475569; padding: 6px 10px; border-radius: 8px; font-family: inherit; cursor: pointer; font-size: 0.78rem; }
   .pwa-btn-secondary:hover { background: rgba(255,255,255,0.1); }
-  #ios-instructions { margin-top: 15px; font-size: 0.85rem; color: #fbbf24; text-align: center; line-height: 1.6; display: none; }
+  #ios-instructions { margin-top: 8px; font-size: 0.72rem; color: #fbbf24; text-align: center; line-height: 1.6; display: none; }
 
   @media(max-width:600px) {
     body { padding: 25px 15px; }
@@ -154,8 +165,6 @@
     .banner-text { text-align: center; }
     .banner-icon { font-size: 3rem; }
     .banner-btn { margin-top: 5px; }
-    .pwa-content { flex-direction: column; text-align: center; gap: 10px; }
-    .pwa-actions { width: 100%; justify-content: center; margin-top: 10px; }
   }
 
   /* ==================================================== */
@@ -260,7 +269,6 @@
             <option value="" disabled selected>مدرسه خود را انتخاب کنید</option>
             <option value="مدرسه حسن بن علی نوشهر کلنگی">مدرسه حسن بن علی نوشهر کلنگی</option>
             <option value="مدرسه حضرت مهدی سرزه">مدرسه حضرت مهدی سرزه</option>
-            <option value="متفرقه">سایر مدارس (متفرقه)</option>
           </select>
           <span class="icon">🏫</span>
           <span class="select-arrow">▼</span>
@@ -681,21 +689,25 @@
     const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
     const hasDismissed = localStorage.getItem('pwa_dismissed') === 'true';
 
+    // نمایش بنر و حذف خودکار آن بعد از ۲۰ ثانیه
+    function showPwaBanner() {
+      pwaBanner.classList.add('show');
+      setTimeout(() => pwaBanner.classList.remove('show'), 20000);
+    }
+
     if (!isStandalone && !hasDismissed) {
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       if (isIOS) {
         setTimeout(() => {
           iosInstructions.style.display = 'block';
           if(pwaInstallBtn) pwaInstallBtn.style.display = 'none';
-          pwaBanner.classList.add('show');
+          showPwaBanner();
         }, 3000);
       } else {
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredPrompt = e;
-          setTimeout(() => {
-            pwaBanner.classList.add('show');
-          }, 3000);
+          setTimeout(showPwaBanner, 3000);
         });
       }
     }
