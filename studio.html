@@ -389,6 +389,7 @@ html,body{height:auto;overflow:visible;background:#fff}
   <div class="seg pdf-seg" id="pdfMode">
     <button type="button" class="on" data-m="crop">✂ برش سؤال</button>
     <button type="button" data-m="edit">✎ ویرایش متن</button>
+    <button type="button" data-m="wm">🧽 واترمارک</button>
     <button type="button" data-m="pan">✋ حرکت</button>
   </div>
   <details class="pdf-help"><summary>راهنما</summary><div>
@@ -416,6 +417,15 @@ html,body{height:auto;overflow:visible;background:#fff}
   </div>
   <div id="pdfActEdit" hidden>
     <div class="pdf-bar"><span class="hint" style="margin:0;flex:1">دور نوشته‌ای که می‌خواهید عوض شود کادر بکشید.</span><button class="btn danger sm" id="pdfEdUndo" type="button">↶ لغو آخرین ویرایش</button></div>
+  </div>
+  <div id="pdfActWm" hidden>
+    <div class="pdf-bar"><span class="hint" style="margin:0;flex:1">دور ناحیه‌ی واترمارک کادر بکشید، یا کل صفحه را انتخاب کنید.</span><button class="btn sm" id="pdfWmPage" type="button">کل صفحه</button><button class="btn danger sm" id="pdfWmUndo" type="button">↶ لغو آخرین</button></div>
+  </div>
+  <div class="pdf-ed" id="pdfWm" hidden>
+    <label class="f"><span>شدت پاک‌کردن (بیشتر = سایه‌های پررنگ‌تر هم پاک می‌شود)</span><input type="range" id="pdfWmLvl" min="110" max="245" step="5" value="185" style="width:100%;accent-color:var(--green)"></label>
+    <label class="f mt"><span>نوع واترمارک</span><select id="pdfWmCol"><option value="0">خاکستری / کم‌رنگ</option><option value="1">رنگی (قرمز، آبی و …) هم پاک شود</option></select></label>
+    <p class="hint" style="margin:6px 0 0">فقط نوشته‌های روشن یا رنگی پاک می‌شوند و متن مشکی سؤال‌ها می‌ماند. اگر متن هم کم‌رنگ شد، شدت را کمتر کنید.</p>
+    <div class="row"><button class="btn" id="pdfWmOk" type="button">✓ اعمال</button><button class="btn ghost" id="pdfWmNo" type="button">انصراف</button></div>
   </div>
   <div class="pdf-ed" id="pdfEd" hidden>
     <label class="f"><span>نوشته‌ی جدید (خالی = فقط پاک شود)</span><input type="text" id="pdfEdText" dir="auto" placeholder="مثلاً: ابراهیم اسحقی" autocomplete="off"></label>
@@ -1041,13 +1051,13 @@ async function pdfRender(){
  if(PI.task){try{PI.task.cancel()}catch(_){}}
  cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
  var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
- PI.sel=null;PI.lines=[];PI.pend=null;$("#pdfEd").hidden=true;pdfOvDraw();
+ PI.sel=null;PI.lines=[];PI.pend=null;PI.pendW=null;$("#pdfEd").hidden=true;$("#pdfWm").hidden=true;pdfOvDraw();
  $("#pdfNum").textContent=toNum(PI.page)+" / "+toNum(PI.total);
  $("#pdfPg").style.width=(PI.zoom*100)+"%";
  PI.task=page.render({canvasContext:ctx,viewport:vp,intent:RMODES[PI.rm].i});
  try{await PI.task.promise}catch(e){return}
  if(tok!==PI.tok)return;
- var ps=PI.patches[PI.page]||[];ps.forEach(function(p){drawPatch(ctx,p)});try{Promise.all(ps.map(function(p){return document.fonts.load((p.bold?"bold ":"")+"20px "+fontFam(p.font),p.text||"ا")})).then(function(){if(tok!==PI.tok)return;ps.forEach(function(p){ctx.putImageData(p.before,p.x,p.y);drawPatch(ctx,p)})})}catch(_){}}
+ var ps=PI.patches[PI.page]||[];ps.forEach(function(p){drawPatch(ctx,p)});try{Promise.all(ps.filter(function(p){return !p.wm}).map(function(p){return document.fonts.load((p.bold?"bold ":"")+"20px "+fontFam(p.font),p.text||"ا")})).then(function(){if(tok!==PI.tok)return;ps.forEach(function(p){if(p.wm)return;ctx.putImageData(p.before,p.x,p.y);drawPatch(ctx,p)})})}catch(_){}}
 function pdfGo(d){var p=PI.page+d;if(p<1||p>PI.total)return;PI.page=p;pdfRender()}
 /* مرز محتوای غیرسفید در ناحیه (sx,sy,sw,sh) به پیکسل */
 function bbox(ctx,sx,sy,sw,sh){
@@ -1110,6 +1120,7 @@ var UF=[];
 function fontFam(f){return '"'+f+'","B Nazanin","Vazirmatn","Noto Naskh Arabic",Tahoma,Arial,sans-serif'}
 function fillFontSel(sel){var el=$("#pdfEdFont"),h="";FONTS.concat(UF.map(function(u){return[u.name,"★ "+u.label]})).forEach(function(f){h+='<option value="'+esc(f[0])+'">'+esc(f[1])+"</option>"});el.innerHTML=h;if(sel)el.value=sel}
 function drawPatch(ctx,p){
+ if(p.wm){wmApply(ctx,p);return}
  ctx.save();ctx.fillStyle=p.bg;ctx.fillRect(p.x,p.y,p.w,p.h);
  var t=String(p.text||"").trim();
  if(t){
@@ -1147,6 +1158,19 @@ function pdfEditPreview(){
  var n=patchNow(),spec=(n.bold?"bold ":"")+"20px "+fontFam(n.font);
  var go=function(){if(!PI.pend)return;ctx.putImageData(p.before,p.r.x,p.r.y);drawPatch(ctx,patchNow())};
  go();try{document.fonts.load(spec,n.text||"ا").then(go)}catch(_){}}
+function wmApply(ctx,p){
+ var im=ctx.getImageData(p.x,p.y,p.w,p.h),d=im.data,thr=p.thr*3,col=!!p.col;
+ for(var i=0;i<d.length;i+=4){var r=d[i],g=d[i+1],b=d[i+2],l=r+g+b,mx=Math.max(r,g,b),mn=Math.min(r,g,b);
+  if(l>=thr||(col&&mx-mn>45&&l>150)){d[i]=d[i+1]=d[i+2]=255}}
+ ctx.putImageData(im,p.x,p.y)}
+function wmCur(){var w=PI.pendW;return{wm:true,x:w.r.x,y:w.r.y,w:w.r.w,h:w.r.h,thr:Number($("#pdfWmLvl").value)||185,col:$("#pdfWmCol").value==="1"}}
+function wmPreview(){var w=PI.pendW;if(!w)return;var ctx=$("#pdfCanvas").getContext("2d");ctx.putImageData(w.before,w.r.x,w.r.y);wmApply(ctx,wmCur())}
+function wmOpen(f){
+ var cv=$("#pdfCanvas"),r=pxRect(f);if(r.w<10||r.h<8){toast("کادر خیلی کوچک است");return}
+ PI.pendW={r:r,before:cv.getContext("2d").getImageData(r.x,r.y,r.w,r.h)};PI.sel=f;pdfOvDraw();
+ $("#pdfWm").classList.toggle("top",f.y>.5&&f.h<.6);$("#pdfWm").hidden=false;wmPreview()}
+function wmCancel(){var w=PI.pendW;if(w)$("#pdfCanvas").getContext("2d").putImageData(w.before,w.r.x,w.r.y);PI.pendW=null;PI.sel=null;$("#pdfWm").hidden=true;pdfOvDraw()}
+function wmCommit(){var w=PI.pendW;if(!w)return;var o=wmCur();o.before=w.before;(PI.patches[PI.page]=PI.patches[PI.page]||[]).push(o);PI.pendW=null;PI.sel=null;$("#pdfWm").hidden=true;pdfOvDraw();toast("✓ واترمارک پاک شد")}
 function pdfEditCancel(){
  var p=PI.pend;if(p){$("#pdfCanvas").getContext("2d").putImageData(p.before,p.r.x,p.r.y)}
  PI.pend=null;PI.sel=null;$("#pdfEd").hidden=true;pdfOvDraw()}
@@ -1159,20 +1183,20 @@ function pdfEditUndo(){
  var l=PI.patches[PI.page]||[],p=l.pop();if(!p){toast("ویرایشی برای لغو نیست");return}
  $("#pdfCanvas").getContext("2d").putImageData(p.before,p.x,p.y);toast("آخرین ویرایش لغو شد")}
 function pdfMode(m){
- if(PI.pend)pdfEditCancel();
+ if(PI.pend)pdfEditCancel();if(PI.pendW)wmCancel();
  PI.mode=m;$$("#pdfMode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)});
- $("#pdfOv").classList.toggle("pan",m==="pan");$("#pdfActCrop").hidden=m!=="crop";$("#pdfActEdit").hidden=m!=="edit";
+ $("#pdfOv").classList.toggle("pan",m==="pan");$("#pdfActCrop").hidden=m!=="crop";$("#pdfActEdit").hidden=m!=="edit";$("#pdfActWm").hidden=m!=="wm";
  PI.sel=null;pdfOvDraw()}
 (function pdfEvents(){
  var ov=$("#pdfOv"),drag=null;
  function pt(e){var r=ov.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),px:e.clientX,py:e.clientY}}
- ov.addEventListener("pointerdown",function(e){if(PI.mode==="pan"||PI.pend)return;e.preventDefault();try{ov.setPointerCapture(e.pointerId)}catch(_){}drag={a:pt(e),b:pt(e),moved:false}});
+ ov.addEventListener("pointerdown",function(e){if(PI.mode==="pan"||PI.pend||PI.pendW)return;e.preventDefault();try{ov.setPointerCapture(e.pointerId)}catch(_){}drag={a:pt(e),b:pt(e),moved:false}});
  ov.addEventListener("pointermove",function(e){if(!drag)return;drag.b=pt(e);if(Math.abs(drag.b.px-drag.a.px)>8||Math.abs(drag.b.py-drag.a.py)>8)drag.moved=true;if(drag.moved)pdfOvDraw(drag)});
  ov.addEventListener("pointerup",function(e){if(!drag)return;var d=drag;drag=null;
   if(d.moved){var x=Math.min(d.a.x,d.b.x),y=Math.min(d.a.y,d.b.y),w=Math.abs(d.a.x-d.b.x),h=Math.abs(d.a.y-d.b.y),f=(w>.01&&h>.003)?{x:x,y:y,w:w,h:h}:null;
-   if(PI.mode==="edit"){if(f)pdfEditOpen(f);else pdfOvDraw()}else{PI.sel=(f&&w>.02)?f:null;pdfOvDraw()}}
+   if(PI.mode==="edit"){if(f)pdfEditOpen(f);else pdfOvDraw()}else if(PI.mode==="wm"){if(f)wmOpen(f);else pdfOvDraw()}else{PI.sel=(f&&w>.02)?f:null;pdfOvDraw()}}
   else if(PI.mode==="crop"){var y2=d.a.y,k=-1;PI.lines.forEach(function(l,i){if(Math.abs(l-y2)<.008)k=i});if(k>=0)PI.lines.splice(k,1);else PI.lines.push(y2);pdfOvDraw()}
-  else{toast("برای ویرایش، دور نوشته‌ی قدیمی کادر بکشید");pdfOvDraw()}});
+  else if(PI.mode==="wm"){toast("دور واترمارک کادر بکشید یا «کل صفحه» را بزنید");pdfOvDraw()}else{toast("برای ویرایش، دور نوشته‌ی قدیمی کادر بکشید");pdfOvDraw()}});
  ov.addEventListener("pointercancel",function(){drag=null;pdfOvDraw()});
  $("#pdfPrev").onclick=function(){pdfGo(-1)};
  $("#pdfNext").onclick=function(){pdfGo(1)};
@@ -1189,6 +1213,11 @@ function pdfMode(m){
  $("#pdfClear").onclick=function(){PI.sel=null;PI.lines=[];pdfOvDraw()};
  $("#pdfUndo").onclick=pdfUndo;
  $("#pdfEdUndo").onclick=pdfEditUndo;
+ $("#pdfWmUndo").onclick=pdfEditUndo;
+ $("#pdfWmPage").onclick=function(){wmOpen({x:0,y:0,w:1,h:1})};
+ $("#pdfWmLvl").addEventListener("input",wmPreview);
+ $("#pdfWmCol").addEventListener("change",wmPreview);
+ $("#pdfWmOk").onclick=wmCommit;$("#pdfWmNo").onclick=wmCancel;
  $("#pdfEdText").addEventListener("input",pdfEditPreview);
  $("#pdfEdSize").addEventListener("input",pdfEditPreview);
  $("#pdfEdAlign").addEventListener("change",pdfEditPreview);
@@ -1207,7 +1236,7 @@ function pdfMode(m){
  $("#pdfEdNo").onclick=pdfEditCancel;
  $("#pdfEdText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();pdfEditCommit()}});
  $("#pdfDone").onclick=function(){
-  if(PI.pend)pdfEditCancel();
+  if(PI.pend)pdfEditCancel();if(PI.pendW)wmCancel();
   $("#pdfModal").classList.remove("open");
   try{if(PI.task)PI.task.cancel()}catch(_){}
   try{if(PI.doc)PI.doc.destroy()}catch(_){}
@@ -1223,7 +1252,7 @@ function pdfMode(m){
   toast("در حال خواندن PDF…");
   try{
    await loadPdfJs();
-   PI.buf=await f.arrayBuffer();PI.rm=0;PI.page=1;PI.zoom=1;PI.added=[];PI.patches={};PI.sel=null;PI.lines=[];PI.pend=null;
+   PI.buf=await f.arrayBuffer();PI.rm=0;PI.page=1;PI.zoom=1;PI.added=[];PI.patches={};PI.sel=null;PI.lines=[];PI.pend=null;PI.pendW=null;
    await pdfOpenDoc();
    pdfMode("crop");pdfCount();$("#pdfModal").classList.add("open");await pdfRender()
   }catch(err){console.error(err);toast("خواندن PDF ناموفق بود؛ اتصال اینترنت یا فایل را بررسی کنید")}})
