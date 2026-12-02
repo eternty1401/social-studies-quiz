@@ -64,6 +64,16 @@
         .loading-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg); display: flex; flex-direction: column; justify-content: center; align-items: center; z-index: 9999; }
         .loader { width: 40px; height: 40px; border: 4px solid var(--border); border-radius: 50%; border-top-color: var(--primary); animation: spin 1s linear infinite; margin-bottom: 16px; }
         @keyframes spin { to { transform: rotate(360deg); } }
+
+        .key-modal { position: fixed; inset: 0; background: rgba(15,23,42,.55); display: none; align-items: center; justify-content: center; z-index: 10000; padding: 16px; }
+        .key-modal.open { display: flex; }
+        .key-box { background: #fff; border-radius: 18px; padding: 24px 20px 18px; width: 100%; max-width: 380px; text-align: center; box-shadow: 0 20px 50px -10px rgba(0,0,0,.4); }
+        .key-box h3 { font-size: 1.15rem; margin-bottom: 8px; color: var(--text); }
+        .key-box p { font-size: .9rem; color: var(--hint); margin-bottom: 18px; line-height: 1.8; }
+        .key-box button { width: 100%; padding: 14px; border: 0; border-radius: 12px; font-family: inherit; font-size: 1rem; font-weight: 800; cursor: pointer; margin-bottom: 10px; }
+        .key-yes { background: var(--success); color: #fff; }
+        .key-no { background: var(--primary); color: #fff; }
+        .key-cancel { background: transparent; color: var(--hint); font-weight: 600 !important; margin-bottom: 0 !important; }
     </style>
 </head>
 <body>
@@ -99,9 +109,19 @@
 
     </div>
 
+    <div class="key-modal" id="key-modal">
+        <div class="key-box">
+            <h3>📋 پاسخنامه هم چاپ شود؟</h3>
+            <p>اگر پاسخنامه را نخواهید، فقط برگه‌ی سؤال‌ها ساخته می‌شود و صفحه‌ی کلید سؤالات نمایش داده نمی‌شود.</p>
+            <button class="key-yes" onclick="chooseKey(true)">✅ بله، پاسخنامه هم باشد</button>
+            <button class="key-no" onclick="chooseKey(false)">🚫 نه، بدون پاسخنامه</button>
+            <button class="key-cancel" onclick="closeKeyModal()">انصراف</button>
+        </div>
+    </div>
+
     <div class="bottom-bar" id="bottom-bar" style="display: none;">
         <!-- متن دکمه با جاوااسکریپت بر اساس نوع آزمون تغییر می‌کند -->
-        <button class="btn-confirm" id="btn-confirm" onclick="submitChanges()">
+        <button class="btn-confirm" id="btn-confirm" onclick="onConfirmClick()">
             ✅ تایید نهایی و کسر ۱ اعتبار
         </button>
     </div>
@@ -214,7 +234,15 @@
             document.getElementById('bottom-bar').style.display = 'block';
         }
 
-        async function submitChanges() {
+        // ⭐ بعد از زدن «تایید نهایی»، برای آزمون چاپی می‌پرسد پاسخنامه می‌خواهید یا نه
+        function onConfirmClick() {
+            if (examData && examData.exam_type === 'online') { submitChanges(true); return; }
+            document.getElementById('key-modal').classList.add('open');
+        }
+        function closeKeyModal() { document.getElementById('key-modal').classList.remove('open'); }
+        function chooseKey(withKey) { closeKeyModal(); submitChanges(withKey); }
+
+        async function submitChanges(withKey = true) {
             const btn = document.getElementById('btn-confirm');
             const originalLabel = btn.innerHTML;
             const reset = () => { btn.disabled = false; btn.innerHTML = originalLabel; };
@@ -290,10 +318,12 @@
                     } else {
                         // اگر آزمون چاپی بود، لینک PDF را باز کن
                         alert('✅ آزمون با موفقیت تایید شد!');
+                        let link = data.final_link;
+                        if (!withKey) link += (link.indexOf('?') >= 0 ? '&' : '?') + 'key=0';
                         if (tg && tg.openLink) {
-                            tg.openLink(data.final_link);
+                            tg.openLink(link);
                         } else {
-                            window.location.href = data.final_link;
+                            window.location.href = link;
                         }
                     }
                     reset();
