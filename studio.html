@@ -181,7 +181,7 @@ input[type=file]{display:none}
 .modal h3{margin:0 0 12px;font:800 19px var(--serif)}
 .modal ol{padding-inline-start:20px;margin:0 0 16px}
 .modal li{margin-bottom:8px}
-.modal>.pdfwin{max-width:1000px;height:94vh;height:94dvh;max-height:94vh;display:flex;flex-direction:column;padding:12px 14px;overflow:hidden}
+.modal>.pdfwin{position:relative;max-width:1000px;height:94vh;height:94dvh;max-height:94vh;display:flex;flex-direction:column;padding:12px 14px;overflow:hidden}
 .pdf-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
 .pdf-top b{font:800 16px var(--serif)}
 .pdf-top .grow{flex:1}
@@ -199,6 +199,18 @@ input[type=file]{display:none}
 .pdf-ov .mk{border:2px solid #2e9b5f;background:rgba(46,155,95,.14)}
 .pdf-ov .mk b{position:absolute;top:2px;inset-inline-start:2px;background:#2e9b5f;color:#fff;font-size:11px;line-height:1.5;padding:0 7px;border-radius:999px}
 .pdf-chk{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2);margin-top:4px;cursor:pointer}
+[hidden]{display:none!important}
+.pdf-seg{margin:2px 0 4px}
+.pdf-seg button{padding:8px 6px;font-size:13px}
+details.pdf-help{margin:2px 0 2px;font-size:12px;color:var(--ink2)}
+details.pdf-help summary{cursor:pointer;font-weight:700;color:var(--green)}
+details.pdf-help div{margin-top:4px;line-height:1.9}
+.pdf-bar .btn{flex:none}
+.pdf-ed{position:absolute;inset-inline:0;bottom:0;background:var(--surf);border-top:1px solid var(--line2);border-radius:18px 18px 0 0;padding:12px 14px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -16px 40px -14px rgba(0,0,0,.45);z-index:5}
+.pdf-ed.top{bottom:auto;top:0;border-radius:0 0 18px 18px;border-top:0;border-bottom:1px solid var(--line2);box-shadow:0 16px 40px -14px rgba(0,0,0,.45)}
+.pdf-ed .row{display:flex;gap:10px;margin-top:10px}
+.pdf-ed .row .btn{flex:1;justify-content:center;padding:10px}
+.pdf-ed input[type=text]{font-size:16px;padding:9px 4px}
 .xp{text-align:center;max-width:420px!important}
 .xp-ico{width:64px;height:64px;margin:4px auto 14px;border-radius:20px;background:var(--green-t);color:var(--green);display:grid;place-items:center;font-size:28px;font-weight:800}
 .xp h3{margin:0 0 8px}
@@ -304,6 +316,7 @@ html,body{height:auto;overflow:visible;background:#fff}
     <div class="sec-b">
       <label class="pick" for="logoFile" id="logoPick"></label>
       <input type="file" id="logoFile" accept=".jpg,.jpeg,.png,image/jpeg,image/png">
+      <div id="hdrImg"></div>
       <div id="lanes"></div>
     </div>
   </section>
@@ -372,21 +385,46 @@ html,body{height:auto;overflow:visible;background:#fff}
 </div></div>
 
 <div class="modal" id="pdfModal"><div class="pdfwin">
-  <div class="pdf-top"><b>برش سؤال‌ها از PDF</b><span class="grow"></span><span class="pdf-cnt">برش‌ها: <strong id="pdfCnt">۰</strong></span><button class="btn sm" id="pdfDone" type="button">پایان</button></div>
-  <p class="hint" style="margin:0">با کشیدن (موس یا انگشت) دور یک سؤال کادر قرمز بکشید و «افزودن کادر» را بزنید. برای برش سریع، بین سؤال‌ها یک‌بار ضربه بزنید تا خط جداکننده‌ی آبی بیفتد و بعد «ساخت سؤال از خطوط» را بزنید (با n خط، n−۱ سؤال ساخته می‌شود؛ برای محدود کردن عرض، اول یک کادر بکشید). با «حرکت» می‌توانید صفحه را بدون برش جابجا کنید.</p>
+  <div class="pdf-top"><b>کار با PDF</b><span class="grow"></span><span class="pdf-cnt">برش‌ها: <strong id="pdfCnt">۰</strong></span><button class="btn sm" id="pdfDone" type="button">پایان</button></div>
+  <div class="seg pdf-seg" id="pdfMode">
+    <button type="button" class="on" data-m="crop">✂ برش سؤال</button>
+    <button type="button" data-m="edit">✎ ویرایش متن</button>
+    <button type="button" data-m="pan">✋ حرکت</button>
+  </div>
+  <details class="pdf-help"><summary>راهنما</summary><div>
+    <b>ویرایش متن:</b> دور نوشته‌ی قدیمی (مثلاً نام طراح) کادر بکشید، نوشته‌ی جدید را تایپ کنید و «اعمال» بزنید.<br>
+    <b>برش سؤال:</b> دور یک سؤال کادر بکشید و «افزودن کادر» را بزنید؛ یا بین سؤال‌ها ضربه بزنید تا خط آبی بیفتد و «ساخت سؤال از خطوط» (n خط = n−۱ سؤال). برای محدود کردن عرض، اول یک کادر بکشید.<br>
+    <b>سربرگ:</b> اول متن‌های سربرگ را ویرایش کنید، بعد دور کل سربرگ کادر بکشید و «ثبت به‌عنوان سربرگ» را بزنید.<br>
+    <b>حرکت:</b> برای جابجا کردن صفحه بدون کشیدن کادر.<br>
+    اگر نوشته‌های فارسی به‌هم ریخته دیده شد، «روش نمایش» را عوض کنید.
+  </div></details>
   <div class="pdf-bar">
-    <button class="btn ghost sm" id="pdfPrev" type="button">صفحه‌ی قبل</button><span class="mid" id="pdfNum"></span><button class="btn ghost sm" id="pdfNext" type="button">صفحه‌ی بعد</button>
-    <button class="btn ghost sm" id="pdfZm" type="button">− کوچک</button><button class="btn ghost sm" id="pdfZp" type="button">+ بزرگ</button><button class="btn ghost sm" id="pdfPan" type="button">✋ حرکت</button>
+    <button class="btn ghost sm" id="pdfPrev" type="button">قبلی</button><span class="mid" id="pdfNum"></span><button class="btn ghost sm" id="pdfNext" type="button">بعدی</button>
+    <button class="btn ghost sm" id="pdfZm" type="button">− کوچک</button><button class="btn ghost sm" id="pdfZp" type="button">+ بزرگ</button><button class="btn ghost sm" id="pdfRm" type="button">🔤 روش نمایش</button>
   </div>
   <div class="pdf-scroll" id="pdfScroll"><div class="pdf-pg" id="pdfPg"><canvas id="pdfCanvas"></canvas><div class="pdf-ov" id="pdfOv"></div></div></div>
-  <div class="pdf-bar">
-    <button class="btn sm" id="pdfAddRect" type="button">✓ افزودن کادر</button>
-    <button class="btn sm" id="pdfAddLines" type="button">✓ ساخت سؤال از خطوط</button>
-    <button class="btn ghost sm" id="pdfAddPage" type="button">کل صفحه</button>
-    <button class="btn ghost sm" id="pdfClear" type="button">پاک‌کردن کادر و خطوط</button>
-    <button class="btn danger sm" id="pdfUndo" type="button">↶ لغو آخرین برش</button>
+  <div id="pdfActCrop">
+    <div class="pdf-bar">
+      <button class="btn sm" id="pdfAddRect" type="button">✓ افزودن کادر</button>
+      <button class="btn sm" id="pdfAddLines" type="button">✓ ساخت سؤال از خطوط</button>
+      <button class="btn sm" id="pdfHdr" type="button">★ ثبت به‌عنوان سربرگ</button>
+      <button class="btn ghost sm" id="pdfAddPage" type="button">کل صفحه</button>
+      <button class="btn ghost sm" id="pdfClear" type="button">پاک‌کردن کادر و خطوط</button>
+      <button class="btn danger sm" id="pdfUndo" type="button">↶ لغو آخرین برش</button>
+    </div>
+    <label class="pdf-chk"><input type="checkbox" id="pdfNoNum" checked> شماره‌ی سؤال داخل تصویر هست؛ شماره‌ی ردیف جدول نمایش داده نشود</label>
   </div>
-  <label class="pdf-chk"><input type="checkbox" id="pdfNoNum" checked> شماره‌ی سؤال داخل تصویر هست؛ شماره‌ی ردیف جدول نمایش داده نشود</label>
+  <div id="pdfActEdit" hidden>
+    <div class="pdf-bar"><span class="hint" style="margin:0;flex:1">دور نوشته‌ای که می‌خواهید عوض شود کادر بکشید.</span><button class="btn danger sm" id="pdfEdUndo" type="button">↶ لغو آخرین ویرایش</button></div>
+  </div>
+  <div class="pdf-ed" id="pdfEd" hidden>
+    <label class="f"><span>نوشته‌ی جدید (خالی = فقط پاک شود)</span><input type="text" id="pdfEdText" dir="auto" placeholder="مثلاً: ابراهیم اسحقی" autocomplete="off"></label>
+    <div class="g2 mt">
+      <label class="f"><span>ترازبندی</span><select id="pdfEdAlign"><option value="right">راست</option><option value="center">وسط</option><option value="left">چپ</option></select></label>
+      <label class="f"><span>اندازه‌ی خط (درصد)</span><input type="number" id="pdfEdSize" value="100" min="40" max="200" step="10" inputmode="numeric"></label>
+    </div>
+    <div class="row"><button class="btn" id="pdfEdOk" type="button">✓ اعمال</button><button class="btn ghost" id="pdfEdNo" type="button">انصراف</button></div>
+  </div>
 </div></div>
 
 <div class="toast" id="toast"></div>
@@ -408,7 +446,7 @@ var S,openQ=null,dragId=null,saveT=null;
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 function uid(){return Math.random().toString(36).slice(2,10)}
-function def(){return{theme:"",logo:"",header:[],questions:[],settings:{showHeader:"yes",seal:"no",font:"BNazanin",paper:"A4",orient:"portrait",lang:"fa",dirMode:"normal",digits:"fa",showScore:"yes",showTotal:"yes",key:"no",colRow:"",colQ:"",colScore:"",thSize:12,endText:"",endSize:12}}}
+function def(){return{theme:"",logo:"",headerImg:"",header:[],questions:[],settings:{showHeader:"yes",seal:"no",font:"BNazanin",paper:"A4",orient:"portrait",lang:"fa",dirMode:"normal",digits:"fa",showScore:"yes",showTotal:"yes",key:"no",colRow:"",colQ:"",colScore:"",thSize:12,endText:"",endSize:12}}}
 function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function isEn(){return S.settings.lang==="en"}
 function toNum(n){var s=String(n),fa="۰۱۲۳۴۵۶۷۸۹",o="";for(var i=0;i<s.length;i++){var c=s.charAt(i),d="0123456789".indexOf(c),f=fa.indexOf(c);if(S.settings.digits==="fa")o+=d>-1?fa.charAt(d):c;else o+=f>-1?String(f):c}return o}
@@ -447,7 +485,7 @@ function adopt(d,silent){
   if(d.settings){var o=d.settings,m={showHeader:"showHeader",seal:"seal",font:"font",paperSize:"paper",orientation:"orient",showScore:"showScore",colRowTitle:"colRow",colQuestionTitle:"colQ",colScoreTitle:"colScore",tableHeaderFontSize:"thSize",numLang:"digits",showTotal:"showTotal",endText:"endText",endTextSize:"endSize",examLang:"lang"};for(var k in m)if(o[k]!==undefined)n.settings[m[k]]=o[k]}
  }else{
   if(d.settings)for(var k2 in n.settings)if(d.settings[k2]!==undefined)n.settings[k2]=d.settings[k2];
-  n.logo=d.logo||"";n.theme=d.theme||"";
+  n.logo=d.logo||"";n.headerImg=d.headerImg||"";n.theme=d.theme||"";
   n.header=(d.header||[]).map(function(h){return{id:h.id||uid(),side:h.side||"right",label:h.label||"",value:h.value||""}});
   n.questions=(d.questions||[]).map(function(q){q.id=q.id||uid();return norm(q)});
  }
@@ -459,6 +497,7 @@ function paperDim(){var d=DIMS[S.settings.paper]||DIMS.A4;return S.settings.orie
 function hasLatin(s){return /[A-Za-z]/.test(String(s||""))}
 function headerHTML(en,dir,al){
  var st=S.settings;if(st.showHeader==="no")return"";
+ if(S.headerImg)return'<div style="margin-bottom:10px"><img src="'+S.headerImg+'" style="display:block;width:100%;height:auto" alt=""></div>';
  var seal=st.seal==="yes",logo=!!S.logo;
  if(!S.header.length&&!seal&&!logo)return"";
  var L=[],C=[],R=[];S.header.forEach(function(h){(h.side==="left"?L:h.side==="center"?C:R).push(h)});
@@ -644,6 +683,7 @@ function renderQuestions(){
  $("#qList").innerHTML=h}
 function renderTiles(){$("#tiles").innerHTML=Object.keys(TYPES).filter(function(k){return k!=="pdfq"}).map(function(k){return'<button class="tile" data-add="'+k+'"><b>'+TYPES[k].i+"</b>"+TYPES[k].n+"</button>"}).join("")}
 function renderHeader(){
+ $("#hdrImg").innerHTML=S.headerImg?'<div class="pvimg" style="margin-bottom:10px"><img src="'+S.headerImg+'" alt=""></div><p class="hint">سربرگ از روی PDF ساخته شده است. برای برگشت به سربرگ متنیِ پایین، آن را حذف کنید.</p><button class="btn danger sm" type="button" id="hdrImgDel">حذف سربرگ تصویری</button>':"";
  var lanes=[["right","سمت راست"],["center","وسط"],["left","سمت چپ"]];
  $("#lanes").innerHTML=lanes.map(function(l){var items=S.header.filter(function(h){return h.side===l[0]});
   return'<div class="lane"><div class="lane-h"><b>'+l[1]+"</b><em>"+toNum(items.length)+'</em><button class="btn ghost sm" data-hadd="'+l[0]+'">＋ آیتم</button></div>'+(items.length?items.map(function(h){return'<div class="hrow" data-h="'+h.id+'"><label class="f"><span>عنوان</span><input type="text" data-hf="label" placeholder="مثلاً نام درس" value="'+esc(h.label)+'"></label><label class="f"><span>مقدار</span><input type="text" data-hf="value" placeholder="مثلاً مطالعات اجتماعی" value="'+esc(h.value)+'"></label><button class="x" data-hdel="'+h.id+'" title="حذف">✕</button></div>'}).join(""):'<p class="hint">آیتمی نیست</p>')+"</div>"}).join("");
@@ -731,6 +771,7 @@ $("#lanes").addEventListener("click",function(e){
 $("#logoFile").addEventListener("change",function(e){readImg(e.target.files[0],function(d){if(!d)return;S.logo=d;renderHeader();renderPaper();save();toast("لوگو اضافه شد")});e.target.value=""});
 $("#logoPick").addEventListener("click",function(e){if(e.target.id==="logoDel"||e.target.closest("#logoDel")){e.preventDefault();S.logo="";renderHeader();renderPaper();save()}});
 
+$("#hdrImg").addEventListener("click",function(e){if(e.target.id==="hdrImgDel"){S.headerImg="";renderHeader();renderPaper();save();toast("سربرگ تصویری حذف شد")}});
 $$("[data-set]").forEach(function(el){
  var h=function(){var k=el.dataset.set,v=el.value;S.settings[k]=(k==="thSize"||k==="endSize")?(Number(v)||12):v;
   if(k==="lang"){S.settings.digits=v==="en"?"en":"fa";renderSettings();renderHeader();renderQuestions()}
@@ -785,7 +826,7 @@ var XP_MAX=380000;
 async function buildToken(){
  var d=JSON.parse(JSON.stringify(S)),tok=await pack(d);
  if(tok.length>XP_MAX){
-  if(d.logo)d.logo=await shrink(d.logo,300,.6);
+  if(d.logo)d.logo=await shrink(d.logo,300,.6);if(d.headerImg)d.headerImg=await shrink(d.headerImg,900,.62);
   for(var i=0;i<d.questions.length;i++){var qq=d.questions[i],pq=qq.type==="pdfq",im=qq.images||[];for(var k=0;k<im.length;k++)im[k]=await shrink(im[k],pq?900:520,pq?.62:.55)}
   tok=await pack(d)}
  return tok.length>XP_MAX?null:tok}
@@ -830,7 +871,7 @@ function imgSize(src){return new Promise(function(res){var i=new Image();i.onloa
 async function exportWord(){
  try{
   var st=S.settings,en=isEn(),rtl=!en,font=st.font==="BNazanin"?"B Nazanin":st.font;
-  if(!S.questions.length&&!S.header.length&&!S.logo){toast("ابتدا سربرگ یا سؤال اضافه کنید");return}
+  if(!S.questions.length&&!S.header.length&&!S.logo&&!S.headerImg){toast("ابتدا سربرگ یا سؤال اضافه کنید");return}
   var land=st.orient==="landscape",pw={A4:11906,A5:8391,Letter:12240}[st.paper]||11906,ph={A4:16838,A5:11906,Letter:15840}[st.paper]||16838;
   if(land){var t=pw;pw=ph;ph=t}
   var mg=680,CW=pw-2*mg,media=[],rels=[],imgN=0;
@@ -867,7 +908,8 @@ async function exportWord(){
   var body="";
   var L=[],C=[],R=[];S.header.forEach(function(h){(h.side==="left"?L:h.side==="center"?C:R).push(h)});
   var seal=st.seal==="yes";
-  if(st.showHeader!=="no"&&(S.header.length||seal||S.logo)){
+  if(st.showHeader!=="no"&&S.headerImg){body+=para(await imgRun(S.headerImg,690,690),{jc:"center"})+para("",{after:60})}
+  else if(st.showHeader!=="no"&&(S.header.length||seal||S.logo)){
    var lane=function(arr,center){var x=arr.map(function(h){var l=h.label||"",v=h.value||"";return para((l?run(l+(v?": ":""),{b:1,sz:14}):"")+run(v,{sz:14}),{jc:center?"center":null})}).join("");if(center&&seal)x+=para(run(en?"School Seal":"محل مهر مدرسه",{sz:11}),{jc:"center"});return x||para("")};
    var lanes=rtl?[[R,0],[C,1],[L,0]]:[[L,0],[C,1],[R,0]];
    lanes=lanes.filter(function(x){return x[0].length||(x[1]&&seal)});
@@ -963,8 +1005,10 @@ function zip(entries){
  chunks.push(new Uint8Array([0x50,0x4b,5,6,0,0,0,0].concat(u16(entries.length),u16(entries.length),u32(cs),u32(off),u16(0))));
  return new Blob(chunks,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
 
-/* ---------- بارگذاری PDF و برش سؤال‌ها ---------- */
-var PI={doc:null,page:1,total:0,zoom:1,pan:false,sel:null,lines:[],added:[],tok:0,task:null};
+/* ---------- بارگذاری PDF، ویرایش متن و برش سؤال‌ها ---------- */
+var PI={doc:null,buf:null,rm:0,page:1,total:0,zoom:1,mode:"crop",sel:null,lines:[],added:[],patches:{},tok:0,task:null,pend:null};
+/* روش‌های نمایش: اگر حروف فارسی به‌هم ریخته بود، روش بعدی را امتحان کنید */
+var RMODES=[{o:{disableFontFace:true},i:"display"},{o:{disableFontFace:false},i:"display"},{o:{disableFontFace:true},i:"print"}];
 function loadPdfJs(){return new Promise(function(res,rej){
  if(window.pdfjsLib){res();return}
  var s=document.createElement("script");s.src=PDFJS_URL;
@@ -978,19 +1022,25 @@ function pdfOvDraw(drag){
  if(PI.sel)h+='<div class="sl" style="left:'+PI.sel.x*100+"%;top:"+PI.sel.y*100+"%;width:"+PI.sel.w*100+"%;height:"+PI.sel.h*100+'%"></div>';
  if(drag){var x=Math.min(drag.a.x,drag.b.x),y=Math.min(drag.a.y,drag.b.y);h+='<div class="dg" style="left:'+x*100+"%;top:"+y*100+"%;width:"+Math.abs(drag.a.x-drag.b.x)*100+"%;height:"+Math.abs(drag.a.y-drag.b.y)*100+'%"></div>'}
  $("#pdfOv").innerHTML=h}
+async function pdfOpenDoc(){
+ if(PI.doc){try{await PI.doc.destroy()}catch(_){}PI.doc=null}
+ var m=RMODES[PI.rm],o=Object.assign({data:PI.buf.slice(0)},m.o);
+ PI.doc=await window.pdfjsLib.getDocument(o).promise;PI.total=PI.doc.numPages;if(PI.page>PI.total)PI.page=PI.total}
 async function pdfRender(){
  var tok=++PI.tok,page=await PI.doc.getPage(PI.page);if(tok!==PI.tok)return;
  var base=page.getViewport({scale:1}),sc=Math.max(1,Math.min(2.5,1100/base.width)),vp=page.getViewport({scale:sc}),cv=$("#pdfCanvas");
  if(PI.task){try{PI.task.cancel()}catch(_){}}
  cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
  var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
- PI.sel=null;PI.lines=[];pdfOvDraw();
+ PI.sel=null;PI.lines=[];PI.pend=null;$("#pdfEd").hidden=true;pdfOvDraw();
  $("#pdfNum").textContent=toNum(PI.page)+" / "+toNum(PI.total);
  $("#pdfPg").style.width=(PI.zoom*100)+"%";
- PI.task=page.render({canvasContext:ctx,viewport:vp});
- try{await PI.task.promise}catch(e){}}
+ PI.task=page.render({canvasContext:ctx,viewport:vp,intent:RMODES[PI.rm].i});
+ try{await PI.task.promise}catch(e){return}
+ if(tok!==PI.tok)return;
+ (PI.patches[PI.page]||[]).forEach(function(p){drawPatch(ctx,p)})}
 function pdfGo(d){var p=PI.page+d;if(p<1||p>PI.total)return;PI.page=p;pdfRender()}
-/* مرز محتوای غیرسفید در ناحیه‌ی (sx,sy,sw,sh) به پیکسل */
+/* مرز محتوای غیرسفید در ناحیه (sx,sy,sw,sh) به پیکسل */
 function bbox(ctx,sx,sy,sw,sh){
  var d=ctx.getImageData(sx,sy,sw,sh).data,x0=sw,x1=-1,y0=sh,y1=-1;
  for(var y=0;y<sh;y++){var row=y*sw*4;for(var x=0;x<sw;x++){var i=row+x*4;if(d[i]+d[i+1]+d[i+2]<660){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}
@@ -1000,7 +1050,7 @@ function pxRect(f){var cv=$("#pdfCanvas"),W=cv.width,H=cv.height,sx=Math.max(0,M
 function cutOut(x,y,w,h){
  var cv=$("#pdfCanvas"),c=document.createElement("canvas");c.width=w;c.height=h;
  var x2=c.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,w,h);x2.drawImage(cv,x,y,w,h,0,0,w,h);
- return{url:c.toDataURL("image/jpeg",.82),wFrac:w/cv.width,box:{x:x/cv.width,y:y/cv.height,w:w/cv.width,h:h/cv.height}}}
+ return{url:c.toDataURL("image/jpeg",.84),wFrac:w/cv.width,box:{x:x/cv.width,y:y/cv.height,w:w/cv.width,h:h/cv.height}}}
 function addCrop(c){
  var q=newQ("pdfq");q.images=[c.url];q.imgCols=1;q.imgLine="no";q.imageAlign="center";q.imagePos="below";
  q.imageWidth=Math.max(60,Math.min(628,Math.round(c.wFrac*794)));q.noNum=$("#pdfNoNum").checked;
@@ -1033,35 +1083,102 @@ function pdfUndo(){
  var a=PI.added.pop();if(!a){toast("برشی برای لغو نیست");return}
  S.questions=S.questions.filter(function(q){return q.id!==a.id});if(openQ===a.id)openQ=null;
  renderQuestions();renderPaper();save();pdfCount();pdfOvDraw();toast("آخرین برش لغو شد")}
+/* ثبت ناحیه‌ی انتخاب‌شده به‌عنوان سربرگ برگه */
+function pdfSetHeader(){
+ if(!PI.sel){toast("اول دور کل سربرگ کادر بکشید");return}
+ var cv=$("#pdfCanvas"),r=pxRect(PI.sel),b=bbox(cv.getContext("2d"),r.x,r.y,r.w,r.h);
+ if(!b){toast("ناحیه‌ی انتخاب‌شده خالی است");return}
+ var p=3,x0=Math.max(0,b.x-p),y0=Math.max(0,b.y-p),x1=Math.min(cv.width,b.x+b.w+p),y1=Math.min(cv.height,b.y+b.h+p);
+ S.headerImg=cutOut(x0,y0,x1-x0,y1-y0).url;
+ PI.sel=null;pdfOvDraw();renderHeader();renderPaper();save();toast("✓ سربرگ از روی PDF ثبت شد")}
+/* ---- ویرایش متن روی صفحه: ناحیه را با رنگ پس‌زمینه پاک می‌کند و نوشته‌ی جدید را می‌گذارد ---- */
+function sampleBg(ctx,r){
+ var best=null,pts=[[r.x+1,r.y+1],[r.x+r.w-2,r.y+1],[r.x+1,r.y+r.h-2],[r.x+r.w-2,r.y+r.h-2]];
+ pts.forEach(function(p){var d=ctx.getImageData(p[0],p[1],1,1).data,l=d[0]+d[1]+d[2];if(!best||l>best.l)best={l:l,c:"rgb("+d[0]+","+d[1]+","+d[2]+")"}});
+ return best.c}
+function drawPatch(ctx,p){
+ ctx.save();ctx.fillStyle=p.bg;ctx.fillRect(p.x,p.y,p.w,p.h);
+ var t=String(p.text||"").trim();
+ if(t){
+  var fam='"B Nazanin","Vazirmatn","Noto Naskh Arabic",Tahoma,Arial,sans-serif',pad=Math.max(3,p.h*.1),size=Math.max(6,p.h*.72*(p.k||1)),mw=p.w-2*pad;
+  ctx.font=size+"px "+fam;
+  var tw=ctx.measureText(t).width;if(tw>mw&&mw>0){size=Math.max(6,size*mw/tw);ctx.font=size+"px "+fam}
+  ctx.fillStyle="#000";ctx.textBaseline="middle";ctx.direction=hasFa(t)?"rtl":"ltr";
+  var x,al=p.al||"right";
+  if(al==="center"){ctx.textAlign="center";x=p.x+p.w/2}else if(al==="left"){ctx.textAlign="left";x=p.x+pad}else{ctx.textAlign="right";x=p.x+p.w-pad}
+  ctx.fillText(t,x,p.y+p.h/2)}
+ ctx.restore()}
+function patchNow(){var p=PI.pend;return{x:p.r.x,y:p.r.y,w:p.r.w,h:p.r.h,bg:p.bg,text:$("#pdfEdText").value,al:$("#pdfEdAlign").value,k:(Number($("#pdfEdSize").value)||100)/100}}
+function pdfEditOpen(f){
+ var cv=$("#pdfCanvas"),r=pxRect(f);
+ if(r.w<10||r.h<8){toast("کادر خیلی کوچک است");return}
+ var ctx=cv.getContext("2d");
+ PI.pend={r:r,before:ctx.getImageData(r.x,r.y,r.w,r.h),bg:sampleBg(ctx,r)};
+ PI.sel=f;pdfOvDraw();
+ $("#pdfEdText").value="";$("#pdfEdSize").value=100;
+ $("#pdfEd").classList.toggle("top",f.y>.5);$("#pdfEd").hidden=false;
+ pdfEditPreview();setTimeout(function(){try{$("#pdfEdText").focus()}catch(_){}},60)}
+function pdfEditPreview(){
+ var p=PI.pend;if(!p)return;var ctx=$("#pdfCanvas").getContext("2d");
+ ctx.putImageData(p.before,p.r.x,p.r.y);drawPatch(ctx,patchNow())}
+function pdfEditCancel(){
+ var p=PI.pend;if(p){$("#pdfCanvas").getContext("2d").putImageData(p.before,p.r.x,p.r.y)}
+ PI.pend=null;PI.sel=null;$("#pdfEd").hidden=true;pdfOvDraw()}
+function pdfEditCommit(){
+ var p=PI.pend;if(!p)return;
+ var o=patchNow();o.before=p.before;
+ (PI.patches[PI.page]=PI.patches[PI.page]||[]).push(o);
+ PI.pend=null;PI.sel=null;$("#pdfEd").hidden=true;pdfOvDraw();toast("✓ ویرایش اعمال شد")}
+function pdfEditUndo(){
+ var l=PI.patches[PI.page]||[],p=l.pop();if(!p){toast("ویرایشی برای لغو نیست");return}
+ $("#pdfCanvas").getContext("2d").putImageData(p.before,p.x,p.y);toast("آخرین ویرایش لغو شد")}
+function pdfMode(m){
+ if(PI.pend)pdfEditCancel();
+ PI.mode=m;$$("#pdfMode button").forEach(function(b){b.classList.toggle("on",b.dataset.m===m)});
+ $("#pdfOv").classList.toggle("pan",m==="pan");$("#pdfActCrop").hidden=m!=="crop";$("#pdfActEdit").hidden=m!=="edit";
+ PI.sel=null;pdfOvDraw()}
 (function pdfEvents(){
  var ov=$("#pdfOv"),drag=null;
  function pt(e){var r=ov.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),px:e.clientX,py:e.clientY}}
- ov.addEventListener("pointerdown",function(e){if(PI.pan)return;e.preventDefault();try{ov.setPointerCapture(e.pointerId)}catch(_){}drag={a:pt(e),b:pt(e),moved:false}});
+ ov.addEventListener("pointerdown",function(e){if(PI.mode==="pan"||PI.pend)return;e.preventDefault();try{ov.setPointerCapture(e.pointerId)}catch(_){}drag={a:pt(e),b:pt(e),moved:false}});
  ov.addEventListener("pointermove",function(e){if(!drag)return;drag.b=pt(e);if(Math.abs(drag.b.px-drag.a.px)>8||Math.abs(drag.b.py-drag.a.py)>8)drag.moved=true;if(drag.moved)pdfOvDraw(drag)});
  ov.addEventListener("pointerup",function(e){if(!drag)return;var d=drag;drag=null;
-  if(d.moved){var x=Math.min(d.a.x,d.b.x),y=Math.min(d.a.y,d.b.y),w=Math.abs(d.a.x-d.b.x),h=Math.abs(d.a.y-d.b.y);PI.sel=(w>.02&&h>.005)?{x:x,y:y,w:w,h:h}:null}
-  else{var y2=d.a.y,k=-1;PI.lines.forEach(function(l,i){if(Math.abs(l-y2)<.008)k=i});if(k>=0)PI.lines.splice(k,1);else PI.lines.push(y2)}
-  pdfOvDraw()});
+  if(d.moved){var x=Math.min(d.a.x,d.b.x),y=Math.min(d.a.y,d.b.y),w=Math.abs(d.a.x-d.b.x),h=Math.abs(d.a.y-d.b.y),f=(w>.01&&h>.003)?{x:x,y:y,w:w,h:h}:null;
+   if(PI.mode==="edit"){if(f)pdfEditOpen(f);else pdfOvDraw()}else{PI.sel=(f&&w>.02)?f:null;pdfOvDraw()}}
+  else if(PI.mode==="crop"){var y2=d.a.y,k=-1;PI.lines.forEach(function(l,i){if(Math.abs(l-y2)<.008)k=i});if(k>=0)PI.lines.splice(k,1);else PI.lines.push(y2);pdfOvDraw()}
+  else{toast("برای ویرایش، دور نوشته‌ی قدیمی کادر بکشید");pdfOvDraw()}});
  ov.addEventListener("pointercancel",function(){drag=null;pdfOvDraw()});
  $("#pdfPrev").onclick=function(){pdfGo(-1)};
  $("#pdfNext").onclick=function(){pdfGo(1)};
  $("#pdfZp").onclick=function(){PI.zoom=Math.min(3,PI.zoom+.5);$("#pdfPg").style.width=PI.zoom*100+"%"};
  $("#pdfZm").onclick=function(){PI.zoom=Math.max(1,PI.zoom-.5);$("#pdfPg").style.width=PI.zoom*100+"%"};
- $("#pdfPan").onclick=function(){PI.pan=!PI.pan;ov.classList.toggle("pan",PI.pan);this.textContent=PI.pan?"✂ برش":"✋ حرکت"};
+ $("#pdfMode").addEventListener("click",function(e){var b=e.target.closest("button[data-m]");if(b)pdfMode(b.dataset.m)});
+ $("#pdfRm").onclick=async function(){
+  PI.rm=(PI.rm+1)%RMODES.length;toast("روش نمایش "+toNum(PI.rm+1)+" از "+toNum(RMODES.length));
+  try{await pdfOpenDoc();await pdfRender()}catch(err){console.error(err);toast("این روش نمایش اجرا نشد")}};
  $("#pdfAddRect").onclick=pdfAddRect;
  $("#pdfAddLines").onclick=pdfAddLines;
  $("#pdfAddPage").onclick=pdfAddPage;
+ $("#pdfHdr").onclick=pdfSetHeader;
  $("#pdfClear").onclick=function(){PI.sel=null;PI.lines=[];pdfOvDraw()};
  $("#pdfUndo").onclick=pdfUndo;
+ $("#pdfEdUndo").onclick=pdfEditUndo;
+ $("#pdfEdText").addEventListener("input",pdfEditPreview);
+ $("#pdfEdSize").addEventListener("input",pdfEditPreview);
+ $("#pdfEdAlign").addEventListener("change",pdfEditPreview);
+ $("#pdfEdOk").onclick=pdfEditCommit;
+ $("#pdfEdNo").onclick=pdfEditCancel;
+ $("#pdfEdText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();pdfEditCommit()}});
  $("#pdfDone").onclick=function(){
+  if(PI.pend)pdfEditCancel();
   $("#pdfModal").classList.remove("open");
   try{if(PI.task)PI.task.cancel()}catch(_){}
   try{if(PI.doc)PI.doc.destroy()}catch(_){}
-  PI.doc=null;
-  if(PI.added.length){
-   $("#secQ").classList.remove("closed");openQ=null;renderQuestions();renderPaper();save();
-   try{var big=JSON.stringify(S).length>4300000;if(big)toast("حجم تصاویر زیاد است؛ بهتر است همین حالا خروجی بگیرید")}catch(_){}
-   var f=$("#qList .qc");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}}
+  PI.doc=null;PI.buf=null;
+  $("#secQ").classList.remove("closed");$("#secHeader").classList.remove("closed");
+  openQ=null;renderQuestions();renderHeader();renderPaper();save();
+  try{if(JSON.stringify(S).length>4300000)toast("حجم تصاویر زیاد است؛ بهتر است همین حالا خروجی بگیرید")}catch(_){}
+  if(PI.added.length){var f=$("#qList .qc");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}}
  $("#pdfFile").addEventListener("change",async function(e){
   var f=e.target.files[0];e.target.value="";if(!f)return;
   if(!/pdf/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast("فقط فایل PDF مجاز است");return}
@@ -1069,10 +1186,9 @@ function pdfUndo(){
   toast("در حال خواندن PDF…");
   try{
    await loadPdfJs();
-   var buf=await f.arrayBuffer(),doc=await window.pdfjsLib.getDocument({data:buf}).promise;
-   PI.doc=doc;PI.total=doc.numPages;PI.page=1;PI.added=[];PI.zoom=1;PI.pan=false;PI.sel=null;PI.lines=[];
-   $("#pdfOv").classList.remove("pan");$("#pdfPan").textContent="✋ حرکت";
-   pdfCount();$("#pdfModal").classList.add("open");await pdfRender()
+   PI.buf=await f.arrayBuffer();PI.rm=0;PI.page=1;PI.zoom=1;PI.added=[];PI.patches={};PI.sel=null;PI.lines=[];PI.pend=null;
+   await pdfOpenDoc();
+   pdfMode("crop");pdfCount();$("#pdfModal").classList.add("open");await pdfRender()
   }catch(err){console.error(err);toast("خواندن PDF ناموفق بود؛ اتصال اینترنت یا فایل را بررسی کنید")}})
 })();
 
