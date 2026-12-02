@@ -423,6 +423,15 @@ html,body{height:auto;overflow:visible;background:#fff}
       <label class="f"><span>ترازبندی</span><select id="pdfEdAlign"><option value="right">راست</option><option value="center">وسط</option><option value="left">چپ</option></select></label>
       <label class="f"><span>اندازه‌ی خط (درصد)</span><input type="number" id="pdfEdSize" value="100" min="40" max="200" step="10" inputmode="numeric"></label>
     </div>
+    <div class="g2 mt">
+      <label class="f"><span>فونت</span><select id="pdfEdFont"></select></label>
+      <label class="f"><span>ضخامت</span><select id="pdfEdBold"><option value="0">معمولی</option><option value="1">توپر (Bold)</option></select></label>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap">
+      <label class="btn ghost sm" for="pdfFontFile">＋ بارگذاری فایل فونت (ttf / otf)</label><input type="file" id="pdfFontFile" accept=".ttf,.otf,.woff,.woff2,font/*">
+      <button class="btn ghost sm" id="pdfEdAuto" type="button">↺ تشخیص خودکار</button>
+    </div>
+    <p class="hint" style="margin:6px 0 0">اندازه و رنگ از روی نوشته‌ی قدیمی حدس زده می‌شود. اگر فونت سربرگ را دارید (مثل B Nazanin یا B Titr)، فایلش را یک‌بار بارگذاری کنید تا برای همیشه در لیست بماند.</p>
     <div class="row"><button class="btn" id="pdfEdOk" type="button">✓ اعمال</button><button class="btn ghost" id="pdfEdNo" type="button">انصراف</button></div>
   </div>
 </div></div>
@@ -1038,7 +1047,7 @@ async function pdfRender(){
  PI.task=page.render({canvasContext:ctx,viewport:vp,intent:RMODES[PI.rm].i});
  try{await PI.task.promise}catch(e){return}
  if(tok!==PI.tok)return;
- (PI.patches[PI.page]||[]).forEach(function(p){drawPatch(ctx,p)})}
+ var ps=PI.patches[PI.page]||[];ps.forEach(function(p){drawPatch(ctx,p)});try{Promise.all(ps.map(function(p){return document.fonts.load((p.bold?"bold ":"")+"20px "+fontFam(p.font),p.text||"ا")})).then(function(){if(tok!==PI.tok)return;ps.forEach(function(p){ctx.putImageData(p.before,p.x,p.y);drawPatch(ctx,p)})})}catch(_){}}
 function pdfGo(d){var p=PI.page+d;if(p<1||p>PI.total)return;PI.page=p;pdfRender()}
 /* مرز محتوای غیرسفید در ناحیه (sx,sy,sw,sh) به پیکسل */
 function bbox(ctx,sx,sy,sw,sh){
@@ -1096,37 +1105,54 @@ function sampleBg(ctx,r){
  var best=null,pts=[[r.x+1,r.y+1],[r.x+r.w-2,r.y+1],[r.x+1,r.y+r.h-2],[r.x+r.w-2,r.y+r.h-2]];
  pts.forEach(function(p){var d=ctx.getImageData(p[0],p[1],1,1).data,l=d[0]+d[1]+d[2];if(!best||l>best.l)best={l:l,c:"rgb("+d[0]+","+d[1]+","+d[2]+")"}});
  return best.c}
+var FONTS=[["B Nazanin","B Nazanin"],["B Titr","B Titr"],["B Lotus","B Lotus"],["Vazirmatn","وزیرمتن"],["Noto Naskh Arabic","Naskh"],["Tahoma","Tahoma"],["Arial","Arial"]];
+var UF=[];
+function fontFam(f){return '"'+f+'","B Nazanin","Vazirmatn","Noto Naskh Arabic",Tahoma,Arial,sans-serif'}
+function fillFontSel(sel){var el=$("#pdfEdFont"),h="";FONTS.concat(UF.map(function(u){return[u.name,"★ "+u.label]})).forEach(function(f){h+='<option value="'+esc(f[0])+'">'+esc(f[1])+"</option>"});el.innerHTML=h;if(sel)el.value=sel}
 function drawPatch(ctx,p){
  ctx.save();ctx.fillStyle=p.bg;ctx.fillRect(p.x,p.y,p.w,p.h);
  var t=String(p.text||"").trim();
  if(t){
-  var fam='"B Nazanin","Vazirmatn","Noto Naskh Arabic",Tahoma,Arial,sans-serif',pad=Math.max(3,p.h*.1),size=Math.max(6,p.h*.72*(p.k||1)),mw=p.w-2*pad;
-  ctx.font=size+"px "+fam;
-  var tw=ctx.measureText(t).width;if(tw>mw&&mw>0){size=Math.max(6,size*mw/tw);ctx.font=size+"px "+fam}
-  ctx.fillStyle="#000";ctx.textBaseline="middle";ctx.direction=hasFa(t)?"rtl":"ltr";
+  var fam=fontFam(p.font||"B Nazanin"),wt=p.bold?"bold ":"",ih=(p.ink&&p.ink.h)||p.h*.7,pad=Math.max(3,p.h*.1),mw=p.w-2*pad;
+  var size=Math.max(6,Math.min(p.h*1.1,ih*1.15)*(p.k||1));
+  ctx.font=wt+size+"px "+fam;
+  var tw=ctx.measureText(t).width;if(tw>mw&&mw>0){size=Math.max(6,size*mw/tw);ctx.font=wt+size+"px "+fam}
+  ctx.fillStyle=p.color||"#000";ctx.textBaseline="middle";ctx.direction=hasFa(t)?"rtl":"ltr";
   var x,al=p.al||"right";
   if(al==="center"){ctx.textAlign="center";x=p.x+p.w/2}else if(al==="left"){ctx.textAlign="left";x=p.x+pad}else{ctx.textAlign="right";x=p.x+p.w-pad}
-  ctx.fillText(t,x,p.y+p.h/2)}
+  var cy=(p.ink?p.y+p.ink.y+p.ink.h/2:p.y+p.h/2);
+  ctx.fillText(t,x,cy)}
  ctx.restore()}
-function patchNow(){var p=PI.pend;return{x:p.r.x,y:p.r.y,w:p.r.w,h:p.r.h,bg:p.bg,text:$("#pdfEdText").value,al:$("#pdfEdAlign").value,k:(Number($("#pdfEdSize").value)||100)/100}}
+/* حدس اندازه، ضخامت و رنگ از روی نوشته‌ی قدیمی */
+function inkInfo(ctx,r){
+ var d=ctx.getImageData(r.x,r.y,r.w,r.h).data,x0=r.w,x1=-1,y0=r.h,y1=-1,dark=0,minL=999,mc="#000",cnt=0;
+ for(var y=0;y<r.h;y++)for(var x=0;x<r.w;x++){var i=(y*r.w+x)*4,l=d[i]+d[i+1]+d[i+2];
+  if(l<330){cnt++;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(l<minL){minL=l;mc="rgb("+d[i]+","+d[i+1]+","+d[i+2]+")"}}}
+ if(x1<0)return{ink:null,bold:false,color:"#000"};
+ var bw=x1-x0+1,bh=y1-y0+1,dens=cnt/(bw*bh),stroke=cnt/Math.max(1,bw*.5*(bh/6));
+ return{ink:{x:x0,y:y0,w:bw,h:bh},bold:dens>.32,color:minL<200?mc:"#000"}}
+function patchNow(){var p=PI.pend;return{x:p.r.x,y:p.r.y,w:p.r.w,h:p.r.h,bg:p.bg,ink:p.ink,text:$("#pdfEdText").value,al:$("#pdfEdAlign").value,k:(Number($("#pdfEdSize").value)||100)/100,font:$("#pdfEdFont").value,bold:$("#pdfEdBold").value==="1",color:p.color}}
 function pdfEditOpen(f){
  var cv=$("#pdfCanvas"),r=pxRect(f);
  if(r.w<10||r.h<8){toast("کادر خیلی کوچک است");return}
- var ctx=cv.getContext("2d");
- PI.pend={r:r,before:ctx.getImageData(r.x,r.y,r.w,r.h),bg:sampleBg(ctx,r)};
+ var ctx=cv.getContext("2d"),ii=inkInfo(ctx,r);
+ PI.pend={r:r,before:ctx.getImageData(r.x,r.y,r.w,r.h),bg:sampleBg(ctx,r),ink:ii.ink,color:ii.color,autoBold:ii.bold};
  PI.sel=f;pdfOvDraw();
- $("#pdfEdText").value="";$("#pdfEdSize").value=100;
+ $("#pdfEdText").value="";$("#pdfEdSize").value=100;$("#pdfEdBold").value=ii.bold?"1":"0";
+ if(!$("#pdfEdFont").options.length)fillFontSel(PI.lastFont||"B Nazanin");else if(PI.lastFont)$("#pdfEdFont").value=PI.lastFont;
  $("#pdfEd").classList.toggle("top",f.y>.5);$("#pdfEd").hidden=false;
  pdfEditPreview();setTimeout(function(){try{$("#pdfEdText").focus()}catch(_){}},60)}
 function pdfEditPreview(){
  var p=PI.pend;if(!p)return;var ctx=$("#pdfCanvas").getContext("2d");
- ctx.putImageData(p.before,p.r.x,p.r.y);drawPatch(ctx,patchNow())}
+ var n=patchNow(),spec=(n.bold?"bold ":"")+"20px "+fontFam(n.font);
+ var go=function(){if(!PI.pend)return;ctx.putImageData(p.before,p.r.x,p.r.y);drawPatch(ctx,patchNow())};
+ go();try{document.fonts.load(spec,n.text||"ا").then(go)}catch(_){}}
 function pdfEditCancel(){
  var p=PI.pend;if(p){$("#pdfCanvas").getContext("2d").putImageData(p.before,p.r.x,p.r.y)}
  PI.pend=null;PI.sel=null;$("#pdfEd").hidden=true;pdfOvDraw()}
 function pdfEditCommit(){
  var p=PI.pend;if(!p)return;
- var o=patchNow();o.before=p.before;
+ var o=patchNow();o.before=p.before;PI.lastFont=o.font;
  (PI.patches[PI.page]=PI.patches[PI.page]||[]).push(o);
  PI.pend=null;PI.sel=null;$("#pdfEd").hidden=true;pdfOvDraw();toast("✓ ویرایش اعمال شد")}
 function pdfEditUndo(){
@@ -1166,6 +1192,17 @@ function pdfMode(m){
  $("#pdfEdText").addEventListener("input",pdfEditPreview);
  $("#pdfEdSize").addEventListener("input",pdfEditPreview);
  $("#pdfEdAlign").addEventListener("change",pdfEditPreview);
+ $("#pdfEdFont").addEventListener("change",pdfEditPreview);
+ $("#pdfEdBold").addEventListener("change",pdfEditPreview);
+ $("#pdfEdAuto").onclick=function(){var p=PI.pend;if(!p)return;$("#pdfEdSize").value=100;$("#pdfEdBold").value=p.autoBold?"1":"0";pdfEditPreview();toast("تشخیص خودکار اعمال شد")};
+ $("#pdfFontFile").addEventListener("change",async function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  if(f.size>4*1024*1024){toast("حجم فونت حداکثر ۴ مگابایت");return}
+  try{var buf=await f.arrayBuffer(),name="UF"+(UF.length+1)+"_"+Date.now()%1000,face=new FontFace(name,buf);await face.load();document.fonts.add(face);
+   var label=f.name.replace(/\.[^.]+$/,"");UF.push({name:name,label:label});
+   try{var b64=b64u(new Uint8Array(buf));var all=JSON.parse(localStorage.getItem("studio_fonts")||"[]");all.push({label:label,b64:b64});localStorage.setItem("studio_fonts",JSON.stringify(all))}catch(_){}
+   fillFontSel(name);pdfEditPreview();toast("✓ فونت «"+label+"» اضافه شد")}
+  catch(err){console.error(err);toast("این فایل فونت خوانده نشد")}});
  $("#pdfEdOk").onclick=pdfEditCommit;
  $("#pdfEdNo").onclick=pdfEditCancel;
  $("#pdfEdText").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();pdfEditCommit()}});
@@ -1192,6 +1229,7 @@ function pdfMode(m){
   }catch(err){console.error(err);toast("خواندن PDF ناموفق بود؛ اتصال اینترنت یا فایل را بررسی کنید")}})
 })();
 
+(async function(){try{var all=JSON.parse(localStorage.getItem("studio_fonts")||"[]");for(var i=0;i<all.length;i++){var name="UF"+(i+1)+"_s"+i,face=new FontFace(name,unb64u(all[i].b64));await face.load();document.fonts.add(face);UF.push({name:name,label:all[i].label})}}catch(_){}})();
 load();renderTiles();renderAll();incoming();
 window.__S=function(){return S};
 })();
