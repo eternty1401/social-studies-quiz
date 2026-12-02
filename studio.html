@@ -141,6 +141,12 @@ input[type=file]{display:none}
 .tile:hover{border-color:var(--green);transform:translateY(-2px);box-shadow:0 10px 18px -14px rgba(40,70,100,.5)}
 .empty{border:1.5px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--ink2);margin-top:6px}
 
+.impbox{border:1.5px dashed var(--green);border-radius:16px;padding:12px 14px;margin:0 0 16px;background:var(--green-t)}
+.impbox .btn{width:100%;justify-content:center;padding:11px 18px;font-size:13.5px}
+.impbox .hint{margin:8px 0 0}
+.pvimg{border:1px solid var(--line2);border-radius:10px;background:#fff;padding:6px;margin-bottom:8px;max-height:280px;overflow:auto}
+.pvimg img{display:block;max-width:100%;height:auto;margin:0 auto}
+
 .sheet{margin:0 auto;position:relative}
 .paper{position:absolute;top:0;left:0;transform-origin:top left;background:#fff;color:#111;padding:22px 26px;font-size:16px;box-shadow:0 18px 40px -22px rgba(30,45,70,.35),0 1px 4px rgba(30,45,70,.12)}
 .paper.empty-paper{display:flex;align-items:center;justify-content:center;color:#a8a08c;font:600 15px var(--ui)}
@@ -158,13 +164,14 @@ input[type=file]{display:none}
 .p-tbl thead th{background:#e6e6e6;padding:2px 4px}
 .p-tbl .c-n{width:46px;text-align:center;vertical-align:middle}
 .p-tbl .c-s{width:52px;text-align:center;vertical-align:middle}
-.p-tbl .c-q{vertical-align:top;padding:4px 8px}
-.p-t{white-space:pre-wrap;line-height:1.85}
-.p-opts{display:flex;flex-wrap:wrap;gap:2px 22px;margin:4px 0}
+.p-tbl .c-q{vertical-align:top;padding:4px 8px;overflow-wrap:anywhere}
+.p-t{white-space:pre-wrap;line-height:1.85;overflow-wrap:anywhere}
+.p-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 18px;margin:4px 0}
+.p-opts span{min-width:0;overflow-wrap:anywhere;word-break:break-word}
 .p-in{width:100%;border-collapse:collapse;margin:6px 0;table-layout:fixed}
 .p-in td{border:1px solid #333;padding:5px;text-align:center;white-space:pre-wrap;height:28px}
 .p-match{margin:8px 0 4px}.p-mrow{display:flex;justify-content:space-between;gap:30px;padding:0 10px;margin:7px 0;line-height:1.7}.p-mrow span{flex:0 1 44%}
-.p-tfr{display:flex;align-items:baseline;gap:14px;margin:4px 0}.p-tft{flex:1;min-width:0}.p-tfc{flex:none;white-space:nowrap;font-weight:600}.p-sub{margin:7px 0}
+.p-tfr{display:flex;align-items:baseline;gap:14px;margin:4px 0}.p-tft{flex:1;min-width:0}.p-tfc{flex:none;white-space:nowrap;font-weight:600}.p-sub{margin:7px 0;overflow-wrap:anywhere}
 .tfadd{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .p-total{font-weight:700;margin:6px 2px}
 
@@ -174,6 +181,24 @@ input[type=file]{display:none}
 .modal h3{margin:0 0 12px;font:800 19px var(--serif)}
 .modal ol{padding-inline-start:20px;margin:0 0 16px}
 .modal li{margin-bottom:8px}
+.modal>.pdfwin{max-width:1000px;height:94vh;height:94dvh;max-height:94vh;display:flex;flex-direction:column;padding:12px 14px;overflow:hidden}
+.pdf-top{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.pdf-top b{font:800 16px var(--serif)}
+.pdf-top .grow{flex:1}
+.pdf-cnt{font-size:12px;color:var(--ink2)}.pdf-cnt strong{color:var(--green);font-size:14px}
+.pdf-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0}
+.pdf-bar .mid{font-weight:800;min-width:56px;text-align:center}
+.pdf-scroll{flex:1;min-height:0;overflow:auto;background:var(--desk);border-radius:12px;padding:8px;border:1px solid var(--line)}
+.pdf-pg{position:relative;margin:0 auto;width:100%}
+.pdf-pg canvas{width:100%;height:auto;display:block;background:#fff;box-shadow:0 8px 24px -14px rgba(0,0,0,.4)}
+.pdf-ov{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.pdf-ov.pan{pointer-events:none}
+.pdf-ov>*{position:absolute;pointer-events:none}
+.pdf-ov .sl,.pdf-ov .dg{border:2px solid #d93a3a;background:rgba(217,58,58,.13)}
+.pdf-ov .ln{left:0;right:0;height:0;border-top:2px dashed #3d7aa8}
+.pdf-ov .mk{border:2px solid #2e9b5f;background:rgba(46,155,95,.14)}
+.pdf-ov .mk b{position:absolute;top:2px;inset-inline-start:2px;background:#2e9b5f;color:#fff;font-size:11px;line-height:1.5;padding:0 7px;border-radius:999px}
+.pdf-chk{display:flex;gap:8px;align-items:center;font-size:12px;color:var(--ink2);margin-top:4px;cursor:pointer}
 .xp{text-align:center;max-width:420px!important}
 .xp-ico{width:64px;height:64px;margin:4px auto 14px;border-radius:20px;background:var(--green-t);color:var(--green);display:grid;place-items:center;font-size:28px;font-weight:800}
 .xp h3{margin:0 0 8px}
@@ -234,6 +259,8 @@ body.pv .stage{display:block}
 .fab-pv{display:inline-flex;position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:55;box-shadow:0 14px 30px -10px rgba(0,0,0,.5);padding:12px 26px;font-size:14px}
 .tiles{grid-template-columns:repeat(4,1fr)}
 .g3{grid-template-columns:1fr 1fr}
+.modal>.pdfwin{height:100dvh;max-height:100dvh;border-radius:0;padding:10px}
+.modal:has(.pdfwin){padding:0}
 }
 @media(max-width:420px){.tiles{grid-template-columns:repeat(3,1fr)}.qt{display:none}.hrow{grid-template-columns:1fr 1fr auto}}
 
@@ -244,6 +271,7 @@ html,body{height:auto;overflow:visible;background:#fff}
 .stage{display:block!important;position:static;padding:0;background:#fff!important;overflow:visible}
 .sheet{width:auto!important;height:auto!important}
 .paper{position:static;transform:none!important;width:auto!important;min-height:0!important;box-shadow:none;padding:2mm}
+.p-tbl tr{break-inside:avoid;page-break-inside:avoid}
 }
 </style>
 </head>
@@ -284,6 +312,11 @@ html,body{height:auto;overflow:visible;background:#fff}
     <div class="sec-h"><span class="num">۲</span><div class="grow"><h2>سؤال‌ها</h2><p>برای ویرایش روی سؤال بزنید؛ با کشیدن جابجا کنید</p></div><span class="chev">‹</span></div>
     <div class="sec-b">
       <div class="dirbox"><div class="dirtag">ویژه‌ی درس‌های ریاضی و انگلیسی</div><label class="f"><span>جهت‌بندی خودکار متن</span><select data-set="dirMode"><option value="normal">خاموش — برای همه‌ی درس‌های دیگر</option><option value="mixed">روشن — فارسی راست‌چین، انگلیسی و اعداد چپ‌چین</option></select></label><p class="hint" style="margin:8px 0 0">برای ریاضی و انگلیسی روشن کنید؛ برای بقیه‌ی درس‌ها خاموش بماند.</p></div>
+      <div class="impbox">
+        <label class="btn" for="pdfFile">📄 بارگذاری PDF آزمون و برش سؤال‌ها</label>
+        <input type="file" id="pdfFile" accept="application/pdf,.pdf">
+        <p class="hint">فایل PDF را باز کنید و دور هر سؤال (با شکل و عکسش) کادر بکشید. هر برش یک سؤال می‌شود که می‌توانید جابجا، حذف یا بارم‌گذاری کنید. سربرگ را از بخش ۱ دوباره بسازید.</p>
+      </div>
       <div id="qList"></div>
       <div class="add-head">افزودن سؤال تازه</div>
       <div class="tiles" id="tiles"></div>
@@ -337,6 +370,25 @@ html,body{height:auto;overflow:visible;background:#fff}
 <p id="xpText"></p>
 <div class="xp-acts"><button class="btn xp-go" id="xpGo" type="button"></button><button class="btn ghost" id="xpCancel" type="button">بستن</button></div>
 </div></div>
+
+<div class="modal" id="pdfModal"><div class="pdfwin">
+  <div class="pdf-top"><b>برش سؤال‌ها از PDF</b><span class="grow"></span><span class="pdf-cnt">برش‌ها: <strong id="pdfCnt">۰</strong></span><button class="btn sm" id="pdfDone" type="button">پایان</button></div>
+  <p class="hint" style="margin:0">با کشیدن (موس یا انگشت) دور یک سؤال کادر قرمز بکشید و «افزودن کادر» را بزنید. برای برش سریع، بین سؤال‌ها یک‌بار ضربه بزنید تا خط جداکننده‌ی آبی بیفتد و بعد «ساخت سؤال از خطوط» را بزنید (با n خط، n−۱ سؤال ساخته می‌شود؛ برای محدود کردن عرض، اول یک کادر بکشید). با «حرکت» می‌توانید صفحه را بدون برش جابجا کنید.</p>
+  <div class="pdf-bar">
+    <button class="btn ghost sm" id="pdfPrev" type="button">صفحه‌ی قبل</button><span class="mid" id="pdfNum"></span><button class="btn ghost sm" id="pdfNext" type="button">صفحه‌ی بعد</button>
+    <button class="btn ghost sm" id="pdfZm" type="button">− کوچک</button><button class="btn ghost sm" id="pdfZp" type="button">+ بزرگ</button><button class="btn ghost sm" id="pdfPan" type="button">✋ حرکت</button>
+  </div>
+  <div class="pdf-scroll" id="pdfScroll"><div class="pdf-pg" id="pdfPg"><canvas id="pdfCanvas"></canvas><div class="pdf-ov" id="pdfOv"></div></div></div>
+  <div class="pdf-bar">
+    <button class="btn sm" id="pdfAddRect" type="button">✓ افزودن کادر</button>
+    <button class="btn sm" id="pdfAddLines" type="button">✓ ساخت سؤال از خطوط</button>
+    <button class="btn ghost sm" id="pdfAddPage" type="button">کل صفحه</button>
+    <button class="btn ghost sm" id="pdfClear" type="button">پاک‌کردن کادر و خطوط</button>
+    <button class="btn danger sm" id="pdfUndo" type="button">↶ لغو آخرین برش</button>
+  </div>
+  <label class="pdf-chk"><input type="checkbox" id="pdfNoNum" checked> شماره‌ی سؤال داخل تصویر هست؛ شماره‌ی ردیف جدول نمایش داده نشود</label>
+</div></div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -345,9 +397,12 @@ html,body{height:auto;overflow:visible;background:#fff}
 /* ⚙️ CONFIG — آدرس مینی‌اپ برای دکمه بازگشت */
 var MINIAPP_URL = 'index.html';
 var DRAFT_API = 'https://api.motadars.ir/bot.php'; // ⚠️ آدرس واقعی فایل ربات (همان که webhook به آن اشاره می‌کند)
+/* ⚙️ کتابخانه‌ی خواندن PDF (pdf.js). اگر CDN در دسترس نبود، دو فایل را روی هاست خودتان بگذارید و آدرس‌ها را عوض کنید */
+var PDFJS_URL = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+var PDFJS_WORKER = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
 var KEY="exam_studio_v1";
-var TYPES={essay:{n:"تشریحی",i:"✎"},mcq:{n:"چهارگزینه‌ای",i:"ⓐ"},tf:{n:"صحیح و غلط",i:"✓✗"},blank:{n:"جای خالی",i:"…"},vocab:{n:"تعریف واژه",i:"Aa"},matching:{n:"وصل کردن",i:"⇄"},table:{n:"جدول",i:"▦"}};
+var TYPES={essay:{n:"تشریحی",i:"✎"},mcq:{n:"چهارگزینه‌ای",i:"ⓐ"},tf:{n:"صحیح و غلط",i:"✓✗"},blank:{n:"جای خالی",i:"…"},vocab:{n:"تعریف واژه",i:"Aa"},matching:{n:"وصل کردن",i:"⇄"},table:{n:"جدول",i:"▦"},pdfq:{n:"برش PDF",i:"✂"}};
 var DIMS={A4:[794,1123],A5:[559,794],Letter:[816,1056]};
 var S,openQ=null,dragId=null,saveT=null;
 var $=function(s,r){return (r||document).querySelector(s)};
@@ -369,7 +424,7 @@ function letters(){return isEn()?["A","B","C","D"]:["الف","ب","ج","د"]}
 function byId(id){for(var i=0;i<S.questions.length;i++)if(S.questions[i].id===id)return S.questions[i]}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("show")},2200)}
 function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}},250)}
-function newQ(type){var q={id:uid(),type:type,text:"",score:"",fontSize:14,lines:3,options:["","","",""],answer:"",vocab:[""],match:[{r:"",l:""}],rows:3,cols:3,cells:[],images:[],imgCols:3,imgLine:"auto",imageWidth:150,imageAlign:"center",imagePos:"below",multi:false,items:[]};if(type==="table")resizeTable(q);return q}
+function newQ(type){var q={id:uid(),type:type,text:"",score:"",fontSize:14,lines:3,options:["","","",""],answer:"",vocab:[""],match:[{r:"",l:""}],rows:3,cols:3,cells:[],images:[],imgCols:3,imgLine:"auto",imageWidth:150,imageAlign:"center",imagePos:"below",multi:false,items:[],noNum:false};if(type==="table")resizeTable(q);return q}
 function resizeTable(q){q.rows=lim(q.rows,1,30,3);q.cols=lim(q.cols,1,15,3);var old=q.cells||[];q.cells=[];for(var r=0;r<q.rows;r++){q.cells[r]=[];for(var c=0;c<q.cols;c++)q.cells[r][c]=(old[r]&&old[r][c])||""}}
 function norm(q){migrate(q);var b=newQ(q.type||"essay");q.items=(Array.isArray(q.items)?q.items:[]).map(function(it){it=it||{};it.text=it.text||"";it.options=Array.isArray(it.options)?it.options:[];while(it.options.length<4)it.options.push("");it.answer=it.answer==null?"":String(it.answer);return it});for(var k in b)if(q[k]===undefined||q[k]===null)q[k]=b[k];if(!Array.isArray(q.options))q.options=["","","",""];while(q.options.length<4)q.options.push("");if(!q.vocab.length&&q.type==="vocab")q.vocab=[""];if(!q.match.length&&q.type==="matching")q.match=[{r:"",l:""}];if(q.type==="table")resizeTable(q);return q}
 function migrate(q){if(q.image){if(!q.images||!q.images.length)q.images=[q.image];q.image=""}return q}
@@ -438,14 +493,14 @@ function rich(str,blank){
   o+=esc(c);i++}
  return o}
 function blankLine(s){var o="",i=0;while(i<s.length){if(s.charAt(i)===" "){var a=i;while(i<s.length&&s.charAt(i)===" ")i++;var n=i-a;if(n>2){var w=Math.min(280,Math.max(28,(n-2)*14+14));o+='<span style="display:inline-block;width:'+w+'px;border-bottom:1px dotted #333;margin:0 3px"></span>'}else o+=new Array(n+1).join(" ")}else{o+=esc(s.charAt(i));i++}}return o}
-function imgList(q){return(q.type==="essay"||q.type==="mcq"||q.type==="tf")?(q.images||[]):[]}
+function imgList(q){return(q.type==="essay"||q.type==="mcq"||q.type==="tf"||q.type==="pdfq")?(q.images||[]):[]}
 function showLine(q,n){return q.imgLine==="yes"||(q.imgLine!=="no"&&n>1)}
 function imgHTML(q){var im=imgList(q);if(!im.length)return"";
  var cols=lim(q.imgCols,1,6,3),dir=isEn()?"ltr":"rtl",al=q.imageAlign||"center",line=showLine(q,im.length);
  var jc=al==="center"?"center":((al==="right")===(dir==="rtl")?"flex-start":"flex-end");
- var w=lim(q.imageWidth,40,700,150);
+ var w=lim(q.imageWidth,40,700,150),mh=q.type==="pdfq"?"none":"320px";
  var o='<div style="display:flex;flex-wrap:wrap;justify-content:'+jc+';direction:'+dir+';margin:8px 0;row-gap:12px">';
- im.forEach(function(src){o+='<div style="flex:'+(im.length===1&&!line?"0 0 auto":"0 0 "+(100/cols)+"%")+';max-width:100%;padding:0 6px;box-sizing:border-box;text-align:center"><img src="'+src+'" style="width:'+w+'px;max-width:100%;height:auto;max-height:320px;object-fit:contain;display:block;margin:0 auto" alt="">'+(line?'<div style="border-bottom:1px dotted #333;height:26px;margin-top:6px"></div>':"")+"</div>"});
+ im.forEach(function(src){o+='<div style="flex:'+(im.length===1&&!line?"0 0 auto":"0 0 "+(100/cols)+"%")+';max-width:100%;padding:0 6px;box-sizing:border-box;text-align:center"><img src="'+src+'" style="width:'+w+'px;max-width:100%;height:auto;max-height:'+mh+';object-fit:contain;display:block;margin:0 auto" alt="">'+(line?'<div style="border-bottom:1px dotted #333;height:26px;margin-top:6px"></div>':"")+"</div>"});
  return o+"</div>"}
 var SUBFA=["الف","ب","ج","د","هـ","و","ز","ح","ط","ی","ک","ل"];
 function isMulti(q){return(q.type==="mcq"||q.type==="tf")&&!!q.multi}
@@ -461,20 +516,22 @@ function optsEn(it){var t=(it.options||[]).join(" ");return/[A-Za-z]/.test(t)&&!
 function mbR(it){return qLang(it)==="fa"&&!optsEn(it)}
 function matEn(q){var t=(q.match||[]).map(function(m){return(m.r||"")+" "+(m.l||"")}).join(" ");return/[A-Za-z]/.test(t)&&!hasFa(t)}
 function matR(q){return qLang(q)==="fa"&&!matEn(q)}
-function optsHTML(it,L,key,od,cdir){var h="";(it.options||[]).forEach(function(t,j){if(t&&t.trim())h+="<span"+(od?' style="direction:'+od+'"':"")+">"+L[j]+") "+rich(t)+(key&&String(it.answer)===String(j)?" ☑":" □")+"</span>"});return'<div class="p-opts"'+(cdir?' style="direction:'+cdir+'"':"")+">"+h+"</div>"}
+/* چیدمان هوشمند گزینه‌ها: کوتاه → ۴ ستون، متوسط → ۲ ستون، بلند → هر گزینه در یک خط */
+function optCols(list,fs){var m=0;list.forEach(function(t){var l=String(t).replace(/[⟨⟩\/\^_√\[\]()]/g,"").length;if(l>m)m=l});var k=(paperDim()[0]/794)*(14/lim(fs,6,60,14));return m<=14*k?4:(m<=34*k?2:1)}
+function optsHTML(it,L,key,od,cdir,fs){var h="",vis=[];(it.options||[]).forEach(function(t,j){if(t&&t.trim()){vis.push(t);h+="<span"+(od?' style="direction:'+od+'"':"")+">"+L[j]+") "+rich(t)+(key&&String(it.answer)===String(j)?" ☑":" □")+"</span>"}});return'<div class="p-opts" style="grid-template-columns:repeat('+optCols(vis,fs)+',minmax(0,1fr));'+(cdir?"direction:"+cdir+";":"")+'">'+h+"</div>"}
 function groupHTML(q,en){var key=S.settings.key==="yes",o="";
  itemsOf(q).forEach(function(it,ix){var e2=itemEn(it,q,en),r2=itemRtl(it,q,en),lab=subLab(ix,e2)+") ",tx=rich(it.text||"").replace(/\n/g,"<br>");
   if(q.type==="tf")tx=rich(tfSub(it.text||"",e2,key,it.answer)).replace(/\n/g,"<br>");
   var bd=mixed()?(mbR(it)?"rtl":"ltr"):"";
-  o+='<div class="p-sub" style="direction:'+(r2?"rtl":"ltr")+";text-align:"+(r2?"right":"left")+'"><div class="p-t">'+lab+tx+"</div>"+(q.type==="mcq"?optsHTML(it,nums(mixed()?(e2||optsEn(it)):e2),key,bd,bd):"")+"</div>"});
+  o+='<div class="p-sub" style="direction:'+(r2?"rtl":"ltr")+";text-align:"+(r2?"right":"left")+'"><div class="p-t">'+lab+tx+"</div>"+(q.type==="mcq"?optsHTML(it,nums(mixed()?(e2||optsEn(it)):e2),key,bd,bd,q.fontSize):"")+"</div>"});
  return o}
 function bodyHTML(q,lines,en){var has=String(q.text||"").trim();
- if(isMulti(q)&&!has)return"";
+ if((isMulti(q)||q.type==="pdfq")&&!has)return"";
  return'<div class="p-t">'+lines+"</div>"}
 function qExtra0(q,en){
  var key=S.settings.key==="yes",o="";
  if(isMulti(q))o+=groupHTML(q,en);
- else if(q.type==="mcq"){var bd=mixed()?(mbR(q)?"rtl":"ltr"):"";o+=optsHTML(q,qLetters(q),key,bd,bd)}
+ else if(q.type==="mcq"){var bd=mixed()?(mbR(q)?"rtl":"ltr"):"";o+=optsHTML(q,qLetters(q),key,bd,bd,q.fontSize)}
  else if(q.type==="vocab"){var w=(q.vocab||[]).filter(function(x){return String(x).trim()});if(w.length)o+='<div style="margin:8px 0">'+w.map(function(x){return'<div style="margin-bottom:14px;'+dirSt(x,1)+'"><b>'+rich(x.trim())+":</b></div>"}).join("")+"</div>"}
  else if(q.type==="essay")o+='<div style="min-height:'+lim(q.lines,1,30,3)*25+'px"></div>';
  else if(q.type==="matching"){var rows="";(q.match||[]).forEach(function(m){if((m.r||"").trim()||(m.l||"").trim())rows+='<div class="p-mrow"><span style="'+dirSt(m.r)+'">'+rich(m.r)+'</span><span style="'+dirSt(m.l)+'">'+rich(m.l)+"</span></div>"});if(rows)o+='<div class="p-match"'+(mixed()?' style="direction:'+(matR(q)?"rtl":"ltr")+'"':"")+">"+rows+"</div>"}
@@ -497,11 +554,12 @@ function renderPaper(){
  paper.className="paper";
  var th=lim(st.thSize,8,40,12);
  var thead='<thead><tr><th class="c-n" style="font-size:'+th+'px">'+esc(st.colRow)+'</th><th style="font-size:'+th+'px">'+esc(st.colQ)+"</th>"+(showScore?'<th class="c-s" style="font-size:'+th+'px">'+esc(st.colScore)+"</th>":"")+"</tr></thead>";
- var rows="";
+ var rows="",nc=0;
  S.questions.forEach(function(q,i){
   var lines=qLinesHTML(q);
   var fs=lim(q.fontSize,6,60,14);
-  rows+='<tr><td class="c-n" style="font-size:'+fs+'px;direction:ltr">'+toNum(i+1)+'</td><td class="c-q" style="font-size:'+fs+"px;direction:"+dir+";text-align:"+al+'">'+(q.imagePos==="above"?imgHTML(q):"")+bodyHTML(q,lines,en)+qExtra(q,en)+(q.imagePos==="above"?"":imgHTML(q))+"</td>"+(showScore?'<td class="c-s" style="font-size:'+fs+'px;direction:ltr">'+toNum(esc(q.score||""))+"</td>":"")+"</tr>"});
+  var nl=q.noNum?"":toNum(++nc);
+  rows+='<tr><td class="c-n" style="font-size:'+fs+'px;direction:ltr">'+nl+'</td><td class="c-q" style="font-size:'+fs+"px;direction:"+dir+";text-align:"+al+'">'+(q.imagePos==="above"?imgHTML(q):"")+bodyHTML(q,lines,en)+qExtra(q,en)+(q.imagePos==="above"?"":imgHTML(q))+"</td>"+(showScore?'<td class="c-s" style="font-size:'+fs+'px;direction:ltr">'+toNum(esc(q.score||""))+"</td>":"")+"</tr>"});
  if(st.endText)rows+='<tr><td colspan="'+(showScore?3:2)+'" style="text-align:center;font-weight:bold;font-size:'+lim(st.endSize,8,40,12)+'px;padding:4px">'+esc(st.endText)+"</td></tr>";
  var tot=(st.showTotal==="yes"&&showScore)?'<div class="p-total" style="text-align:'+(en?"right":"left")+'">'+(en?"Total Score: ":"جمع بارم: ")+toNum(total)+"</div>":"";
  paper.innerHTML=head+(S.questions.length?'<table class="p-tbl">'+thead+"<tbody>"+rows+"</tbody></table>"+tot:"");
@@ -520,7 +578,7 @@ function fit(){
 /* ---------- editors ---------- */
 function fld(label,inner,cls){return'<label class="f '+(cls||"")+'"><span>'+label+"</span>"+inner+"</label>"}
 function sel(f,val,opts){return'<select data-f="'+f+'">'+opts.map(function(o){return'<option value="'+o[0]+'"'+(String(val)===String(o[0])?" selected":"")+">"+o[1]+"</option>"}).join("")+"</select>"}
-function snippet(q){var t=String(q.text||"").replace(/⟦[^⟧]*⟧/g,"").replace(/\s+/g," ").trim();if(isMulti(q)){var its=itemsOf(q);if(!t&&its[0])t=String(its[0].text||"").replace(/\s+/g," ").trim();return"("+toNum(its.length)+" سؤال) "+(t||"")}if(t)return t;if(q.type==="vocab"){var w=q.vocab.filter(Boolean).join("، ");if(w)return w}return"بدون متن"}
+function snippet(q){var t=String(q.text||"").replace(/⟦[^⟧]*⟧/g,"").replace(/\s+/g," ").trim();if(isMulti(q)){var its=itemsOf(q);if(!t&&its[0])t=String(its[0].text||"").replace(/\s+/g," ").trim();return"("+toNum(its.length)+" سؤال) "+(t||"")}if(t)return t;if(q.type==="vocab"){var w=q.vocab.filter(Boolean).join("، ");if(w)return w}return q.type==="pdfq"?"تصویر برش‌خورده از PDF":"بدون متن"}
 var mathOpen=false,lastField=null,lastS=0,lastE=0;
 var BUILD=[["frac","½ کسر"],["rad","√ رادیکال"],["pow","xⁿ توان"],["sub","x₁ اندیس"]];
 var SYM="× ÷ ± ∓ = ≠ ≈ ≤ ≥ < > ² ³ ° π ∞ √ ∛ ∜ ∠ ⊥ ∥ △ ∈ ∉ ⊂ ∪ ∩ ∅ ℕ ℤ ℚ ℝ ∑ ∫ α β θ Δ → ⇒ ⇔ ‰ % ½ ⅓ ¼ ¾ ( ) [ ] { } · − ′ ″".split(" ");
@@ -552,9 +610,11 @@ function qBody(q){
  var L=letters(),o='<div class="qb"><div class="tools">'+
  '<button class="btn ghost sm" data-act="up" title="بالا">↑</button><button class="btn ghost sm" data-act="down" title="پایین">↓</button><button class="btn ghost sm" data-act="dup">کپی</button><button class="btn danger sm" data-act="del">حذف</button></div>';
  o+='<div class="g3">'+fld("نوع سؤال",sel("type",q.type,Object.keys(TYPES).map(function(k){return[k,TYPES[k].n]})))+fld("بارم",'<input type="text" inputmode="decimal" data-f="score" value="'+esc(q.score)+'">')+fld("اندازه فونت",'<input type="number" min="6" max="60" data-f="fontSize" value="'+esc(q.fontSize)+'">')+"</div>";
+ if(q.type==="pdfq"){o+='<div class="mt">'+((q.images&&q.images[0])?'<div class="pvimg"><img src="'+q.images[0]+'" alt=""></div>':"")+'<p class="hint">این سؤال تصویرِ برش‌خورده از PDF است. اگر می‌خواهید متنش را دوباره تایپ کنید، نوع سؤال را به «تشریحی» یا «چهارگزینه‌ای» تغییر دهید، متن را بنویسید و سپس تصویر را حذف کنید (یا فقط شکل را نگه دارید).</p></div>'}
+ if(q.type==="pdfq"||q.noNum)o+='<div class="mt">'+fld("شماره‌ی ردیف جدول",sel("noNum",q.noNum?"1":"0",[["0","نمایش"],["1","پنهان (شماره داخل تصویر است)"]]))+"</div>";
  if(q.type==="mcq"||q.type==="tf")o+=modeSeg(q);
  o+='<div class="mathbar"><button type="button" class="btn ghost sm" data-act="mtoggle">∑ علائم ریاضی</button>'+(mathOpen?mathPanel():"")+'</div>';
- o+='<div class="mt">'+(q.type==="blank"?'<div class="tip">برای ساخت جای خالی، بین کلمات بیش از دو فاصله (Space) بزنید؛ هر فاصله‌ی اضافه، نقطه‌چین بلندتری می‌سازد.</div>':"")+fld(isMulti(q)?"دستور سؤال (اختیاری؛ مثلاً: گزینه‌ی صحیح را انتخاب کنید)":"متن سؤال",'<textarea data-f="text'+(mixed()?'" dir="auto':'')+'" placeholder="متن سؤال را بنویسید…">'+esc(q.text)+"</textarea>")+"</div>";
+ o+='<div class="mt">'+(q.type==="blank"?'<div class="tip">برای ساخت جای خالی، بین کلمات بیش از دو فاصله (Space) بزنید؛ هر فاصله‌ی اضافه، نقطه‌چین بلندتری می‌سازد.</div>':"")+fld(isMulti(q)?"دستور سؤال (اختیاری؛ مثلاً: گزینه‌ی صحیح را انتخاب کنید)":(q.type==="pdfq"?"متن اضافه (اختیاری)":"متن سؤال"),'<textarea data-f="text'+(mixed()?'" dir="auto':'')+'" placeholder="'+(q.type==="pdfq"?"اگر لازم است متنی بالای تصویر بیاید بنویسید…":"متن سؤال را بنویسید…")+'">'+esc(q.text)+"</textarea>")+"</div>";
  var x='<div class="mt">';
  if(q.type==="tf"&&!isMulti(q))x+=tfBtn();
  if(isMulti(q)){x+=itemsEditor(q)}
@@ -566,23 +626,23 @@ function qBody(q){
  else if(q.type==="table"){x+='<div class="g2">'+fld("تعداد ستون",'<input type="number" min="1" max="15" data-f="cols" value="'+q.cols+'">')+fld("تعداد سطر",'<input type="number" min="1" max="30" data-f="rows" value="'+q.rows+'">')+'</div><div class="cells" style="grid-template-columns:repeat('+q.cols+',minmax(0,1fr))">';
   for(var r=0;r<q.rows;r++)for(var c=0;c<q.cols;c++)x+='<input type="text" data-cell="'+r+","+c+'" value="'+esc((q.cells[r]||[])[c]||"")+'">';x+="</div>"}
  o+=x+"</div>";
- if(q.type==="essay"||q.type==="mcq"||q.type==="tf"){
+ if(q.type==="essay"||q.type==="mcq"||q.type==="tf"||q.type==="pdfq"){
   var im=q.images||[];
   o+='<div class="mt"><span class="hint" style="display:block;margin:0 0 6px">تصاویر سؤال (JPG / PNG) — تا ۱۲ تصویر؛ می‌توانید چند تصویر را یکجا انتخاب کنید</span><div class="thumbs">'+im.map(function(src,k){return'<div class="th"><img src="'+src+'" alt=""><button type="button" class="x" data-act="imgdel" data-i="'+k+'" title="حذف">✕</button><b>'+toNum(k+1)+"</b></div>"}).join("")+(im.length<12?'<label class="th add" for="qimg-'+q.id+'">＋</label>':"")+'</div><input type="file" id="qimg-'+q.id+'" data-img="1" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png">';
   if(im.length){
    o+='<div class="mt"><span class="hint" style="margin:0 0 6px;display:block">جایگاه تصاویر در سؤال</span><div class="seg">'+[["right","راست"],["center","وسط"],["left","چپ"]].map(function(a){return'<button type="button" class="'+((q.imageAlign||"center")===a[0]?"on":"")+'" data-act="ialign" data-v="'+a[0]+'">'+a[1]+"</button>"}).join("")+"</div></div>"+
    '<div class="g2 mt">'+fld("نسبت به متن سؤال",sel("imagePos",q.imagePos||"below",[["below","زیر متن سؤال"],["above","بالای متن سؤال"]]))+fld("تعداد تصویر در هر ردیف",sel("imgCols",lim(q.imgCols,1,6,3),[1,2,3,4,5,6].map(function(n){return[n,toNum(n)]})))+"</div>"+
    '<div class="mt">'+fld("خط زیر هر تصویر (برای نوشتن پاسخ)",sel("imgLine",q.imgLine||"auto",[["auto","خودکار (اگر بیش از یک تصویر)"],["yes","دارد"],["no","ندارد"]]))+"</div>"+
-   '<div class="rangeRow"><span class="hint" style="margin:0">اندازه هر تصویر</span><input type="range" min="40" max="400" step="10" data-f="imageWidth" value="'+lim(q.imageWidth,40,700,150)+'" style="flex:1"></div>'}
+   '<div class="rangeRow"><span class="hint" style="margin:0">اندازه هر تصویر</span><input type="range" min="40" max="'+(q.type==="pdfq"?700:400)+'" step="10" data-f="imageWidth" value="'+lim(q.imageWidth,40,700,150)+'" style="flex:1"></div>'}
   o+="</div>"}
  return o+"</div>"}
 function renderQuestions(){
  var h="";
- if(!S.questions.length)h='<div class="empty">هنوز سؤالی نیست.<br>از نوع‌های پایین یکی را انتخاب کنید.</div>';
+ if(!S.questions.length)h='<div class="empty">هنوز سؤالی نیست.<br>از نوع‌های پایین یکی را انتخاب کنید یا یک PDF بارگذاری کنید.</div>';
  S.questions.forEach(function(q,i){var open=openQ===q.id,t=TYPES[q.type]||TYPES.essay;
   h+='<article class="qc'+(open?" open":"")+'" data-q="'+q.id+'"'+(open?"":' draggable="true"')+'><header class="qc-h" data-act="toggle"><span class="grip">⋮⋮</span><span class="qn">'+toNum(i+1)+'</span><span class="qt">'+t.n+'</span><span class="snip">'+esc(snippet(q))+'</span><span class="sc">'+(q.score?toNum(q.score):"")+'</span><span class="chev">‹</span></header>'+(open?qBody(q):"")+"</article>"});
  $("#qList").innerHTML=h}
-function renderTiles(){$("#tiles").innerHTML=Object.keys(TYPES).map(function(k){return'<button class="tile" data-add="'+k+'"><b>'+TYPES[k].i+"</b>"+TYPES[k].n+"</button>"}).join("")}
+function renderTiles(){$("#tiles").innerHTML=Object.keys(TYPES).filter(function(k){return k!=="pdfq"}).map(function(k){return'<button class="tile" data-add="'+k+'"><b>'+TYPES[k].i+"</b>"+TYPES[k].n+"</button>"}).join("")}
 function renderHeader(){
  var lanes=[["right","سمت راست"],["center","وسط"],["left","سمت چپ"]];
  $("#lanes").innerHTML=lanes.map(function(l){var items=S.header.filter(function(h){return h.side===l[0]});
@@ -650,6 +710,7 @@ $("#qList").addEventListener("change",function(e){
  if(el.dataset.it!==undefined){var ity=q.items[+el.dataset.it];if(ity){ity[el.dataset.k]=el.value;renderPaper();save()}return}
  var f=el.dataset.f;
  if(f==="type"){var t=el.value;q.type=t;norm(q);renderQuestions();renderPaper();save();return}
+ if(f==="noNum"){q.noNum=el.value==="1";renderQuestions();renderPaper();save();return}
  if(f==="imagePos"||f==="imgCols"||f==="imgLine"){q[f]=el.value;renderPaper();save();return}
  if(f==="answer"){q.answer=el.value;renderPaper();save();return}
  if(f==="rows"||f==="cols"){q[f]=el.value;resizeTable(q);renderQuestions();renderPaper();save()}});
@@ -725,7 +786,7 @@ async function buildToken(){
  var d=JSON.parse(JSON.stringify(S)),tok=await pack(d);
  if(tok.length>XP_MAX){
   if(d.logo)d.logo=await shrink(d.logo,300,.6);
-  for(var i=0;i<d.questions.length;i++){var im=d.questions[i].images||[];for(var k=0;k<im.length;k++)im[k]=await shrink(im[k],520,.55)}
+  for(var i=0;i<d.questions.length;i++){var qq=d.questions[i],pq=qq.type==="pdfq",im=qq.images||[];for(var k=0;k<im.length;k++)im[k]=await shrink(im[k],pq?900:520,pq?.62:.55)}
   tok=await pack(d)}
  return tok.length>XP_MAX?null:tok}
 var xpUrl=null;
@@ -737,7 +798,7 @@ async function handoff(kind){
  var w=tgApp(),name=kind==="word"?"Word":"PDF";
  xpOpen("⏳","در حال آماده‌سازی…","لطفاً چند لحظه صبر کنید","لطفاً صبر کنید",function(){});$("#xpGo").disabled=true;
  var tok=null;try{tok=await buildToken()}catch(e){}
- if(!tok){xpOpen("⚠","حجم برگه زیاد است","تصاویر برگه بیش از حد سنگین‌اند و نمی‌توان آن را به مرورگر فرستاد. تعداد یا حجم تصاویر را کمتر کنید و دوباره تلاش کنید.","متوجه شدم",xpClose);return}
+ if(!tok){xpOpen("⚠","حجم برگه زیاد است","تصاویر برگه بیش از حد سنگین‌اند و نمی‌توان آن را به مرورگر فرستاد. تعداد یا حجم تصاویر را کمتر کنید و دوباره تلاش کنید. (برای آزمون‌هایی که از PDF بریده شده‌اند، بهتر است همین استودیو را مستقیم در مرورگر گوشی باز کنید.)","متوجه شدم",xpClose);return}
  xpUrl=location.origin+location.pathname+"#a="+kind+"&xp="+tok;
  xpOpen("⬇","برگه آماده‌ی دانلود "+name+" است","تلگرام اجازه‌ی دانلود مستقیم فایل را نمی‌دهد. با زدن دکمه‌ی زیر برگه در مرورگر گوشی باز می‌شود و فقط کافی است همان‌جا یک‌بار روی «دانلود» بزنید.","باز کردن در مرورگر و دانلود "+name,function(){
   try{w.openLink(xpUrl,{try_instant_view:false})}catch(e){try{window.open(xpUrl,"_blank")}catch(_){location.href=xpUrl}}
@@ -801,7 +862,7 @@ async function exportWord(){
   var tc=function(inner,w,o){o=o||{};return'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.span?'<w:gridSpan w:val="'+o.span+'"/>':"")+(o.nob?"":"<w:tcBorders>"+BD("top")+BD("left")+BD("bottom")+BD("right")+"</w:tcBorders>")+(o.shade?'<w:shd w:val="clear" w:color="auto" w:fill="E6E6E6"/>':"")+'<w:vAlign w:val="'+(o.va||"top")+'"/></w:tcPr>'+(inner||para(""))+"</w:tc>"};
   var tbl=function(rows,grid,W,nob,ltrv){return"<w:tbl><w:tblPr>"+(rtl?(ltrv?'<w:bidiVisual w:val="0"/>':"<w:bidiVisual/>"):"")+'<w:tblW w:w="'+W+'" w:type="dxa"/>'+(nob?"":'<w:tblBorders>'+BD("top")+BD("left")+BD("bottom")+BD("right")+BD("insideH")+BD("insideV")+'</w:tblBorders>')+'<w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+grid.map(function(g){return'<w:gridCol w:w="'+g+'"/>'}).join("")+"</w:tblGrid>"+rows+"</w:tbl>"};
   var tr=function(cells){return"<w:tr><w:trPr><w:cantSplit/></w:trPr>"+cells+"</w:tr>"};
-  var imgRun=async function(src,maxPx){var m=String(src).match(/^data:image\/(png|jpe?g);base64,([\s\S]+)$/i);if(!m)return"";var ext=m[1].toLowerCase().replace("jpeg","jpg"),raw=atob(m[2].replace(/\s/g,"")),b=new Uint8Array(raw.length);for(var k=0;k<raw.length;k++)b[k]=raw.charCodeAt(k);imgN++;var name="image"+imgN+"."+ext,rid="rId"+(imgN+1);media.push({name:name,bytes:b,ext:ext});rels.push({id:rid,target:"media/"+name});var d=await imgSize(src),cx=Math.round(Math.min(maxPx,420)*9525),cy=Math.round(cx*d[1]/d[0]);
+  var imgRun=async function(src,maxPx,cap){var m=String(src).match(/^data:image\/(png|jpe?g);base64,([\s\S]+)$/i);if(!m)return"";var ext=m[1].toLowerCase().replace("jpeg","jpg"),raw=atob(m[2].replace(/\s/g,"")),b=new Uint8Array(raw.length);for(var k=0;k<raw.length;k++)b[k]=raw.charCodeAt(k);imgN++;var name="image"+imgN+"."+ext,rid="rId"+(imgN+1);media.push({name:name,bytes:b,ext:ext});rels.push({id:rid,target:"media/"+name});var d=await imgSize(src),cx=Math.round(Math.min(maxPx,cap||420)*9525),cy=Math.round(cx*d[1]/d[0]);
    return'<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+imgN+'" name="'+name+'"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+imgN+'" name="'+name+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="'+rid+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'};
   var body="";
   var L=[],C=[],R=[];S.header.forEach(function(h){(h.side==="left"?L:h.side==="center"?C:R).push(h)});
@@ -823,16 +884,20 @@ async function exportWord(){
    var showScore=st.showScore==="yes",nW=700,sW=showScore?820:0,qW=CW-nW-sW,th=lim(st.thSize,8,40,12);
    var grid2=showScore?[nW,qW,sW]:[nW,qW];
    var rows=tr(tc(para(run(st.colRow,{b:1,sz:th}),{jc:"center"}),nW,{shade:1,va:"center"})+tc(para(run(st.colQ,{b:1,sz:th}),{jc:"center"}),qW,{shade:1,va:"center"})+(showScore?tc(para(run(st.colScore,{b:1,sz:th}),{jc:"center"}),sW,{shade:1,va:"center"}):""));
-   var total=0,innerW=qW-240;
-         var mcqWord=function(it,L,fs,iw,key){var opts=(it.options||[]).map(function(o,j){return o&&o.trim()?L[j]+") "+o+(key&&String(it.answer)===String(j)?" ☑":" □"):""}).filter(Boolean);if(!opts.length)return"";
-    if(mixed()){var ord=mbR(it),ow=Math.floor(iw/opts.length),oc=opts.map(function(t){return tc(inDir(ord,function(){return para(wparse(t,{sz:fs}))}),ow,{nob:1})}).join("");return tbl(tr(oc),opts.map(function(){return ow}),ow*opts.length,1,!ord)+para("",{after:0})}
-    return para(opts.map(function(t){return wparse(t,{sz:fs})}).join(run("      ",{sz:fs})))};
+   var total=0,innerW=qW-240,nOut=0;
+   var mcqWord=function(it,L,fs,iw,key){var opts=(it.options||[]).map(function(o,j){return o&&o.trim()?L[j]+") "+o+(key&&String(it.answer)===String(j)?" ☑":" □"):""}).filter(Boolean);if(!opts.length)return"";
+    var ord=mixed()?mbR(it):rtl,cols=optCols(opts,fs);
+    if(cols===1)return opts.map(function(t){return inDir(ord,function(){return para(wparse(t,{sz:fs}))})}).join("");
+    var ow=Math.floor(iw/cols),rowsX="";
+    for(var a=0;a<opts.length;a+=cols){var cs="";for(var b=0;b<cols;b++){var tx=opts[a+b];cs+=tc(tx?inDir(ord,function(){return para(wparse(tx,{sz:fs}))}):"",ow,{nob:1})}rowsX+=tr(cs)}
+    return tbl(rowsX,new Array(cols).fill(ow),ow*cols,1,!ord)+para("",{after:0})};
    for(var i=0;i<S.questions.length;i++){
     var q=S.questions[i],fs=lim(q.fontSize,6,60,14),content="";total+=parseScore(q.score);
+    var numLab=q.noNum?"":toNum(++nOut);
     var imgP="",ims=imgList(q);
     if(ims.length){
      var al=q.imageAlign||"center",ncols=lim(q.imgCols,1,6,3),lineOn=showLine(q,ims.length),jcv=al==="center"?"center":(rtl?(al==="right"?"left":"right"):al);
-     if(ims.length===1&&!lineOn){imgP=para(await imgRun(ims[0],q.imageWidth||150),{jc:jcv})}
+     if(ims.length===1&&!lineOn){imgP=para(await imgRun(ims[0],q.imageWidth||150,q.type==="pdfq"?560:420),{jc:jcv})}
      else{
       var cwid=Math.floor(innerW/ncols),maxPx=Math.max(40,Math.min(q.imageWidth||150,Math.floor(cwid/15)-14)),prow="";
       for(var a0=0;a0<ims.length;a0+=ncols){var rr=ims.slice(a0,a0+ncols),cellsX=[],pad=ncols-rr.length;
@@ -845,7 +910,7 @@ async function exportWord(){
     }
     if(q.imagePos==="above")content+=imgP;
     var prevR=qLang(q)==="fa",key=st.key==="yes",multi=isMulti(q),hasT=String(q.text||"").trim()!=="",hd="";
-    if(!multi||hasT)String(q.text||"").replace(/\r/g,"").split("\n").forEach(function(line){
+    if((!multi&&q.type!=="pdfq")||hasT)String(q.text||"").replace(/\r/g,"").split("\n").forEach(function(line){
      if(q.type==="tf"&&!multi)line=tfSub(line,qEn(q,en),key,q.answer);
      if(q.type==="blank")line=line.replace(/ {3,}/g,function(m){return " "+new Array((m.length-2)*2+6).join(".")+" "});
      if(mixed()){var rr=line.trim()?hasFa(line):prevR;prevR=rr;hd+=inDir(rr,function(){return para(wparse(line,{sz:fs}))})}
@@ -862,7 +927,7 @@ async function exportWord(){
     else if(q.type==="matching"){var mr="",mw=Math.floor(innerW/2),mR=mixed()?matR(q):false,pm=function(f){return mixed()?inDir(mR,f):f()};q.match.forEach(function(m){if((m.r||"").trim()||(m.l||"").trim())mr+=tr(tc(pm(function(){return para(wparse(m.r||"",{sz:fs}))}),mw,{nob:1})+tc(pm(function(){return para(wparse(m.l||"",{sz:fs}))}),mw,{nob:1}))});if(mr)content+=tbl(mr,[mw,mw],mw*2,1,mixed()&&!mR)+para("",{after:0})}
     else if(q.type==="table"){var cw=Math.floor(innerW/q.cols),tr2="";for(var r=0;r<q.rows;r++){var cc="";for(var c=0;c<q.cols;c++)cc+=tc(pd((q.cells[r]||[])[c],function(){return para(wparse((q.cells[r]||[])[c]||"",{sz:fs}),{jc:"center"})}),cw);tr2+=tr(cc)}content+=tbl(tr2,new Array(q.cols+1).join(cw+",").split(",").filter(Boolean).map(Number),cw*q.cols)+para("",{after:0})}
     if(q.imagePos!=="above")content+=imgP;
-    rows+=tr(tc(para(run(toNum(i+1),{sz:fs}),{jc:"center"}),nW,{va:"center"})+tc(content,qW)+(showScore?tc(para(run(toNum(q.score||""),{sz:fs}),{jc:"center"}),sW,{va:"center"}):""));
+    rows+=tr(tc(para(run(numLab,{sz:fs}),{jc:"center"}),nW,{va:"center"})+tc(content,qW)+(showScore?tc(para(run(toNum(q.score||""),{sz:fs}),{jc:"center"}),sW,{va:"center"}):""));
    }
    if(st.endText)rows+=tr(tc(para(run(st.endText,{b:1,sz:lim(st.endSize,8,40,12)}),{jc:"center"}),CW,{span:showScore?3:2}));
    body+=tbl(rows,grid2,CW);
@@ -897,6 +962,119 @@ function zip(entries){
  chunks=chunks.concat(cen);
  chunks.push(new Uint8Array([0x50,0x4b,5,6,0,0,0,0].concat(u16(entries.length),u16(entries.length),u32(cs),u32(off),u16(0))));
  return new Blob(chunks,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"})}
+
+/* ---------- بارگذاری PDF و برش سؤال‌ها ---------- */
+var PI={doc:null,page:1,total:0,zoom:1,pan:false,sel:null,lines:[],added:[],tok:0,task:null};
+function loadPdfJs(){return new Promise(function(res,rej){
+ if(window.pdfjsLib){res();return}
+ var s=document.createElement("script");s.src=PDFJS_URL;
+ s.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER}catch(e){}res()};
+ s.onerror=function(){rej(new Error("pdfjs"))};document.head.appendChild(s)})}
+function pdfCount(){$("#pdfCnt").textContent=toNum(PI.added.length)}
+function pdfOvDraw(drag){
+ var h="";
+ PI.added.forEach(function(a,k){if(a.page!==PI.page)return;h+='<div class="mk" style="left:'+a.box.x*100+"%;top:"+a.box.y*100+"%;width:"+a.box.w*100+"%;height:"+a.box.h*100+'%"><b>'+toNum(k+1)+"</b></div>"});
+ PI.lines.forEach(function(y){h+='<div class="ln" style="top:'+y*100+'%"></div>'});
+ if(PI.sel)h+='<div class="sl" style="left:'+PI.sel.x*100+"%;top:"+PI.sel.y*100+"%;width:"+PI.sel.w*100+"%;height:"+PI.sel.h*100+'%"></div>';
+ if(drag){var x=Math.min(drag.a.x,drag.b.x),y=Math.min(drag.a.y,drag.b.y);h+='<div class="dg" style="left:'+x*100+"%;top:"+y*100+"%;width:"+Math.abs(drag.a.x-drag.b.x)*100+"%;height:"+Math.abs(drag.a.y-drag.b.y)*100+'%"></div>'}
+ $("#pdfOv").innerHTML=h}
+async function pdfRender(){
+ var tok=++PI.tok,page=await PI.doc.getPage(PI.page);if(tok!==PI.tok)return;
+ var base=page.getViewport({scale:1}),sc=Math.max(1,Math.min(2.5,1100/base.width)),vp=page.getViewport({scale:sc}),cv=$("#pdfCanvas");
+ if(PI.task){try{PI.task.cancel()}catch(_){}}
+ cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+ var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+ PI.sel=null;PI.lines=[];pdfOvDraw();
+ $("#pdfNum").textContent=toNum(PI.page)+" / "+toNum(PI.total);
+ $("#pdfPg").style.width=(PI.zoom*100)+"%";
+ PI.task=page.render({canvasContext:ctx,viewport:vp});
+ try{await PI.task.promise}catch(e){}}
+function pdfGo(d){var p=PI.page+d;if(p<1||p>PI.total)return;PI.page=p;pdfRender()}
+/* مرز محتوای غیرسفید در ناحیه‌ی (sx,sy,sw,sh) به پیکسل */
+function bbox(ctx,sx,sy,sw,sh){
+ var d=ctx.getImageData(sx,sy,sw,sh).data,x0=sw,x1=-1,y0=sh,y1=-1;
+ for(var y=0;y<sh;y++){var row=y*sw*4;for(var x=0;x<sw;x++){var i=row+x*4;if(d[i]+d[i+1]+d[i+2]<660){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}}
+ if(x1<0)return null;
+ return{x:sx+x0,y:sy+y0,w:x1-x0+1,h:y1-y0+1}}
+function pxRect(f){var cv=$("#pdfCanvas"),W=cv.width,H=cv.height,sx=Math.max(0,Math.round(f.x*W)),sy=Math.max(0,Math.round(f.y*H));return{x:sx,y:sy,w:Math.max(1,Math.min(W-sx,Math.round(f.w*W))),h:Math.max(1,Math.min(H-sy,Math.round(f.h*H)))}}
+function cutOut(x,y,w,h){
+ var cv=$("#pdfCanvas"),c=document.createElement("canvas");c.width=w;c.height=h;
+ var x2=c.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,w,h);x2.drawImage(cv,x,y,w,h,0,0,w,h);
+ return{url:c.toDataURL("image/jpeg",.82),wFrac:w/cv.width,box:{x:x/cv.width,y:y/cv.height,w:w/cv.width,h:h/cv.height}}}
+function addCrop(c){
+ var q=newQ("pdfq");q.images=[c.url];q.imgCols=1;q.imgLine="no";q.imageAlign="center";q.imagePos="below";
+ q.imageWidth=Math.max(60,Math.min(628,Math.round(c.wFrac*794)));q.noNum=$("#pdfNoNum").checked;
+ S.questions.push(q);PI.added.push({id:q.id,page:PI.page,box:c.box});return q}
+function pdfAfter(n){renderQuestions();renderPaper();save();pdfCount();pdfOvDraw();toast(n?("✓ "+toNum(n)+" سؤال اضافه شد"):"ناحیه‌ی انتخاب‌شده خالی است")}
+function pdfAddRect(){
+ if(!PI.sel){toast("اول با کشیدن، دور سؤال کادر بکشید");return}
+ var cv=$("#pdfCanvas"),r=pxRect(PI.sel),b=bbox(cv.getContext("2d"),r.x,r.y,r.w,r.h);
+ PI.sel=null;
+ if(!b){pdfAfter(0);return}
+ var p=8,y0=Math.max(r.y,b.y-p),y1=Math.min(r.y+r.h,b.y+b.h+p);
+ addCrop(cutOut(r.x,y0,r.w,y1-y0));pdfAfter(1)}
+function pdfAddPage(){
+ var cv=$("#pdfCanvas"),b=bbox(cv.getContext("2d"),0,0,cv.width,cv.height);
+ if(!b){pdfAfter(0);return}
+ var p=10,x0=Math.max(0,b.x-p),y0=Math.max(0,b.y-p),x1=Math.min(cv.width,b.x+b.w+p),y1=Math.min(cv.height,b.y+b.h+p);
+ addCrop(cutOut(x0,y0,x1-x0,y1-y0));PI.sel=null;PI.lines=[];pdfAfter(1)}
+function pdfAddLines(){
+ var ys=PI.lines.slice().sort(function(a,b){return a-b});
+ if(ys.length<2){toast("حداقل دو خط جداکننده لازم است");return}
+ var cv=$("#pdfCanvas"),ctx=cv.getContext("2d"),x=PI.sel?PI.sel.x:0,w=PI.sel?PI.sel.w:1,parts=[];
+ for(var i=0;i<ys.length-1;i++){var r=pxRect({x:x,y:ys[i],w:w,h:ys[i+1]-ys[i]});if(r.h<6)continue;var b=bbox(ctx,r.x,r.y,r.w,r.h);if(b)parts.push({r:r,b:b})}
+ if(!parts.length){PI.lines=[];pdfAfter(0);return}
+ var ux0,ux1,p=8;
+ if(PI.sel){ux0=parts[0].r.x;ux1=parts[0].r.x+parts[0].r.w}
+ else{ux0=Math.min.apply(null,parts.map(function(t){return t.b.x}))-p;ux1=Math.max.apply(null,parts.map(function(t){return t.b.x+t.b.w}))+p;ux0=Math.max(0,ux0);ux1=Math.min(cv.width,ux1)}
+ parts.forEach(function(t){var y0=Math.max(t.r.y,t.b.y-p),y1=Math.min(t.r.y+t.r.h,t.b.y+t.b.h+p);addCrop(cutOut(ux0,y0,ux1-ux0,y1-y0))});
+ PI.lines=[];PI.sel=null;pdfAfter(parts.length)}
+function pdfUndo(){
+ var a=PI.added.pop();if(!a){toast("برشی برای لغو نیست");return}
+ S.questions=S.questions.filter(function(q){return q.id!==a.id});if(openQ===a.id)openQ=null;
+ renderQuestions();renderPaper();save();pdfCount();pdfOvDraw();toast("آخرین برش لغو شد")}
+(function pdfEvents(){
+ var ov=$("#pdfOv"),drag=null;
+ function pt(e){var r=ov.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height)),px:e.clientX,py:e.clientY}}
+ ov.addEventListener("pointerdown",function(e){if(PI.pan)return;e.preventDefault();try{ov.setPointerCapture(e.pointerId)}catch(_){}drag={a:pt(e),b:pt(e),moved:false}});
+ ov.addEventListener("pointermove",function(e){if(!drag)return;drag.b=pt(e);if(Math.abs(drag.b.px-drag.a.px)>8||Math.abs(drag.b.py-drag.a.py)>8)drag.moved=true;if(drag.moved)pdfOvDraw(drag)});
+ ov.addEventListener("pointerup",function(e){if(!drag)return;var d=drag;drag=null;
+  if(d.moved){var x=Math.min(d.a.x,d.b.x),y=Math.min(d.a.y,d.b.y),w=Math.abs(d.a.x-d.b.x),h=Math.abs(d.a.y-d.b.y);PI.sel=(w>.02&&h>.005)?{x:x,y:y,w:w,h:h}:null}
+  else{var y2=d.a.y,k=-1;PI.lines.forEach(function(l,i){if(Math.abs(l-y2)<.008)k=i});if(k>=0)PI.lines.splice(k,1);else PI.lines.push(y2)}
+  pdfOvDraw()});
+ ov.addEventListener("pointercancel",function(){drag=null;pdfOvDraw()});
+ $("#pdfPrev").onclick=function(){pdfGo(-1)};
+ $("#pdfNext").onclick=function(){pdfGo(1)};
+ $("#pdfZp").onclick=function(){PI.zoom=Math.min(3,PI.zoom+.5);$("#pdfPg").style.width=PI.zoom*100+"%"};
+ $("#pdfZm").onclick=function(){PI.zoom=Math.max(1,PI.zoom-.5);$("#pdfPg").style.width=PI.zoom*100+"%"};
+ $("#pdfPan").onclick=function(){PI.pan=!PI.pan;ov.classList.toggle("pan",PI.pan);this.textContent=PI.pan?"✂ برش":"✋ حرکت"};
+ $("#pdfAddRect").onclick=pdfAddRect;
+ $("#pdfAddLines").onclick=pdfAddLines;
+ $("#pdfAddPage").onclick=pdfAddPage;
+ $("#pdfClear").onclick=function(){PI.sel=null;PI.lines=[];pdfOvDraw()};
+ $("#pdfUndo").onclick=pdfUndo;
+ $("#pdfDone").onclick=function(){
+  $("#pdfModal").classList.remove("open");
+  try{if(PI.task)PI.task.cancel()}catch(_){}
+  try{if(PI.doc)PI.doc.destroy()}catch(_){}
+  PI.doc=null;
+  if(PI.added.length){
+   $("#secQ").classList.remove("closed");openQ=null;renderQuestions();renderPaper();save();
+   try{var big=JSON.stringify(S).length>4300000;if(big)toast("حجم تصاویر زیاد است؛ بهتر است همین حالا خروجی بگیرید")}catch(_){}
+   var f=$("#qList .qc");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}}
+ $("#pdfFile").addEventListener("change",async function(e){
+  var f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!/pdf/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast("فقط فایل PDF مجاز است");return}
+  if(f.size>25*1024*1024){toast("حجم PDF حداکثر ۲۵ مگابایت");return}
+  toast("در حال خواندن PDF…");
+  try{
+   await loadPdfJs();
+   var buf=await f.arrayBuffer(),doc=await window.pdfjsLib.getDocument({data:buf}).promise;
+   PI.doc=doc;PI.total=doc.numPages;PI.page=1;PI.added=[];PI.zoom=1;PI.pan=false;PI.sel=null;PI.lines=[];
+   $("#pdfOv").classList.remove("pan");$("#pdfPan").textContent="✋ حرکت";
+   pdfCount();$("#pdfModal").classList.add("open");await pdfRender()
+  }catch(err){console.error(err);toast("خواندن PDF ناموفق بود؛ اتصال اینترنت یا فایل را بررسی کنید")}})
+})();
 
 load();renderTiles();renderAll();incoming();
 window.__S=function(){return S};
