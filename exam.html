@@ -76,9 +76,14 @@
   .q-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .q-line .q-t { flex: 1; text-align: right; }
   .tf-paren { white-space: nowrap; font-family: Tahoma, sans-serif; padding-left: 10px; }
-  .mc-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 10px; margin-top: 6px; font-size: 15px; }
-  .mc-option { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
-  .mc-box { display: inline-block; width: 13px; height: 13px; border: 1.2px solid #000; border-radius: 2px; flex: none; }
+  /* ⭐ چیدمان هوشمند گزینه‌ها: کوتاه ۴ ستون، متوسط ۲ ستون (الف ب بالا / ج د پایین)، بلند هر گزینه یک خط */
+  .mc-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px 10px; margin-top: 6px; font-size: 15px; }
+  .mc-options.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 16px; }
+  .mc-options.c1 { grid-template-columns: minmax(0, 1fr); }
+  .mc-option { display: flex; align-items: flex-start; gap: 4px; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .mc-option > span:last-child { min-width: 0; flex: 1; }
+  .mc-box { display: inline-block; width: 13px; height: 13px; border: 1.2px solid #000; border-radius: 2px; flex: none; margin-top: 6px; }
+  .content-col { overflow-wrap: anywhere; }
   .section-gap { height: 22px; }
   .answer-key-title { text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0 10px; }
   .answer-table { width: 100%; border-collapse: collapse; font-size: 15px; border: 1.5px solid #000; }
@@ -407,6 +412,11 @@
 
   // ===== بخش PDF (بدون تغییر) =====
   const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  // تعداد ستون گزینه‌ها را از طول بلندترین گزینه تعیین می‌کند
+  function mcCols(options) {
+    const m = Math.max(0, ...options.map(o => String(o == null ? '' : o).replace(/<[^>]*>/g, '').trim().length));
+    return m <= 16 ? 4 : (m <= 32 ? 2 : 1);
+  }
   function sectionRow(title, score, itemsHTML) {
     return `<tr><td class="content-col"><div class="section-title">${title}</div>${itemsHTML}</td><td class="score-col">${toFa(score)}</td></tr>`;
   }
@@ -459,8 +469,8 @@
         testiQ.forEach(q => {
           const ci = Array.isArray(q.answer) ? q.answer[0] : q.answer;
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${q.options[ci] || 'نامشخص'}</td></tr>`;
-          const opts = q.options.map((opt, j) => `<div class="mc-option"><span class="mc-box"></span> ${['الف', 'ب', 'ج', 'د'][j]}) ${opt}</div>`).join('');
-          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div><div class="mc-options">${opts}</div></div>`;
+          const opts = q.options.map((opt, j) => `<div class="mc-option"><span class="mc-box"></span><span>${['الف', 'ب', 'ج', 'د'][j]}) ${opt}</span></div>`).join('');
+          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div><div class="mc-options c${mcCols(q.options)}">${opts}</div></div>`;
         });
         page1HTML += sectionRow('ب) گزینه صحیح را انتخاب کنید.', 2, items);
       }
