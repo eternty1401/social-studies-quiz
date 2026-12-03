@@ -68,7 +68,11 @@
   .exam-motto { text-align: center; font-weight: bold; font-size: 14px; margin: 8px 0; }
   .exam-table-main { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 0; }
   .exam-table-main td { border: 1px solid #000; vertical-align: top; }
-  .exam-table-main tr { page-break-inside: avoid; break-inside: avoid; }
+  /* ⭐ ردیف‌های هر بخش می‌توانند بین دو صفحه ادامه پیدا کنند، ولی هر سؤال تکه نمی‌شود */
+  .exam-table-main tr { page-break-inside: auto; break-inside: auto; }
+  .exam-table-main tr.keep { page-break-inside: avoid; break-inside: avoid; }
+  .q-item { page-break-inside: avoid; break-inside: avoid; }
+  .section-title { page-break-after: avoid; break-after: avoid; }
   .content-col { padding: 6px 14px 8px; }
   .score-col { width: 62px; text-align: center; vertical-align: middle !important; font-weight: bold; font-size: 17px; }
   .section-title { font-weight: bold; font-size: 16px; margin-bottom: 8px; text-align: right; }
@@ -89,7 +93,9 @@
   .answer-table { width: 100%; border-collapse: collapse; font-size: 15px; border: 1.5px solid #000; }
   .answer-table th, .answer-table td { border: 1px solid #000; padding: 6px; text-align: center; }
   .answer-table th { background: #f0f0f0; }
-  .pdf-page-1, .pdf-page-2 { page-break-after: always; break-after: page; }
+  /* ⭐ بین بخش‌ها شکستن اجباری صفحه نیست (صفحه‌ی خالی ساخته نشود)؛ فقط پاسخنامه صفحه‌ی جدا می‌گیرد */
+  .pdf-page-2 { margin-top: 0; }
+  .pdf-page-3 { page-break-before: always; break-before: page; }
   /* بدون پاسخنامه: بعد از آخرین صفحه، صفحه‌ی خالی ساخته نشود */
   .exam-paper.no-key > div:last-child { page-break-after: auto; break-after: auto; }
 
@@ -513,7 +519,7 @@
           const key = s(q.question_key) || s(first) || 'پاسخ بررسی شود.';
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${key}</td></tr>`;
           const sc = q.score || defaultLongScores[i] || 1;
-          page2HTML += `<tr><td class="content-col" style="min-height:${sc * 34 + 14}px; height:${sc * 34 + 14}px;"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></td><td class="score-col">${toFa(sc)}</td></tr>`;
+          page2HTML += `<tr class="keep"><td class="content-col" style="min-height:${sc * 34 + 14}px; height:${sc * 34 + 14}px;"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></td><td class="score-col">${toFa(sc)}</td></tr>`;
         });
       }
 
