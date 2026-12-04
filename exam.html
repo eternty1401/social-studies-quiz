@@ -96,15 +96,21 @@
   .ch-table tr { page-break-inside: avoid; break-inside: avoid; }
   .ch-name { width: 52px; padding: 0; text-align: center; vertical-align: middle; }
   .ch-name > div { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; font-weight: bold; font-size: 15px; white-space: nowrap; }
-  .ch-content { padding: 8px 12px 6px; vertical-align: top; font-size: 14.5px; line-height: 1.85; overflow-wrap: anywhere; }
+  .ch-content { padding: 5px 12px 3px; vertical-align: top; font-size: 14.5px; line-height: 1.55; overflow-wrap: anywhere; }
   .ch-score { width: 62px; text-align: center; vertical-align: top; padding-top: 8px; font-weight: bold; font-size: 16px; }
-  .ch-q { margin: 0 0 6px; }
+  .ch-q { margin: 0 0 3px; }
   .ch-q .q-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
   .ch-q .q-t { flex: 1; min-width: 0; text-align: right; }
   .ch-q .sc { white-space: nowrap; }
   .ch-q .tf-box { white-space: nowrap; font-family: Tahoma, sans-serif; }
   .ch-q .mc-options { font-size: 14px; margin-top: 2px; }
   .dots { border-bottom: 1.2px dotted #000; height: 21px; margin-top: 2px; }
+  .ch-table .dots { height: 18px; margin-top: 0; }
+  .ch-table .mc-box { margin-top: 4px; }
+  .ch-table.compact .ch-content { font-size: 13.5px; line-height: 1.45; padding: 3px 10px 2px; }
+  .ch-table.compact .ch-q .mc-options { font-size: 13px; margin-top: 0; }
+  .ch-table.compact .dots { height: 15px; }
+  .ch-table.compact .ch-q { margin-bottom: 2px; }
   .answer-key-title { text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0 10px; }
   .answer-table { width: 100%; border-collapse: collapse; font-size: 15px; border: 1.5px solid #000; }
   .answer-table th, .answer-table td { border: 1px solid #000; padding: 6px; text-align: center; }
@@ -532,7 +538,7 @@
         rows += `<tr><td class="ch-name"><div>فصل ${plan[k].name}${plan[k].les ? ` <small style="font-size:11px;font-weight:normal">(${plan[k].les})</small>` : ''}</div></td><td class="ch-content">${items}</td><td class="ch-score">${fmtScore(total)}</td></tr>`;
       }
 
-      const table = `<table class="ch-table"><thead><tr><th style="width:52px;">ردیف</th><th>«عزیزانم، با آرامش و توکل به پروردگار پاسخ سوالات را بنویسید»</th><th style="width:62px;">بارم</th></tr></thead><tbody>${rows}</tbody></table>`;
+      const table = `<table class="ch-table${plan.length > 6 ? ' compact' : ''}"><thead><tr><th style="width:52px;">ردیف</th><th>«عزیزانم، با آرامش و توکل به پروردگار پاسخ سوالات را بنویسید»</th><th style="width:62px;">بارم</th></tr></thead><tbody>${rows}</tbody></table>`;
       const keyPage = `<div class="pdf-page-3"><h2 class="answer-key-title">پاسخنامه و کلید سوالات</h2><table class="answer-table"><thead><tr><th style="width: 30%;">شماره سوال</th><th>پاسخ صحیح / کلید</th></tr></thead><tbody>${keyRows}</tbody></table><div style="margin-top: 30px; text-align: center; color: #555; font-weight: bold;">طراح سوال: ${teacherName}</div></div>`;
 
       document.getElementById('pdf-container').innerHTML =
