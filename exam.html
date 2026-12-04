@@ -89,6 +89,22 @@
   .mc-box { display: inline-block; width: 13px; height: 13px; border: 1.2px solid #000; border-radius: 2px; flex: none; margin-top: 6px; }
   .content-col { overflow-wrap: anywhere; }
   .section-gap { height: 22px; }
+  /* ===== چیدمان فصلی (ردیف / فصل / بارم) ===== */
+  .ch-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  .ch-table th, .ch-table td { border: 1px solid #000; }
+  .ch-table thead th { background: #d9d9d9; padding: 7px 6px; font-size: 14.5px; text-align: center; font-weight: bold; }
+  .ch-table tr { page-break-inside: avoid; break-inside: avoid; }
+  .ch-name { width: 52px; padding: 0; text-align: center; vertical-align: middle; }
+  .ch-name > div { writing-mode: vertical-rl; transform: rotate(180deg); display: inline-block; font-weight: bold; font-size: 15px; white-space: nowrap; }
+  .ch-content { padding: 8px 12px 6px; vertical-align: top; font-size: 14.5px; line-height: 1.85; overflow-wrap: anywhere; }
+  .ch-score { width: 62px; text-align: center; vertical-align: top; padding-top: 8px; font-weight: bold; font-size: 16px; }
+  .ch-q { margin: 0 0 6px; }
+  .ch-q .q-line { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+  .ch-q .q-t { flex: 1; min-width: 0; text-align: right; }
+  .ch-q .sc { white-space: nowrap; }
+  .ch-q .tf-box { white-space: nowrap; font-family: Tahoma, sans-serif; }
+  .ch-q .mc-options { font-size: 14px; margin-top: 2px; }
+  .dots { border-bottom: 1.2px dotted #000; height: 21px; margin-top: 2px; }
   .answer-key-title { text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0 10px; }
   .answer-table { width: 100%; border-collapse: collapse; font-size: 15px; border: 1.5px solid #000; }
   .answer-table th, .answer-table td { border: 1px solid #000; padding: 6px; text-align: center; }
@@ -421,6 +437,22 @@
 
   // ===== بخش PDF (بدون تغییر) =====
   const toFa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+  const fmtScore = v => toFa(String(Math.round(v * 100) / 100)).replace('.', '/');
+  const CH_NAMES = ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم', 'هفتم', 'هشتم', 'نهم', 'دهم', 'یازدهم', 'دوازدهم'];
+  const CH_TOTAL = [3, 3.5, 3.5, 3, 3.5, 3.5]; // جمع = ۲۰ (چیدمان ۶ فصلی)
+  // چیدمان کامل ۱ تا ۲۴: [شماره فصل، از درس، تا درس، بارم]
+  const FULL_PLAN = {
+    7: [[1,1,2,1],[5,9,10,1],[6,11,12,1],[7,13,14,3],[8,15,16,3],[9,17,18,2.5],[10,19,20,3],[11,21,22,2.5],[12,23,24,3]],
+    8: [[1,1,2,1],[4,7,8,1],[6,11,12,1],[7,13,14,2],[8,15,16,2],[9,17,18,3.5],[10,19,20,3.5],[11,21,22,3],[12,23,24,3]]
+  };
+  // بارم پنج سؤال فصل: صحیح‌غلط، جاخالی، تستی، کوتاه‌پاسخ، پاسخ‌بلند
+  function chScores(T) {
+    if (T <= 1) return [0.2, 0.2, 0.2, 0.2, 0.2];
+    if (T <= 2) return [0.25, 0.25, 0.25, 0.5, 0.75];
+    return [0.5, 0.5, 0.5, 0.5, T - 2];
+  }
+  const CH_LONG_DOTS = 2; // تعداد خط نقطه‌چین پاسخ بلند
+
   // تعداد ستون گزینه‌ها را از طول بلندترین گزینه تعیین می‌کند
   function mcCols(options) {
     const m = Math.max(0, ...options.map(o => String(o == null ? '' : o).replace(/<[^>]*>/g, '').trim().length));
@@ -430,7 +462,89 @@
     return `<tr><td class="content-col"><div class="section-title">${title}</div>${itemsHTML}</td><td class="score-col">${toFa(score)}</td></tr>`;
   }
 
+  // ⭐ چیدمان فصلی: شش فصل؛ در هر فصل ۱ صحیح‌غلط، ۱ جاخالی، ۱ تستی، ۱ کوتاه‌پاسخ، ۱ پاسخ‌بلند
+  function renderChapterLayout() {
+    document.getElementById('pdf-wrapper').style.display = 'block';
+    try {
+      const school = examData.header_school || '.....................';
+      const duration = examData.duration || '60';
+      const examDate = examData.exam_date || '..........................';
+      const admin = examData.header_admin || 'اداره آموزش و پرورش';
+      const teacherName = examData.header_teacher_name || '.....................';
+
+      const byType = t => questionsData.filter(q => q.type === t);
+      const tfQ = byType('truefalse'), jkQ = byType('jakhali'), teQ = byType('testi'), esQ = byType('essay');
+      const firstAns = q => (Array.isArray(q.answer) ? q.answer[0] : q.answer);
+      const strKey = q => {
+        const v = x => (typeof x === 'string' ? x.trim() : '');
+        return v(q.question_key) || v(firstAns(q)) || 'پاسخ بررسی شود.';
+      };
+
+      const headerHTML = `
+        <table class="exam-header-table">
+          <tr><td colspan="3" class="exam-header-title">به نام خدای رنگین کمان</td></tr>
+          <tr><td style="width: 33%;">نام درس: مطالعات اجتماعی</td><td style="width: 34%;">${admin}</td><td style="width: 33%;">مدرسه ${school}</td></tr>
+          <tr><td>پایه: ${examData.grade || 'هفتم'}</td><td>مدت امتحان: ${duration} دقیقه</td><td>تاریخ امتحان: ${examDate}</td></tr>
+          <tr><td colspan="2" style="text-align: right;">نام و نام خانوادگی دانش‌آموز: ......................................................</td><td><b>طراح سوال: ${teacherName}</b></td></tr>
+        </table>`;
+
+      let rows = '';
+      let keyRows = '';
+      const plan = (urlParams.get('layout') === 'ch24' && FULL_PLAN[urlParams.get('g')])
+        ? FULL_PLAN[urlParams.get('g')].map(p => ({ name: CH_NAMES[p[0] - 1], les: `${toFa(p[1])} تا ${toFa(p[2])}`, T: p[3] }))
+        : CH_TOTAL.map((T, i) => ({ name: CH_NAMES[i], les: '', T }));
+      for (let k = 0; k < plan.length; k++) {
+        const S = chScores(plan[k].T);
+        const slots = [
+          { kind: 'tf', q: tfQ[k], sc: S[0] },
+          { kind: 'jk', q: jkQ[k], sc: S[1] },
+          { kind: 'te', q: teQ[k], sc: S[2] },
+          { kind: 'sh', q: esQ[2 * k], sc: S[3] },
+          { kind: 'lg', q: esQ[2 * k + 1], sc: S[4] }
+        ].filter(x => x.q);
+        if (!slots.length) continue;
+        const total = Math.round(slots.reduce((a, x) => a + x.sc, 0) * 100) / 100;
+
+        let items = '';
+        slots.forEach((x, i) => {
+          const n = toFa(i + 1) + '-';
+          const q = x.q;
+          const keyLabel = `فصل ${plan[k].name} - ${toFa(i + 1)}`;
+          if (x.kind === 'tf') {
+            keyRows += `<tr><td>${keyLabel}</td><td>${firstAns(q) === 0 ? 'صحیح' : 'غلط'}</td></tr>`;
+            items += `<div class="ch-q"><div class="q-line"><span class="q-t"><b>${n}</b> ${q.question_text} <span class="sc">${fmtScore(x.sc)}</span></span><span class="tf-box">ص <span class="mc-box"></span> &nbsp;غ <span class="mc-box"></span></span></div></div>`;
+          } else if (x.kind === 'jk') {
+            const a = Array.isArray(q.answer) ? q.answer.join(' / ') : q.answer;
+            keyRows += `<tr><td>${keyLabel}</td><td>${a}</td></tr>`;
+            items += `<div class="ch-q"><b>${n}</b> ${q.question_text} <span class="sc">${fmtScore(x.sc)}</span></div>`;
+          } else if (x.kind === 'te') {
+            const opts = (q.options || []).map((opt, j) => `<div class="mc-option"><span class="mc-box"></span><span>${['الف', 'ب', 'ج', 'د'][j]}) ${opt}</span></div>`).join('');
+            keyRows += `<tr><td>${keyLabel}</td><td>${(q.options || [])[firstAns(q)] || 'نامشخص'}</td></tr>`;
+            items += `<div class="ch-q"><b>${n}</b> ${q.question_text} <span class="sc">${fmtScore(x.sc)}</span><div class="mc-options c${mcCols(q.options || [])}">${opts}</div></div>`;
+          } else if (x.kind === 'sh') {
+            keyRows += `<tr><td>${keyLabel}</td><td>${strKey(q)}</td></tr>`;
+            items += `<div class="ch-q"><b>${n}</b> ${q.question_text} <span class="sc">${fmtScore(x.sc)}</span><div class="dots"></div></div>`;
+          } else {
+            keyRows += `<tr><td>${keyLabel}</td><td>${strKey(q)}</td></tr>`;
+            items += `<div class="ch-q"><b>${n}</b> ${q.question_text} <span class="sc">${fmtScore(x.sc)} نمره</span>${'<div class="dots"></div>'.repeat(CH_LONG_DOTS)}</div>`;
+          }
+        });
+        rows += `<tr><td class="ch-name"><div>فصل ${plan[k].name}${plan[k].les ? ` <small style="font-size:11px;font-weight:normal">(${plan[k].les})</small>` : ''}</div></td><td class="ch-content">${items}</td><td class="ch-score">${fmtScore(total)}</td></tr>`;
+      }
+
+      const table = `<table class="ch-table"><thead><tr><th style="width:52px;">ردیف</th><th>«عزیزانم، با آرامش و توکل به پروردگار پاسخ سوالات را بنویسید»</th><th style="width:62px;">بارم</th></tr></thead><tbody>${rows}</tbody></table>`;
+      const keyPage = `<div class="pdf-page-3"><h2 class="answer-key-title">پاسخنامه و کلید سوالات</h2><table class="answer-table"><thead><tr><th style="width: 30%;">شماره سوال</th><th>پاسخ صحیح / کلید</th></tr></thead><tbody>${keyRows}</tbody></table><div style="margin-top: 30px; text-align: center; color: #555; font-weight: bold;">طراح سوال: ${teacherName}</div></div>`;
+
+      document.getElementById('pdf-container').innerHTML =
+        `<div class="exam-paper${showAnswerKey ? '' : ' no-key'}"><div class="pdf-page-1">${headerHTML}${table}</div>${showAnswerKey ? keyPage : ''}</div>`;
+    } catch (e) {
+      showError('خطا در رسم برگه PDF: ' + e.message);
+      document.getElementById('pdf-wrapper').style.display = 'none';
+    }
+  }
+
   function renderPDFLayout() {
+    if (['ch', 'ch24'].includes(urlParams.get('layout'))) return renderChapterLayout();
     document.getElementById('pdf-wrapper').style.display = 'block';
     try {
       const school = examData.header_school || '.....................';
