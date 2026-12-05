@@ -1,15 +1,13 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
- <script src="telegram.js"></script>
-<script type="module" src="firebase-config.js"></script>
-<script type="module" src="firebase-config.js"></script>
-<script type="module" src="firebase-config.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>آزمون تستی درس ۱۱ | مطالعات اجتماعی پایه نهم</title>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="sounds.js"></script>
+<script src="telegram.js"></script>
+<script type="module" src="firebase-config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn',sans-serif; }
@@ -101,7 +99,7 @@
       <li><span class="ico">📝</span> ۱۵ سوال چهارگزینه‌ای تصادفی</li>
       <li><span class="ico">⏱️</span> هر سوال ۳۰ ثانیه فرصت دارد</li>
       <li><span class="ico">🎲</span> سوال‌ها و گزینه‌ها هر بار به‌هم می‌ریزند</li>
-      <li><span class="ico">📊</span> در پایان، کارنامهٔ کامل دریافت می‌کنی</li>
+      <li><span class="ico">📊</span> در پایان، نمرهٔ شما از ۲۰ نمایش داده می‌شود</li>
       <li><span class="ico">🔍</span> امکان مرور پاسخ‌ها بعد از آزمون</li>
     </ul>
     <input type="text" id="studentName" class="name-input" placeholder="نام و نام خانوادگی خود را وارد کنید">
@@ -125,12 +123,13 @@
     <div class="result-title">🎓 کارنامهٔ آزمون</div>
     <div class="score-circle" id="scoreCircle">
       <div class="num" id="scoreNum">۰</div>
-      <div class="percent" id="scorePercent">۰٪</div>
+      <div class="percent" id="scorePercent">از ۲۰</div>
     </div>
     <div class="score-message" id="scoreMessage"></div>
     <div class="score-details">
       <div class="stat-box correct"><div class="stat-num" id="correctCount">۰</div><div class="stat-lbl">پاسخ درست ✅</div></div>
       <div class="stat-box wrong"><div class="stat-num" id="wrongCount">۰</div><div class="stat-lbl">پاسخ غلط ❌</div></div>
+      <div class="stat-box"><div class="stat-num" id="percentCount">۰٪</div><div class="stat-lbl">درصد 📊</div></div>
     </div>
     <button class="btn-primary" id="reviewBtn">🔍 مرور پاسخ‌ها</button>
     <button class="btn-secondary" id="restartBtn">🔄 آزمون مجدد</button>
@@ -147,6 +146,7 @@
   </div>
 
 </div>
+
 <script>
 const questionBank = [
   { q: "مؤسس سلسلهٔ افشاریه چه کسی بود؟", o: ["کریم‌خان زند", "نادرشاه", "آقامحمدخان", "فتحعلی‌شاه"], a: 1 },
@@ -207,10 +207,20 @@ function shuffleArray(arr) { const a = [...arr]; for (let i = a.length - 1; i > 
 
 document.getElementById("startBtn").addEventListener("click", () => {
   const name = document.getElementById("studentName").value.trim();
-  if (!name) { document.getElementById("studentName").focus(); document.getElementById("studentName").style.borderColor = "#e74c3c"; document.getElementById("studentName").placeholder = "⚠️ لطفاً نام خود را وارد کنید"; return; }
+  if (!name) {
+    document.getElementById("studentName").focus();
+    document.getElementById("studentName").style.borderColor = "#e74c3c";
+    document.getElementById("studentName").placeholder = "⚠️ لطفاً نام خود را وارد کنید";
+    return;
+  }
   const picked = shuffleArray(questionBank).slice(0, TOTAL_QUESTIONS);
-  quizQuestions = picked.map(q => { const opts = q.o.map((text, i) => ({ text, isCorrect: i === q.a })); const shuffled = shuffleArray(opts); return { q: q.q, options: shuffled, correctIndex: shuffled.findIndex(o => o.isCorrect) }; });
-  currentIndex = 0; userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
+  quizQuestions = picked.map(q => {
+    const opts = q.o.map((text, i) => ({ text, isCorrect: i === q.a }));
+    const shuffled = shuffleArray(opts);
+    return { q: q.q, options: shuffled, correctIndex: shuffled.findIndex(o => o.isCorrect) };
+  });
+  currentIndex = 0;
+  userAnswers = new Array(TOTAL_QUESTIONS).fill(null);
   document.getElementById("startScreen").classList.add("hidden");
   document.getElementById("quizScreen").classList.remove("hidden");
   renderQuestion();
@@ -240,9 +250,7 @@ function renderQuestion() {
 }
 
 function selectOption(i, el) {
-  // 🔊 صدای کلیک روی گزینه
   if (typeof playClick === "function") playClick();
-
   selectedOption = i;
   document.querySelectorAll(".option-item").forEach(x => x.classList.remove("selected"));
   el.classList.add("selected");
@@ -259,11 +267,17 @@ function startTimer() {
     timeLeft--;
     updateTimerDisplay();
     if (timeLeft <= 5 && timeLeft > 0) timerBox.classList.add("warning");
-    if (timeLeft <= 0) { clearInterval(timerInterval); userAnswers[currentIndex] = selectedOption; goNext(); }
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      userAnswers[currentIndex] = selectedOption;
+      goNext();
+    }
   }, 1000);
 }
 
-function updateTimerDisplay() { document.getElementById("timerText").textContent = toFa(Math.max(0, timeLeft)); }
+function updateTimerDisplay() {
+  document.getElementById("timerText").textContent = toFa(Math.max(0, timeLeft));
+}
 
 document.getElementById("nextBtn").addEventListener("click", () => {
   if (selectedOption === null) return;
@@ -282,19 +296,32 @@ function finishQuiz() {
   clearInterval(timerInterval);
   document.getElementById("quizScreen").classList.add("hidden");
   document.getElementById("resultScreen").classList.remove("hidden");
+
+  // ✅ محاسبهٔ نمره
   let correct = 0;
-  quizQuestions.forEach((q, i) => { if (userAnswers[i] === q.correctIndex) correct++; });
+  quizQuestions.forEach((q, i) => {
+    if (userAnswers[i] === q.correctIndex) correct++;
+  });
   const wrong = TOTAL_QUESTIONS - correct;
   const percent = Math.round((correct / TOTAL_QUESTIONS) * 100);
 
-  // 🐛 رفع باگ: قبلاً submitScoreToTelegram(score, correctCount) بود که هر دو متغیر وجود نداشتند
-  submitScoreToTelegram(percent, correct);
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, examName, Math.ceil((correct / QUESTIONS_COUNT) * 20), correct);
-}
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, examName, Math.ceil((correct / QUESTIONS_COUNT) * 20), correct);
-}
+  // ✅ نمرهٔ از ۲۰ با یک رقم اعشار
+  const score20 = Math.round((correct / TOTAL_QUESTIONS) * 20 * 10) / 10;
+
+  // ✅ گرفتن نام دانش‌آموز و نام آزمون
+  const studentName = document.getElementById("studentName").value.trim() || "ناشناس";
+  const examName = "درس ۱۱ - مطالعات اجتماعی نهم";
+
+  // ==========================================
+  // 📤 ارسال به تلگرام و فایربیس
+  // ==========================================
+  if (typeof submitScoreToTelegram === "function") {
+    try { submitScoreToTelegram(score20, correct); } catch (e) { console.warn("Telegram error:", e); }
+  }
+  if (typeof window.saveGradeToFirebase === "function") {
+    try { window.saveGradeToFirebase(studentName, examName, score20, correct); }
+    catch (e) { console.warn("Firebase error:", e); }
+  }
 
   // ==========================================
   // 🎉 افکت صوتی و باران کاغذرنگی پایان آزمون
@@ -313,18 +340,31 @@ if (typeof window.saveGradeToFirebase === 'function') {
       if (typeof playWrong === "function") playWrong();
     }
   }, 300);
-  // ==========================================
 
+  // ==========================================
+  // 🖥️ نمایش کارنامه
+  // ==========================================
   document.getElementById("correctCount").textContent = toFa(correct);
   document.getElementById("wrongCount").textContent = toFa(wrong);
-  document.getElementById("scoreNum").textContent = toFa(percent);
-  document.getElementById("scorePercent").textContent = "٪";
+  document.getElementById("percentCount").textContent = toFa(percent) + "٪";
+
+  // ✅ نمایش نمرهٔ ۲۰ در دایره
+  document.getElementById("scoreNum").textContent = toFa(score20);
+  document.getElementById("scorePercent").textContent = "از ۲۰";
+
   const circle = document.getElementById("scoreCircle");
   circle.classList.remove("green", "orange", "red");
   const msg = document.getElementById("scoreMessage");
-  if (percent >= 80) { circle.classList.add("green"); msg.textContent = "🌟 عالی بود! تسلط خوبی روی درس داری."; }
-  else if (percent >= 50) { circle.classList.add("orange"); msg.textContent = "⚠️ خوب بود، اما با کمی تلاش بیشتر می‌تونی عالی بشی!"; }
-  else { circle.classList.add("red"); msg.textContent = "📚 نیاز به مرور بیشتر داری. درسنامه رو یه بار دیگه بخون!"; }
+  if (percent >= 80) {
+    circle.classList.add("green");
+    msg.textContent = "🌟 عالی بود! تسلط خوبی روی درس داری.";
+  } else if (percent >= 50) {
+    circle.classList.add("orange");
+    msg.textContent = "⚠️ خوب بود، اما با کمی تلاش بیشتر می‌تونی عالی بشی!";
+  } else {
+    circle.classList.add("red");
+    msg.textContent = "📚 نیاز به مرور بیشتر داری. درسنامه رو یه بار دیگه بخون!";
+  }
 }
 
 document.getElementById("reviewBtn").addEventListener("click", () => {
@@ -355,7 +395,6 @@ document.getElementById("backToResultBtn").addEventListener("click", () => {
   document.getElementById("resultScreen").classList.remove("hidden");
 });
 
-// 🐛 رفع باگ: کد ناقص بود و کل فایل خطای سینتکس داشت
 document.getElementById("restartBtn").addEventListener("click", () => {
   document.getElementById("resultScreen").classList.add("hidden");
   document.getElementById("startScreen").classList.remove("hidden");
