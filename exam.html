@@ -498,7 +498,7 @@
     box.setAttribute('style', old);
   }
   function sectionRow(title, score, itemsHTML) {
-    return `<tr><td class="content-col"><div class="section-title">${title}</div>${itemsHTML}</td><td class="score-col">${toFa(score)}</td></tr>`;
+    return `<tr><td class="content-col"><div class="section-title">${title}</div>${itemsHTML}</td><td class="score-col">${toFa(String(score)).replace('.', '/')}</td></tr>`;
   }
 
   // ⭐ چیدمان فصلی: شش فصل؛ در هر فصل ۱ صحیح‌غلط، ۱ جاخالی، ۱ تستی، ۱ کوتاه‌پاسخ، ۱ پاسخ‌بلند
@@ -601,6 +601,37 @@
       const longAnswerQ = allEssayQ.slice(6, 14);
       const defaultLongScores = [1, 1, 2, 2, 1, 1, 1, 1];
 
+      // ⭐ بارم‌بندی: جمع همیشه ۲۰. صحیح‌غلط ۲، تستی ۲، جاخالی ۲، کوتاه‌پاسخ ۴، باقی‌مانده برای تشریحی
+      // (هر سؤال تشریحی حداقل ۰٫۵ و حداکثر ۲ نمره؛ سؤالی که پاسخ بلندتری دارد نمره‌ی بیشتری می‌گیرد)
+      const fa1 = v => toFa(String(v)).replace('.', '/');
+      const TOTAL_SCORE = 20, LONG_MAX_U = 4; // واحد = نیم‌نمره
+      let tfScore = tfQ.length ? 2 : 0, testiScore = testiQ.length ? 2 : 0, jkScore = jakhaliQ.length ? 2 : 0;
+      let shortScore = shortAnswerQ.length ? 4 : 0;
+      const fixedSum = tfScore + testiScore + jkScore + shortScore;
+      let longUnits = longAnswerQ.map(() => 0);
+      if (longAnswerQ.length) {
+        let U = Math.max(0, Math.round((TOTAL_SCORE - fixedSum) * 2));
+        const cap = longAnswerQ.length * LONG_MAX_U;
+        if (U > cap) { // جای کافی در بخش تشریحی نیست؛ مازاد به کوتاه‌پاسخ می‌رود
+          if (shortAnswerQ.length) shortScore += (U - cap) / 2;
+          U = cap;
+        }
+        const keyLen = q => {
+          const s = v => (typeof v === 'string' ? v.trim() : '');
+          const first = Array.isArray(q.answer) ? q.answer[0] : q.answer;
+          return (s(q.question_key) || s(first)).length;
+        };
+        const order = longAnswerQ.map((q, i) => i).sort((x, y) => keyLen(longAnswerQ[y]) - keyLen(longAnswerQ[x]) || x - y);
+        let left = U, guard = 0;
+        while (left > 0 && guard++ < 1000) {
+          let moved = false;
+          for (const i of order) {
+            if (left > 0 && longUnits[i] < LONG_MAX_U) { longUnits[i]++; left--; moved = true; }
+          }
+          if (!moved) break;
+        }
+      }
+
       let qCounter = 1; 
       let answerKeyHTML = '';
       
@@ -623,7 +654,7 @@
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${a === 0 ? 'صحیح' : 'غلط'}</td></tr>`;
           items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span><span class="tf-paren">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</span></div></div>`;
         });
-        page1HTML += sectionRow('الف) عبارات صحیح و غلط را مشخص کنید.', 2, items);
+        page1HTML += sectionRow('الف) عبارات صحیح و غلط را مشخص کنید.', tfScore, items);
       }
 
       if (testiQ.length) {
@@ -634,7 +665,7 @@
           const opts = q.options.map((opt, j) => `<div class="mc-option"><span class="mc-box"></span><span>${['الف', 'ب', 'ج', 'د'][j]}) ${opt}</span></div>`).join('');
           items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div><div class="mc-options c${mcCols(q.options)}">${opts}</div></div>`;
         });
-        page1HTML += sectionRow('ب) گزینه صحیح را انتخاب کنید.', 2, items);
+        page1HTML += sectionRow('ب) گزینه صحیح را انتخاب کنید.', testiScore, items);
       }
 
       if (jakhaliQ.length) {
@@ -644,7 +675,7 @@
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${a}</td></tr>`;
           items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></div>`;
         });
-        page1HTML += sectionRow('پ) عبارات زیر را با کلمات مناسب پر کنید.', 2, items);
+        page1HTML += sectionRow('پ) عبارات زیر را با کلمات مناسب پر کنید.', jkScore, items);
       }
 
       page1HTML += `</table></div>`; 
@@ -661,7 +692,7 @@
           items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></div>`;
         });
         items += `<div class="section-gap"></div>`;
-        page2HTML += sectionRow('ت) به سوالات زیر پاسخ کوتاه دهید.', 3, items);
+        page2HTML += sectionRow('ت) به سوالات زیر پاسخ کوتاه دهید.', shortScore, items);
       }
 
       if (longAnswerQ.length) {
@@ -671,8 +702,8 @@
           const first = Array.isArray(q.answer) ? q.answer[0] : q.answer;
           const key = s(q.question_key) || s(first) || 'پاسخ بررسی شود.';
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${key}</td></tr>`;
-          const sc = q.score || defaultLongScores[i] || 1;
-          page2HTML += `<tr class="keep"><td class="content-col" style="min-height:${sc * 34 + 14}px; height:${sc * 34 + 14}px;"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></td><td class="score-col">${toFa(sc)}</td></tr>`;
+          const sc = longUnits[i] / 2 || 1;
+          page2HTML += `<tr class="keep"><td class="content-col" style="min-height:${sc * 34 + 14}px; height:${sc * 34 + 14}px;"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></td><td class="score-col">${fa1(sc)}</td></tr>`;
         });
       }
 
