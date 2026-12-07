@@ -111,6 +111,21 @@
   .ch-table.compact .ch-q .mc-options { font-size: 13px; margin-top: 0; }
   .ch-table.compact .dots { height: 15px; }
   .ch-table.compact .ch-q { margin-bottom: 2px; }
+  /* ⭐ فشرده‌سازی خودکار صفحه‌ی اول تا سؤال‌ها بین دو صفحه نیفتند */
+  .exam-paper.p2break .pdf-page-2 { page-break-before: always; break-before: page; }
+  .exam-paper.fit1 .pdf-page-1 .q-item { margin-bottom: 7px; }
+  .exam-paper.fit1 .pdf-page-1 .content-col { padding: 4px 14px 5px; }
+  .exam-paper.fit1 .pdf-page-1 .section-title { margin-bottom: 5px; }
+  .exam-paper.fit1 .pdf-page-1 .mc-options { margin-top: 3px; gap: 2px 10px; }
+  .exam-paper.fit1 .pdf-page-1 .mc-box { margin-top: 5px; }
+  .exam-paper.fit1 .pdf-page-1 .exam-motto { margin: 5px 0; }
+  .exam-paper.fit2 .pdf-page-1 { line-height: 1.5; font-size: 15px; }
+  .exam-paper.fit2 .pdf-page-1 .q-item { margin-bottom: 5px; }
+  .exam-paper.fit2 .pdf-page-1 .mc-options { font-size: 14px; }
+  .exam-paper.fit3 .pdf-page-1 { line-height: 1.4; font-size: 14px; }
+  .exam-paper.fit3 .pdf-page-1 .q-item { margin-bottom: 3px; }
+  .exam-paper.fit3 .pdf-page-1 .mc-options { font-size: 13px; }
+  .exam-paper.fit3 .pdf-page-1 .section-title { font-size: 15px; }
   .answer-key-title { text-align: center; font-weight: bold; font-size: 18px; margin: 15px 0 10px; }
   .answer-table { width: 100%; border-collapse: collapse; font-size: 15px; border: 1.5px solid #000; }
   .answer-table th, .answer-table td { border: 1px solid #000; padding: 6px; text-align: center; }
@@ -464,6 +479,24 @@
     const m = Math.max(0, ...options.map(o => String(o == null ? '' : o).replace(/<[^>]*>/g, '').trim().length));
     return m <= 16 ? 4 : (m <= 32 ? 2 : 1);
   }
+  // اندازه‌گیری صفحه‌ی اول با عرض واقعی چاپ A4 و فشرده‌کردن تدریجی تا در یک صفحه جا شود
+  function fitPage1() {
+    const box = document.getElementById('pdf-container');
+    const paper = box.querySelector('.exam-paper');
+    const p1 = paper && paper.querySelector('.pdf-page-1');
+    if (!p1 || !paper.querySelector('.pdf-page-2')) return; // فقط وقتی صفحه‌ی دوم وجود دارد
+    const old = box.getAttribute('style') || '';
+    box.style.cssText = 'display:block;position:absolute;left:-10000px;top:0;width:734px;padding:0;visibility:hidden;';
+    paper.style.maxWidth = 'none';
+    const avail = 1062; // ارتفاع مفید A4 با حاشیه‌ی ۸ میلی‌متر
+    for (let lv = 0; lv <= 3; lv++) {
+      paper.classList.remove('fit1', 'fit2', 'fit3', 'p2break');
+      for (let k = 1; k <= lv; k++) paper.classList.add('fit' + k);
+      if (p1.getBoundingClientRect().height <= avail - 6) { paper.classList.add('p2break'); break; }
+    }
+    paper.style.maxWidth = '';
+    box.setAttribute('style', old);
+  }
   function sectionRow(title, score, itemsHTML) {
     return `<tr><td class="content-col"><div class="section-title">${title}</div>${itemsHTML}</td><td class="score-col">${toFa(score)}</td></tr>`;
   }
@@ -654,6 +687,7 @@
       pdfHTML += `</div>`; 
       
       document.getElementById('pdf-container').innerHTML = pdfHTML;
+      fitPage1();
     } catch (e) {
       showError('خطا در رسم برگه PDF: ' + e.message);
       document.getElementById('pdf-wrapper').style.display = 'none';
