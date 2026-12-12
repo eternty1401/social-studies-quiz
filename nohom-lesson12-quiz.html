@@ -1,13 +1,11 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
- <script src="telegram.js"></script>
-<script type="module" src="firebase-config.js"></script>
-<script type="module" src="firebase-config.js"></script>
-<script type="module" src="firebase-config.js"></script>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>آزمون تستی درس ۱۲ | مطالعات اجتماعی پایه نهم</title>
+<script src="telegram.js"></script>
+<script type="module" src="firebase-config.js"></script>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
 <script src="sounds.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -53,7 +51,7 @@
   .result-title { font-size:1.4rem; font-weight:900; color:#00838f; margin-bottom:25px; }
   .score-circle { width:170px; height:170px; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center; margin:0 auto 25px; position:relative; box-shadow:0 10px 35px rgba(0,0,0,0.12); }
   .score-circle .num { font-size:2.8rem; font-weight:900; line-height:1; }
-  .score-circle .percent { font-size:1rem; font-weight:700; opacity:0.85; margin-top:4px; }
+  .score-circle .percent { font-size:0.9rem; font-weight:700; opacity:0.9; margin-top:6px; }
   .score-circle.green { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; }
   .score-circle.orange { background:linear-gradient(135deg,#f39c12,#e67e22); color:#fff; }
   .score-circle.red { background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; }
@@ -101,7 +99,7 @@
       <li><span class="ico">📝</span> ۱۵ سوال چهارگزینه‌ای تصادفی</li>
       <li><span class="ico">⏱️</span> هر سوال ۳۰ ثانیه فرصت دارد</li>
       <li><span class="ico">🎲</span> سوال‌ها و گزینه‌ها هر بار به‌هم می‌ریزند</li>
-      <li><span class="ico">📊</span> در پایان، کارنامهٔ کامل دریافت می‌کنی</li>
+      <li><span class="ico">📊</span> در پایان، کارنامهٔ کامل (نمره از ۲۰) دریافت می‌کنی</li>
       <li><span class="ico">🔍</span> امکان مرور پاسخ‌ها بعد از آزمون</li>
     </ul>
     <input type="text" id="studentName" class="name-input" placeholder="نام و نام خانوادگی خود را وارد کنید">
@@ -125,7 +123,7 @@
     <div class="result-title">🎓 کارنامهٔ آزمون</div>
     <div class="score-circle" id="scoreCircle">
       <div class="num" id="scoreNum">۰</div>
-      <div class="percent" id="scorePercent">۰٪</div>
+      <div class="percent" id="scorePercent">از ۲۰ نمره</div>
     </div>
     <div class="score-message" id="scoreMessage"></div>
     <div class="score-details">
@@ -239,9 +237,7 @@ function renderQuestion() {
 }
 
 function selectOption(i, el) {
-  // 🔊 صدای کلیک روی گزینه
   if (typeof playClick === "function") playClick();
-
   selectedOption = i;
   document.querySelectorAll(".option-item").forEach(x => x.classList.remove("selected"));
   el.classList.add("selected");
@@ -281,29 +277,38 @@ function finishQuiz() {
   clearInterval(timerInterval);
   document.getElementById("quizScreen").classList.add("hidden");
   document.getElementById("resultScreen").classList.remove("hidden");
+
+  // ── محاسبهٔ نمره از ۲۰ ──
   let correct = 0;
   quizQuestions.forEach((q, i) => { if (userAnswers[i] === q.correctIndex) correct++; });
-  const wrong = TOTAL_QUESTIONS - correct;
+  const wrong   = TOTAL_QUESTIONS - correct;
+  const score20 = Math.round((correct / TOTAL_QUESTIONS) * 20);
   const percent = Math.round((correct / TOTAL_QUESTIONS) * 100);
 
-  // 🐛 رفع باگ: قبلاً submitScoreToTelegram(score, correctCount) بود که هر دو متغیر وجود نداشتند
-  submitScoreToTelegram(percent, correct);
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, examName, Math.ceil((correct / QUESTIONS_COUNT) * 20), correct);
-}
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, examName, Math.ceil((correct / QUESTIONS_COUNT) * 20), correct);
-}
+  const studentName = (document.getElementById("studentName").value || "دانش‌آموز").trim();
+  const examName    = "آزمون درس ۱۲ | مطالعات اجتماعی پایه نهم";
 
-  // ==========================================
-  // 🎉 افکت صوتی و باران کاغذرنگی پایان آزمون
-  // ==========================================
+  // ── ارسال به تلگرام ──
+  try {
+    if (typeof submitScoreToTelegram === "function") {
+      submitScoreToTelegram(score20, correct);
+    }
+  } catch (e) { console.warn("Telegram error:", e); }
+
+  // ── ذخیره در فایربیس ──
+  try {
+    if (typeof window.saveGradeToFirebase === "function") {
+      window.saveGradeToFirebase(studentName, examName, score20, correct);
+    }
+  } catch (e) { console.warn("Firebase error:", e); }
+
+  // ── افکت صوتی و کاغذرنگی ──
   setTimeout(() => {
     if (percent >= 80) {
       if (typeof playFinish === "function") playFinish();
       if (typeof confetti === "function") {
         confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
-        setTimeout(() => confetti({ particleCount: 120, angle: 60, spread: 70, origin: { x: 0 } }), 250);
+        setTimeout(() => confetti({ particleCount: 120, angle: 60,  spread: 70, origin: { x: 0 } }), 250);
         setTimeout(() => confetti({ particleCount: 120, angle: 120, spread: 70, origin: { x: 1 } }), 400);
       }
     } else if (percent >= 50) {
@@ -312,18 +317,19 @@ if (typeof window.saveGradeToFirebase === 'function') {
       if (typeof playWrong === "function") playWrong();
     }
   }, 300);
-  // ==========================================
 
+  // ── نمایش کارنامه ──
   document.getElementById("correctCount").textContent = toFa(correct);
-  document.getElementById("wrongCount").textContent = toFa(wrong);
-  document.getElementById("scoreNum").textContent = toFa(percent);
-  document.getElementById("scorePercent").textContent = "٪";
+  document.getElementById("wrongCount").textContent   = toFa(wrong);
+  document.getElementById("scoreNum").textContent     = toFa(score20);
+  document.getElementById("scorePercent").textContent = `از ۲۰ نمره (${toFa(percent)}٪)`;
+
   const circle = document.getElementById("scoreCircle");
   circle.classList.remove("green", "orange", "red");
   const msg = document.getElementById("scoreMessage");
-  if (percent >= 80) { circle.classList.add("green"); msg.textContent = "🌟 عالی بود! تسلط خوبی روی درس داری."; }
+  if (percent >= 80)      { circle.classList.add("green");  msg.textContent = "🌟 عالی بود! تسلط خوبی روی درس داری."; }
   else if (percent >= 50) { circle.classList.add("orange"); msg.textContent = "⚠️ خوب بود، اما با کمی تلاش بیشتر می‌تونی عالی بشی!"; }
-  else { circle.classList.add("red"); msg.textContent = "📚 نیاز به مرور بیشتر داری. درسنامه رو یه بار دیگه بخون!"; }
+  else                    { circle.classList.add("red");    msg.textContent = "📚 نیاز به مرور بیشتر داری. درسنامه رو یه بار دیگه بخون!"; }
 }
 
 document.getElementById("reviewBtn").addEventListener("click", () => {
