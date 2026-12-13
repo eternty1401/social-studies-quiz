@@ -151,3 +151,6 @@ body.hb-on #dashboard[style*="block"] #hbBar{display:flex}
 .hb-g .gb{width:46px;height:46px;border-radius:14px;border:0;font-size:1.1rem;cursor:pointer;font-family:inherit}
 .hb-g .gb.ed{background:#eceafd;color:#4f46e5}.hb-g .gb.del{background:#fde8e8;color:#c62828}
 @media(max-width:420px){.hb-g{padding:10px;gap:6px}.hb-g .gb{width:40px;height:42px}.hb-g .gs{min-width:44px}}
+
+body.hb-on #dashboard>.header{display:none}
+.hb-addday{display:grid;gap:8px}

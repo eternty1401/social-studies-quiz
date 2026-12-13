@@ -109,7 +109,7 @@
     host.appendChild(sheet);
     var modal = document.createElement('div'); modal.id = 'hbModal'; modal.innerHTML = '<div class="hb-sheet-bg"></div><div class="hb-sheet-box" role="dialog" aria-modal="true"></div>'; host.appendChild(modal);
     modal.addEventListener('click', onModalClick); modal.addEventListener('change', onModalChange); modal.addEventListener('keydown', onModalKey);
-    var more = [['dashboard', '📊', 'داشبورد'], ['messages', '💬', 'پیام‌ها'], ['leaderboard', '🏆', 'رتبه‌بندی'], ['announcements', '📢', 'اطلاع‌رسانی'], ['essay', '📝', 'تصحیح تشریحی'], ['examLinks', '🧪', 'مدیریت آزمون‌ها'], ['class', '📚', 'نمرات و کارنامه'], ['accounts', '👥', 'اکانت‌ها']];
+    var more = [['dashboard', '📊', 'داشبورد'], ['messages', '💬', 'پیام‌ها'], ['leaderboard', '🏆', 'رتبه‌بندی'], ['announcements', '📢', 'اطلاع‌رسانی'], ['essay', '📝', 'تصحیح تشریحی'], ['examLinks', '🧪', 'مدیریت آزمون‌ها'], ['class', '📚', 'نمرات و کارنامه'], ['accounts', '👥', 'اکانت‌ها'], ['__export', '📥', 'دانلود کل نمرات']];
     $('.hb-sheet-grid', sheet).innerHTML = more.map(function (m) { return '<button data-old="' + m[0] + '"><b>' + m[1] + '</b><span>' + m[2] + '</span></button>'; }).join('') + '<button data-old="__logout" class="out"><b>🚪</b><span>خروج</span></button>';
 
     // رویدادها
@@ -121,6 +121,7 @@
       if (e.target.classList.contains('hb-sheet-bg')) return toggleSheet(false);
       var b = e.target.closest('button[data-old]'); if (!b) return; toggleSheet(false);
       if (b.dataset.old === '__logout') return logout();
+      if (b.dataset.old === '__export') return exportAllToCSV();
       legacy(b.dataset.old);
     });
     $('#hbBody', sec).addEventListener('click', onBodyClick);
@@ -155,7 +156,7 @@
   }
   function loadRegister() {
     S.reg = null; render();
-    return tapi({ action: 'register', school_key: S.school, grade: S.grade, range: S.range }).then(function (j) { S.reg = j; if (S.tab === 'daftar') render(); })
+    return tapi(Object.assign({ action: 'register', school_key: S.school, grade: S.grade, range: S.range }, S.range === 't1' || S.range === 't2' ? termRange(S.range) : {})).then(function (j) { S.reg = j; if (S.tab === 'daftar') render(); })
       .catch(function (e) { renderError(e.message); });
   }
   function loadGrades() {
@@ -214,8 +215,12 @@
     el.innerHTML = 'شروع کلاس <b>' + t(c.ref_ts) + '</b>' + (c.ref_src === 'teacher' ? ' (دستی)' : ' (خودکار)') + ' · حاضر تا ' + t(c.late_from_ts) + ' · تأخیر تا ' + t(c.close_ts) + '<br>' + st;
   }
 
-  var RANGES = [['2w', '۲ هفته'], ['1m', 'یک ماه'], ['3m', 'سه ماه'], ['all', 'همه']];
+  var RANGES = [['2w', '۲ هفته'], ['1m', 'یک ماه'], ['3m', 'سه ماه'], ['t1', 'نوبت اول'], ['t2', 'نوبت دوم'], ['all', 'همه']];
   var LET = { present: 'ح', late: 'ت', absent: 'غ' };
+  function termRange(k) {      // سال تحصیلی از ۱ مهر؛ نوبت اول مهر تا دی، نوبت دوم بهمن تا خرداد
+    var j = isoToJ(todayISO()), y = j.m >= 7 ? j.y : j.y - 1;
+    return k === 't1' ? { from: j2g(y, 7, 1), to: j2g(y, 10, 30) } : { from: j2g(y, 11, 1), to: j2g(y + 1, 3, 31) };
+  }
   function viewDaftar() {
     var chips = '<div class="hb-ranges"><span>بازه:</span>' + RANGES.map(function (r) { return '<button class="hb-chipbtn' + (S.range === r[0] ? ' on' : '') + '" data-range="' + r[0] + '">' + r[1] + '</button>'; }).join('') + '</div>';
     var legend = '<div class="hb-legend"><span class="lg ok">حاضر</span><span class="lg bad">غایب</span><span class="lg sc">نمره</span><span class="lg warn">تأخیر</span><em>· روی هر خانه بزنید</em></div>';
@@ -232,7 +237,37 @@
     }).join('');
     return '<div class="hb-card">' + chips + '</div>' + legend +
       '<div class="hb-reg-wrap"><table class="hb-reg"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="hb-addday"><button class="hb-btn ghost" data-act="addday">＋ افزودن روز قبلی (برای ثبت حضور یا نمره)</button></div>';
+      '<div class="hb-addday"><button class="hb-btn" data-act="pdf">⬇ دانلود دفتر به صورت PDF</button><button class="hb-btn ghost" data-act="addday">＋ افزودن روز قبلی (برای ثبت حضور یا نمره)</button></div>';
+  }
+
+
+  /* ---------- خروجی PDF دفتر (صفحهٔ چاپی؛ در پنجرهٔ چاپ «ذخیره به‌صورت PDF» را بزنید) ---------- */
+  function printRegister() {
+    var r = S.reg; if (!r) return toast('دفتر هنوز بارگذاری نشده', true);
+    var label = (RANGES.filter(function (x) { return x[0] === S.range; })[0] || ['', ''])[1];
+    var th = r.dates.map(function (d) { return '<th>' + jshort(d) + '</th>'; }).join('');
+    var rows = r.students.map(function (s, i) {
+      return '<tr><td class="n">' + fa(i + 1) + '</td><td class="nm">' + esc(s.name) + '</td>' + r.dates.map(function (d) {
+        var m = s.marks[d] || {}, h = '';
+        if (m.s) h += '<b class="' + m.s + '">' + LET[m.s] + '</b>';
+        if (m.sc != null) h += '<i>' + fmtN(m.sc) + '</i>';
+        return '<td>' + (h || '') + '</td>';
+      }).join('') + '<td>' + (s.present ? fa(s.present) : '') + '</td><td>' + (s.late ? fa(s.late) : '') + '</td><td>' + (s.absent ? fa(s.absent) : '') + '</td><td class="av">' + (s.avg != null ? fmtN(s.avg) : '-') + '</td></tr>';
+    }).join('');
+    var html = '<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>دفتر حضور و غیاب - پایه ' + GRADES[S.grade] + '</title><meta name="viewport" content="width=device-width,initial-scale=1"><style>' +
+      '@page{size:A4 landscape;margin:10mm}*{box-sizing:border-box}body{font-family:"B Nazanin","Vazirmatn",Tahoma,sans-serif;margin:0;color:#111}' +
+      'h1{font-size:18pt;margin:0 0 4px}p{margin:0 0 10px;color:#444;font-size:11pt}.bar{position:sticky;top:0;background:#4f46e5;color:#fff;padding:10px;text-align:center;font-size:12pt}.bar button{font:inherit;padding:6px 18px;border:0;border-radius:8px;margin-inline:6px}@media print{.bar{display:none}}' +
+      'table{border-collapse:collapse;width:100%;font-size:10pt}th,td{border:1px solid #888;padding:3px 4px;text-align:center;height:22px}th{background:#eee}td.nm{text-align:right;white-space:nowrap}td.n{width:24px}td.av,th:last-child{background:#f3f1ff;font-weight:bold}' +
+      'b{display:inline-block;min-width:18px;padding:1px 4px;border-radius:4px;margin-inline:1px}b.present{background:#d5f0df;color:#0d6b39}b.late{background:#fbe5b8;color:#8a4a06}b.absent{background:#f9d2d2;color:#a31d1d}i{font-style:normal;color:#1d5fb4;font-weight:bold;margin-inline:2px}' +
+      'tr{break-inside:avoid}.lg{font-size:9pt;margin-top:8px;color:#444}</style></head><body>' +
+      '<div class="bar">برای ذخیره: «چاپ» را بزنید و مقصد را «ذخیره به‌صورت PDF» بگذارید <button onclick="print()">چاپ / ذخیره PDF</button></div><div style="padding:10px">' +
+      '<h1>دفتر حضور و غیاب · پایه ' + GRADES[S.grade] + '</h1><p>' + esc(SCHOOLS[S.school]) + ' · بازه: ' + label + ' · تاریخ تهیه: ' + jfull(todayISO()) + '</p>' +
+      '<table><thead><tr><th>#</th><th>دانش‌آموز</th>' + th + '<th>حاضر</th><th>تأخیر</th><th>غایب</th><th>میانگین</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+      '<div class="lg">ح = حاضر · ت = تأخیر · غ = غایب · عدد آبی = نمرهٔ آن روز</div></div></body></html>';
+    var url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+    var w = window.open(url, '_blank');
+    if (!w) { URL.revokeObjectURL(url); return toast('پنجره مسدود شد؛ اجازهٔ باز شدن پنجره را بدهید', true); }
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 120000);
   }
 
   /* ----- ویرایش یک خانهٔ دفتر ----- */
@@ -397,6 +432,7 @@
     if (a === 'startnow') return tapi({ action: 'set_start', school_key: S.school, grade: S.grade, time: 'now' }).then(function () { toast('شروع کلاس ثبت شد'); loadToday(); }).catch(function (er) { toast(er.message, true); });
     if (a === 'clearstart') return tapi({ action: 'set_start', school_key: S.school, grade: S.grade, time: 'clear' }).then(function () { loadToday(); }).catch(function (er) { toast(er.message, true); });
     if (a === 'settime') { var v = prompt('ساعت شروع کلاس را به صورت ۲۴ ساعته بنویسید (مثلاً 07:30). ارقام انگلیسی:', ''); if (!v) return; return tapi({ action: 'set_start', school_key: S.school, grade: S.grade, time: v.trim() }).then(function () { toast('ساعت شروع تنظیم شد'); loadToday(); }).catch(function (er) { toast(er.message, true); }); }
+    if (a === 'pdf') return printRegister();
     if (a === 'gnew') return openGradeNew();
     if (a === 'gbatch') return openBatch();
     if (a === 'addday') return openAddDay();
