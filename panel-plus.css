@@ -1,0 +1,84 @@
+/* panel-plus.css — ظاهر یکدست پنل‌ها (الهام از طراحی sms_test: بنفش-نیلی، سایه‌های نرم، کارت‌های برجسته)
+   فقط ظاهر. body.pp-student ← student-panel.html ، body.pp-teacher ← teacher-panel.html */
+:root{--pp-pri:#4f46e5;--pp-pri-2:#7c74ff;--pp-soft:#eceafd;--pp-ink:#1b2233;--pp-muted:#667089;--pp-line:#e1e6f0;
+  --pp-ok:#138a4b;--pp-ok-soft:#e2f6ea;--pp-warn:#b45309;--pp-warn-soft:#fdf1dc;--pp-bad:#c62828;--pp-bad-soft:#fde8e8;--pp-gold:#f4b942}
+body.pp-student,body.pp-teacher{font-family:'Vazirmatn',Tahoma,sans-serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;color:var(--pp-ink)}
+body.pp-student :focus-visible,body.pp-teacher :focus-visible{outline:3px solid var(--pp-gold);outline-offset:2px}
+body.pp-student button,body.pp-teacher button{touch-action:manipulation}
+
+/* ---------------- دانش‌آموز: سبک «خمیری» نرم ---------------- */
+body.pp-student{background:linear-gradient(160deg,#eef0ff,#fdeefa 55%,#e8f6ff) fixed}
+body.pp-student .profile-card{background:linear-gradient(145deg,#7c74ff,#5b50f0 60%,#8a5cf6);color:#fff;border:0;border-radius:30px;
+  box-shadow:10px 16px 30px rgba(91,80,240,.32),inset 5px 5px 12px rgba(255,255,255,.3),inset -6px -8px 16px rgba(60,40,170,.3)}
+body.pp-student .profile-card h2{color:#fff}
+body.pp-student .profile-card>p{color:rgba(255,255,255,.85)}
+body.pp-student .avatar-circle{background:rgba(255,255,255,.22);box-shadow:inset 3px 3px 8px rgba(255,255,255,.4),3px 5px 10px rgba(0,0,0,.2)}
+body.pp-student .stat-box{border:0;border-radius:20px;color:var(--pp-ink);box-shadow:8px 10px 20px rgba(60,40,170,.22),inset 3px 3px 8px rgba(255,255,255,.9)}
+body.pp-student .stat-box h3{color:var(--pp-pri)}
+body.pp-student .stat-box.points-box h3{color:#ca8a04}
+body.pp-student .btn-action{border-radius:18px;min-height:46px;box-shadow:5px 7px 14px rgba(60,40,170,.22),inset 2px 2px 6px rgba(255,255,255,.35)}
+body.pp-student .btn-action:active{transform:translateY(2px) scale(.98)}
+body.pp-student .motivation-box{border-radius:22px;box-shadow:8px 10px 22px rgba(99,102,241,.14),-6px -6px 16px rgba(255,255,255,.9)}
+body.pp-student .grades-title{color:var(--pp-ink);text-shadow:none}
+body.pp-student .grade-card{border-radius:22px;box-shadow:8px 10px 22px rgba(99,102,241,.14),-6px -6px 16px rgba(255,255,255,.9)}
+body.pp-student .announcement-box{border-radius:22px}
+
+/* نشان‌ها و پیشرفت */
+.pp-card{background:#fff;border-radius:24px;padding:18px;margin-bottom:22px;box-shadow:8px 10px 22px rgba(99,102,241,.14),-6px -6px 16px rgba(255,255,255,.9)}
+.pp-card h3{font-size:1.05rem;font-weight:900;color:var(--pp-ink);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.pp-bar{height:12px;border-radius:99px;background:var(--pp-soft);overflow:hidden}
+.pp-bar>i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#19c3b1,var(--pp-pri-2));transition:width 1s cubic-bezier(.22,.8,.24,1)}
+.pp-bar-meta{display:flex;justify-content:space-between;font-size:.8rem;color:var(--pp-muted);margin-top:7px;font-weight:700}
+.pp-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:16px}
+.pp-badge{text-align:center;padding:12px 6px;border-radius:18px;background:var(--pp-soft);border:1px solid #dcd8fb}
+.pp-badge .e{font-size:1.9rem;display:block;margin-bottom:4px}
+.pp-badge b{display:block;font-size:.78rem;color:var(--pp-ink)}
+.pp-badge small{display:block;font-size:.68rem;color:var(--pp-muted);margin-top:2px;line-height:1.4}
+.pp-badge.locked{background:#f3f4f8;border-style:dashed;border-color:#d5d8e3}
+.pp-badge.locked .e{filter:grayscale(1);opacity:.4}
+.pp-badge.got{background:linear-gradient(160deg,#fff7e0,#ffe9a8);border-color:#f4b942}
+
+/* ---------------- معلم: تخت، تمیز و سریع ---------------- */
+body.pp-teacher{background:#f4f6fb;background-image:radial-gradient(900px 300px at 100% 0,rgba(79,70,229,.10),transparent 70%)}
+body.pp-teacher .header{border-radius:18px;border:1px solid var(--pp-line);box-shadow:0 1px 2px rgba(20,28,51,.06),0 6px 20px rgba(20,28,51,.06)}
+body.pp-teacher .header h2{color:var(--pp-ink)}
+body.pp-teacher .tabs{background:#fff;border:1px solid var(--pp-line);border-radius:18px;padding:8px;gap:6px;position:sticky;top:8px;z-index:20;
+  box-shadow:0 6px 20px rgba(20,28,51,.08)}
+body.pp-teacher .tab-btn{background:transparent;color:var(--pp-muted);border-radius:12px;padding:11px 12px;min-height:44px;transition:background .2s,color .2s}
+body.pp-teacher .tab-btn:hover{background:var(--pp-soft);color:var(--pp-pri)}
+body.pp-teacher .tab-btn.active{background:var(--pp-pri);color:#fff;box-shadow:0 6px 16px rgba(79,70,229,.35)}
+body.pp-teacher .stat-card,body.pp-teacher .chart-card,body.pp-teacher .school-section{border:1px solid var(--pp-line);border-radius:18px;box-shadow:0 1px 2px rgba(20,28,51,.05),0 6px 20px rgba(20,28,51,.05)}
+body.pp-teacher .stat-card{border-bottom:4px solid var(--pp-pri)}
+body.pp-teacher .school-title{border-bottom-color:var(--pp-pri)}
+body.pp-teacher .grade-header{color:var(--pp-pri)}
+body.pp-teacher .btn-export-small{background:var(--pp-pri)}
+body.pp-teacher .login-box{border-radius:24px;border:1px solid var(--pp-line)}
+body.pp-teacher .login-box button{background:var(--pp-pri)}
+@media(max-width:640px){body.pp-teacher .tabs{overflow-x:auto;flex-wrap:nowrap}body.pp-teacher .tab-btn{flex:0 0 auto;white-space:nowrap}}
+
+/* گزارش کلاس */
+.pr-filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.pr-filters select{flex:1 1 160px;min-height:46px;padding:0 12px;border:1px solid var(--pp-line);border-radius:14px;background:#fff;font-family:inherit;font-size:.95rem;color:var(--pp-ink)}
+.pr-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px}
+.pr-kpi{background:#fff;border:1px solid var(--pp-line);border-radius:18px;padding:16px;text-align:center;box-shadow:0 1px 2px rgba(20,28,51,.05)}
+.pr-kpi b{display:block;font-size:1.9rem;font-weight:900;color:var(--pp-pri);line-height:1.15}
+.pr-kpi span{font-size:.8rem;color:var(--pp-muted);font-weight:700}
+.pr-kpi.bad b{color:var(--pp-bad)}.pr-kpi.ok b{color:var(--pp-ok)}
+.pr-card{background:#fff;border:1px solid var(--pp-line);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,28,51,.05),0 6px 20px rgba(20,28,51,.05)}
+.pr-card h3{font-size:1.05rem;color:var(--pp-ink);margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pr-hint{font-size:.78rem;color:var(--pp-muted);font-weight:500}
+.pr-row{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr 56px 46px;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f0f2f8;font-size:.9rem}
+.pr-row:last-child{border-bottom:0}
+.pr-name{font-weight:700;overflow-wrap:anywhere}.pr-name small{display:block;color:var(--pp-muted);font-weight:500;font-size:.72rem}
+.pr-track{height:12px;border-radius:99px;background:#eef0f7;overflow:hidden}
+.pr-track i{display:block;height:100%;border-radius:99px}
+.pr-avg{font-weight:900;text-align:center}.pr-n{color:var(--pp-muted);text-align:center;font-size:.8rem}
+.c-ok{background:linear-gradient(90deg,#34d399,#138a4b);color:var(--pp-ok)}.c-mid{background:linear-gradient(90deg,#fbbf24,#d97706);color:var(--pp-warn)}.c-bad{background:linear-gradient(90deg,#fb7185,#c62828);color:var(--pp-bad)}
+.pr-avg.c-ok,.pr-avg.c-mid,.pr-avg.c-bad{background:none}
+.pr-chips{display:flex;flex-wrap:wrap;gap:8px}
+.pr-chip{padding:6px 12px;border-radius:99px;font-size:.84rem;font-weight:700;background:var(--pp-warn-soft);color:var(--pp-warn)}
+.pr-chip.bad{background:var(--pp-bad-soft);color:var(--pp-bad)}.pr-chip.ok{background:var(--pp-ok-soft);color:var(--pp-ok)}
+.pr-btn{background:var(--pp-pri);color:#fff;border:0;border-radius:12px;padding:10px 16px;font-family:inherit;font-weight:800;cursor:pointer;min-height:44px}
+.pr-empty{padding:22px;text-align:center;color:var(--pp-muted)}
+@media(max-width:560px){.pr-row{grid-template-columns:1fr 54px 40px}.pr-row .pr-track{grid-column:1/-1;order:3}}
+@media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important;animation-duration:.01ms!important}}

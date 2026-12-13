@@ -125,8 +125,9 @@
         .lb-info span { font-size: 0.75rem; color: #64748b; }
         .lb-points { background: #dbeafe; color: #1d4ed8; font-weight: bold; padding: 5px 10px; border-radius: 15px; font-size: 0.85rem; }
     </style>
+<link rel="stylesheet" href="panel-plus.css">
 </head>
-<body>
+<body class="pp-student">
 
     <div class="container" id="panel-content" style="display: none;">
         
@@ -223,6 +224,7 @@
     </div>
 
     <script src="students-data.js"></script>
+    <script src="panel-plus.js"></script>
 
     <script>
         const studentName = localStorage.getItem('student_name');

@@ -198,8 +198,9 @@
             @page { margin: 5mm; }
         }
     </style>
+<link rel="stylesheet" href="panel-plus.css">
 </head>
-<body>
+<body class="pp-teacher">
 
     <div class="container">
         <div class="login-box" id="loginBox">
@@ -232,6 +233,7 @@
                 <button class="tab-btn" id="tab-announcements" onclick="switchTab('announcements')">📢 اطلاع‌رسانی</button>
                 <button class="tab-btn" id="tab-messages" onclick="switchTab('messages')">💬 پیام‌ها</button>
                 <button class="tab-btn" id="tab-leaderboard" onclick="switchTab('leaderboard')">🏆 رتبه‌بندی</button>
+                <button class="tab-btn" id="tab-report" onclick="switchTab('report')">📈 گزارش کلاس</button>
                 <button class="tab-btn" id="tab-accounts" onclick="switchTab('accounts')">👥 اکانت‌ها</button>
             </div>
 
@@ -351,6 +353,15 @@
                 </div>
             </div>
 
+            <!-- گزارش کلاس -->
+            <div id="reportSection" style="display: none;">
+                <div class="pr-card">
+                    <h3>📈 گزارش کلاس <button class="pr-btn" onclick="exportReportCSV()" style="margin-inline-start:auto">📥 خروجی Excel</button></h3>
+                    <div class="pr-filters" id="reportFilters"></div>
+                </div>
+                <div id="reportBox"></div>
+            </div>
+
             <!-- رتبه‌بندی -->
             <div id="leaderboardSection" style="display: none;">
                 <input type="text" id="searchLeaderboard" class="search-box" placeholder="🔍 جستجوی نام دانش‌آموز..." oninput="filterLeaderboard()">
@@ -410,6 +421,7 @@
     <script src="questions-grade8.js"></script>
     <script src="questions-grade9.js"></script>
     <script src="students-data.js"></script>
+    <script src="report-plus.js"></script>
 
     <script>
         let allData = { students: [], grades: [] };
@@ -469,7 +481,7 @@
             currentTab = tabName;
             document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
             
-            ['dashboard','class','accounts','attendance','essay','examLinks','announcements','messages','leaderboard'].forEach(sec => {
+            ['dashboard','class','accounts','attendance','essay','examLinks','announcements','messages','leaderboard','report'].forEach(sec => {
                 const el = document.getElementById(sec + 'Section');
                 if(el) el.style.display = 'none';
             });
@@ -485,6 +497,7 @@
             else if(tabName === 'announcements') loadAnnouncements();
             else if(tabName === 'messages') loadChatThreads(); 
             else if(tabName === 'leaderboard') loadLeaderboard();
+            else if(tabName === 'report' && typeof renderReport === 'function') renderReport();
         }
 
         async function loadChatThreads() {
