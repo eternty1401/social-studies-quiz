@@ -20,7 +20,7 @@
     more: '<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>'
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[k] + '</svg>'; };
-  var S = { tab: 'class', school: 'hazrat_mahdi', grade: '7', q: '', data: null, offset: 0, reg: null, range: '1m', grades: null, gf: { grade: 'all', kind: 'all', q: '' }, timer: null, tick: null, busy: false };
+  var S = { tab: 'class', school: 'hazrat_mahdi', grade: '7', q: '', data: null, offset: 0, reg: null, range: (function () { try { var m = new Intl.DateTimeFormat('en-u-ca-persian-nu-latn', { month: 'numeric', timeZone: 'Asia/Tehran' }).format(new Date()); m = parseInt(m, 10); return m >= 7 && m <= 10 ? 't1' : 't2'; } catch (e) { return 't1'; } })(), grades: null, gf: { grade: 'all', kind: 'all', q: '' }, timer: null, tick: null, busy: false };
   try { var sv = JSON.parse(localStorage.getItem('hub_sel') || '{}'); if (SCHOOLS[sv.school]) S.school = sv.school; if (GRADES[sv.grade]) S.grade = sv.grade; } catch (e) {}
   var saveSel = function () { try { localStorage.setItem('hub_sel', JSON.stringify({ school: S.school, grade: S.grade })); } catch (e) {} };
 
@@ -215,7 +215,7 @@
     el.innerHTML = 'شروع کلاس <b>' + t(c.ref_ts) + '</b>' + (c.ref_src === 'teacher' ? ' (دستی)' : ' (خودکار)') + ' · حاضر تا ' + t(c.late_from_ts) + ' · تأخیر تا ' + t(c.close_ts) + '<br>' + st;
   }
 
-  var RANGES = [['2w', '۲ هفته'], ['1m', 'یک ماه'], ['3m', 'سه ماه'], ['t1', 'نوبت اول'], ['t2', 'نوبت دوم'], ['all', 'همه']];
+  var RANGES = [['t1', 'نوبت اول'], ['t2', 'نوبت دوم']];
   var LET = { present: 'ح', late: 'ت', absent: 'غ' };
   function termRange(k) {      // سال تحصیلی از ۱ مهر؛ نوبت اول مهر تا دی، نوبت دوم بهمن تا خرداد
     var j = isoToJ(todayISO()), y = j.m >= 7 ? j.y : j.y - 1;
