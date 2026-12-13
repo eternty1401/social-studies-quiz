@@ -9,6 +9,15 @@
   function toast(m, bad) { var t = document.createElement('div'); t.className = 'sp-toast' + (bad ? ' bad' : ''); t.textContent = m; document.body.appendChild(t); requestAnimationFrame(function () { t.classList.add('show'); }); setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); }, 300); }, 3200); }
 
   /* ---------- حاضری: ثبت با قانون ۱۰/۲۵ دقیقه (سرور) ---------- */
+function devId() {
+    var k = 'att_dev', v = '';
+    try { v = localStorage.getItem(k) || ''; } catch (e) {}
+    if (!v) { var m = document.cookie.match(/(?:^|; )att_dev=([\w-]+)/); v = m ? m[1] : ''; }
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(v)) { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); v = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+    try { localStorage.setItem(k, v); } catch (e) {}
+    try { document.cookie = 'att_dev=' + v + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+    return v;
+  }
   window.checkIn = async function () {
     var btn = $('btn-checkin'), today = new Date().toLocaleDateString('fa-IR');
     if (localStorage.getItem('last_checkin_date') === today) { alert('⚠️ شما امروز حاضری خود را ثبت کرده‌اید.'); return; }
@@ -16,7 +25,7 @@
     if (!/^[789]$/.test(grade)) { alert('خطا: نام شما در فهرست کلاس پیدا نشد.'); return; }
     btn.disabled = true; btn.innerHTML = 'در حال ثبت... ⏳';
     try {
-      var res = await fetch(API + 'att_checkin.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_name: studentName, school_key: school, grade: grade }) });
+      var res = await fetch(API + 'att_checkin.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ student_name: studentName, school_key: school, grade: grade, device: devId() }) });
       var d = await res.json();
       if (d.status === 'success' || d.status === 'already') {
         localStorage.setItem('last_checkin_date', today); updateCheckinButton();

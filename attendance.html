@@ -65,18 +65,27 @@
   var norm = function (s) { return String(s || '').replace(/ي/g, 'ی').replace(/ك/g, 'ک').replace(/[‌‏]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase(); };
   var fa = function (n) { return String(n).replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); };
 
+function devId() {
+    var k = 'att_dev', v = '';
+    try { v = localStorage.getItem(k) || ''; } catch (e) {}
+    if (!v) { var m = document.cookie.match(/(?:^|; )att_dev=([\w-]+)/); v = m ? m[1] : ''; }
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(v)) { var a = new Uint8Array(16); (window.crypto || window.msCrypto).getRandomValues(a); v = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join(''); }
+    try { localStorage.setItem(k, v); } catch (e) {}
+    try { document.cookie = 'att_dev=' + v + '; max-age=31536000; path=/; SameSite=Lax'; } catch (e) {}
+    return v;
+  }
   function show(kind, big, h, p) {
     $('form').style.display = 'none'; var r = $('res'); r.className = 'res ' + kind; r.style.display = 'block';
     $('rbig').textContent = big; $('rh').textContent = h; $('rp').textContent = p; $('ic').textContent = big;
   }
   function post(body) {
-    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: token }, body)) })
+    return fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ token: token, device: devId() }, body)) })
       .then(function (r) { return r.json(); });
   }
   if (!/^[a-f0-9]{24}$/.test(token)) { $('sub').textContent = ''; show('bad', '🔒', 'لینک نامعتبر است', 'لینک حاضری را دوباره از دبیر بگیرید.'); return; }
 
   post({ action: 'info' }).then(function (j) {
-    if (j.status !== 'success') { $('sub').textContent = ''; return show('bad', '⏳', 'حاضری باز نیست', j.message || 'لینک معتبر نیست.'); }
+    if (j.status !== 'success') { $('sub').textContent = ''; return show('bad', '⏳', 'لینک معتبر نیست', j.message || 'لینک حذف یا منقضی شده است.'); }
     if (!j.open) { $('sub').textContent = ''; return show('warn', '⏰', 'زمان حاضری تمام شده', j.message); }
     info = j;
     try { names = (schoolData[j.school_key].grades[j.grade] || []).slice(); } catch (e) { names = []; }
@@ -113,7 +122,8 @@
         if (j.status === 'already') return show(ab ? 'bad' : late ? 'warn' : 'ok', ab ? '❌' : late ? '⏰' : '✅', 'قبلاً ثبت شده بود', 'وضعیت شما: ' + (ab ? 'غایب' : late ? 'تأخیر' : 'حاضر') + t + '.');
         return show(late ? 'warn' : 'ok', late ? '⏰' : '✅', late ? 'ثبت شد (با تأخیر)' : 'حاضری ثبت شد', exact + ' عزیز، حضور شما' + t + ' در پنل معلم ثبت شد.' + (late ? ' چون دیر رسیدید «تأخیر» حساب شد.' : ''));
       }
-      if (j.status === 'closed') return show('bad', '⏳', 'زمان حاضری تمام شد', j.message);
+      if (j.status === 'closed') return show('bad', '⏳', 'حاضری بسته است', j.message);
+      if (j.status === 'device') return show('bad', '📵', 'این گوشی قبلاً استفاده شده', j.message);
       err.textContent = j.message || 'ثبت انجام نشد.'; err.style.display = 'block'; go.disabled = false; go.textContent = '✅ ثبت حاضری';
     }).catch(function () { err.textContent = 'اتصال برقرار نشد. دوباره امتحان کنید.'; err.style.display = 'block'; go.disabled = false; go.textContent = '✅ ثبت حاضری'; });
   });
