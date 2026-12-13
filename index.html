@@ -7,7 +7,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>مطالعات اجتماعی | خانه</title>
+<title>مطالعات اجتماعی هفتم، هشتم و نهم | درسنامه، آزمون و بازی | ابراهیم اسحقی</title>
+<meta name="description" content="سایت آموزشی مطالعات اجتماعی پایه‌های هفتم، هشتم و نهم: درسنامه، آزمون تستی و تشریحی، فلش‌کارت، بازی آموزشی، موزه‌گردی مجازی و گفتگو با تاریخ. دبیر: ابراهیم اسحقی">
+<meta property="og:type" content="website"><meta property="og:locale" content="fa_IR">
+<meta property="og:title" content="مطالعات اجتماعی هفتم تا نهم | ابراهیم اسحقی">
+<meta property="og:description" content="درسنامه، آزمون، فلش‌کارت و بازی آموزشی برای ۷۲ درس مطالعات اجتماعی.">
+<link rel="canonical" href="https://motadars.ir/">
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;700;900&display=swap" rel="stylesheet">
 <style>
   /* ========================================= */
@@ -220,8 +225,10 @@
   .spinner { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; display: none; }
   @keyframes spin { to { transform: rotate(360deg); } }
 </style>
+<link rel="stylesheet" href="theme-plus.css">
 </head>
-<body>
+<body class="tp-home">
+<a class="tp-skip" href="#tp-main">پرش به محتوای اصلی</a>
 
   <!-- ============================================== -->
   <!-- بخش ورود و ثبت‌نام (ابتدا نمایش داده می‌شود) -->
@@ -341,7 +348,14 @@
 
     <!-- هدر -->
     <div class="header">
-      <h1>📚 مطالعات اجتماعی</h1>
+      <svg class="tp-compass" viewBox="0 0 120 120" role="img" aria-label="قطب‌نما">
+        <defs><linearGradient id="tpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a3"/><stop offset="1" stop-color="#f4b942"/></linearGradient></defs>
+        <circle cx="60" cy="60" r="56" fill="rgba(255,255,255,.06)" stroke="url(#tpg)" stroke-width="2"/>
+        <g class="ring" stroke="url(#tpg)" stroke-width="1.2" fill="none"><circle cx="60" cy="60" r="46" stroke-dasharray="2 6"/><path d="M60 6v10M60 104v10M6 60h10M104 60h10" stroke-width="2.5"/><path d="M60 22l7 31 31 7-31 7-7 31-7-31-31-7 31-7z" opacity=".55"/></g>
+        <g class="needle"><path d="M60 24l9 36H51z" fill="#19c3b1"/><path d="M60 96l-9-36h18z" fill="#f4b942"/></g>
+        <circle cx="60" cy="60" r="5" fill="#0b1030" stroke="url(#tpg)" stroke-width="2"/></svg>
+      <div class="tp-eyebrow">مطالعات اجتماعی · پایه‌های هفتم تا نهم</div>
+      <h1>مطالعات اجتماعی</h1>
       <p class="subtitle">بسته کامل آموزشی، آزمون و بازی‌های تعاملی</p>
       <div class="teacher-badge">
         <span class="emoji">👨‍🏫</span>
@@ -349,7 +363,14 @@
       </div>
     </div>
 
-    <div class="main-container">
+    <div class="tp-stats" aria-label="آمار سایت">
+      <div class="tp-stat"><b>۷۲</b><span>درس کامل</span></div>
+      <div class="tp-stat"><b>۳</b><span>پایهٔ تحصیلی</span></div>
+      <div class="tp-stat"><b>۶</b><span>مسیر یادگیری در هر درس</span></div>
+      <div class="tp-stat"><b>۳</b><span>بخش ویژه و تعاملی</span></div>
+    </div>
+
+    <div class="main-container" id="tp-main">
       
       <h2 class="section-title">🎯 پایه تحصیلی خود را انتخاب کنید</h2>
 
@@ -730,5 +751,6 @@
         });
     }
   </script>
+<script src="theme-plus.js" defer></script>
 </body>
 </html>

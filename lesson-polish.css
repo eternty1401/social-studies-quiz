@@ -1,0 +1,12 @@
+/* lesson-polish.css — جلوهٔ ظریف و ایمن برای صفحه‌های درس (درسنامه، آزمون، فلش‌کارت، بازی، فایل‌ها)
+   فقط ظاهر؛ هیچ تغییری در رفتار آزمون‌ها یا ذخیرهٔ نتایج ایجاد نمی‌کند. */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+::selection{background:#f4b942;color:#0b1030}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{
+  outline:3px solid #f4b942;outline-offset:3px}
+.container{border-radius:24px;border:1px solid #ece4cc;box-shadow:0 18px 48px rgba(29,35,64,.09)}
+button,.start-btn,.btn{touch-action:manipulation}
+img{max-width:100%;height:auto}
+@media (max-width:600px){.container{padding:22px 16px;border-radius:20px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
