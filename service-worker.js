@@ -1,5 +1,5 @@
 // عدد نسخه رو دوباره یکی زیاد کن (مثلاً v15)
-const CACHE_NAME = 'social-studies-v220';
+const CACHE_NAME = 'social-studies-v221';
 
 // لیست فایل‌هایی که برای حالت آفلاین ذخیره میشن
 const urlsToCache = [
@@ -9,6 +9,9 @@ const urlsToCache = [
   './hashtom.html',
   './nohom.html',
   './telegram.js',
+  './theme-plus.css',
+  './theme-plus.js',
+  './lesson-polish.css',
   './ai-bot.js'
 ];
 
