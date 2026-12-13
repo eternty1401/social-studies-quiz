@@ -154,3 +154,5 @@ body.hb-on #dashboard[style*="block"] #hbBar{display:flex}
 
 body.hb-on #dashboard>.header{display:none}
 .hb-addday{display:grid;gap:8px}
+
+.hb-termrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px}.hb-termrow span{color:#667089;font-weight:800;font-size:.85rem}

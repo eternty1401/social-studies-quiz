@@ -188,6 +188,7 @@
     var list = c.students.filter(function (s) { return !S.q || norm(s.name).indexOf(S.q) > -1; });
     return '' +
       '<div class="hb-card hb-link"><div class="hb-card-h">🔗 لینک حاضری امروز · پایه ' + GRADES[S.grade] + ' · ' + esc(SCHOOLS[S.school]) + '</div>' +
+      '<div class="hb-termrow"><span>ثبت در دفتر:</span>' + [['t1', 'نوبت اول'], ['t2', 'نوبت دوم']].map(function (x) { return '<button class="hb-chipbtn' + (c.term === x[0] ? ' on' : '') + '" data-term="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>' +
       (c.token ?
         '<div class="hb-linkrow"><input id="hbLink" readonly value="' + esc(link) + '" aria-label="لینک حاضری"><button class="hb-btn" data-act="copy">کپی</button><button class="hb-btn ghost" data-act="share">ارسال</button></div>' +
         '<div class="hb-expire"><span>⏱ اعتبار باقی‌مانده: <b id="hbCount">—</b></span><button class="hb-btn danger sm" data-act="revoke">🗑 حذف لینک</button></div>'
@@ -237,7 +238,7 @@
     }).join('');
     return '<div class="hb-card">' + chips + '</div>' + legend +
       '<div class="hb-reg-wrap"><table class="hb-reg"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
-      '<div class="hb-addday"><button class="hb-btn" data-act="pdf">⬇ دانلود دفتر به صورت PDF</button><button class="hb-btn ghost" data-act="addday">＋ افزودن روز قبلی (برای ثبت حضور یا نمره)</button></div>';
+      '<div class="hb-addday"><button class="hb-btn" data-act="pdf">⬇ دانلود دفتر به صورت PDF</button><button class="hb-btn" data-act="examreg">📝 ثبت نمرهٔ آزمون (همهٔ این کلاس)</button><button class="hb-btn ghost" data-act="addday">＋ افزودن روز قبلی (برای ثبت حضور یا نمره)</button></div>';
   }
 
 
@@ -276,11 +277,12 @@
   function closeModal() { MODAL_CTX = null; $('#hbModal').classList.remove('open'); }
   function openCell(name, date) {
     var stu = S.reg.students.filter(function (s) { return s.name === name; })[0], m = stu.marks[date] || {};
-    MODAL_CTX = { type: 'cell', name: name, date: date, st: m.s || '', st0: m.s || '', sc0: m.sc != null ? m.sc : null };
+    MODAL_CTX = { type: 'cell', name: name, date: date, st: m.s || '', st0: m.s || '', sc0: m.sc != null ? m.sc : null, ti0: m.ti && m.ti !== 'نمره کلاسی' ? m.ti : '' };
     openModal('<div class="hb-mh"><b>' + esc(name) + '</b><span>' + jfull(date) + (date === S.reg.today ? ' · امروز' : '') + '</span></div>' +
       '<div class="hb-lab">وضعیت</div><div class="hb-stseg" id="mStat">' +
       [['present', 'ح', 'حاضر'], ['late', 'ت', 'تأخیر'], ['absent', 'غ', 'غایب'], ['', '·', 'بدون ثبت']].map(function (x) { return '<button data-st="' + x[0] + '" class="' + (x[0] || 'none') + (x[0] === MODAL_CTX.st ? ' on' : '') + '"><b>' + x[1] + '</b><span>' + x[2] + '</span></button>'; }).join('') + '</div>' +
       '<div class="hb-lab">نمرهٔ این روز (۰ تا ۲۰)</div><input id="mScore" class="hb-bigin" inputmode="decimal" placeholder="بدون نمره" value="' + (m.sc != null ? fmtN(m.sc) : '') + '" autocomplete="off">' +
+      '<label class="hb-fl">عنوان نمره (اختیاری، مثلاً آزمون)<input id="mTitle" list="mTitles" maxlength="80" placeholder="نمره کلاسی" value="' + esc(m.ti && m.ti !== 'نمره کلاسی' ? m.ti : '') + '"></label>' + titleList() +
       '<div class="hb-quick">' + [20, 19, 18, 17, 16, 15, 14, 12, 10].map(function (n) { return '<button data-q="' + n + '">' + fa(n) + '</button>'; }).join('') + '</div>' +
       '<div class="hb-mbtns"><button class="hb-btn big" data-m="save">ذخیره</button><button class="hb-btn ghost" data-m="close">انصراف</button></div>');
   }
@@ -288,18 +290,30 @@
     var c = MODAL_CTX, raw = $('#mScore').value, sc = parseScore(raw);
     if (sc !== null && isNaN(sc)) return toast('نمره باید عددی بین ۰ تا ۲۰ باشد', true);
     var body = { action: 'cell_save', school_key: S.school, grade: S.grade, student_name: c.name, date: c.date, mark: c.st === c.st0 ? 'keep' : (c.st || 'clear') };
-    if (sc !== c.sc0) body.score = sc === null ? '' : sc;
+    var ti = ($('#mTitle').value || '').trim(); if (sc !== c.sc0 || (sc !== null && ti !== (c.ti0 || ''))) { body.score = sc === null ? '' : sc; body.title = ti; }
     if (body.mark === 'keep' && !('score' in body)) return closeModal();
     btn.disabled = true;
     tapi(body).then(function () {
       var stu = S.reg.students.filter(function (s) { return s.name === c.name; })[0], m = stu.marks[c.date] = stu.marks[c.date] || {};
       if (body.mark !== 'keep') { if (c.st) m.s = c.st; else delete m.s; }
-      if ('score' in body) { if (sc === null) delete m.sc; else m.sc = sc; }
+      if ('score' in body) { if (sc === null) { delete m.sc; delete m.ti; } else { m.sc = sc; m.ti = body.title || 'نمره کلاسی'; } }
       if (!m.s && m.sc == null) delete stu.marks[c.date];
       var cnt = { present: 0, late: 0, absent: 0 }, sum = [], k; for (k in stu.marks) { if (stu.marks[k].s) cnt[stu.marks[k].s]++; if (stu.marks[k].sc != null) sum.push(stu.marks[k].sc); }
       stu.present = cnt.present; stu.late = cnt.late; stu.absent = cnt.absent; stu.avg = sum.length ? Math.round(sum.reduce(function (a, b) { return a + b; }, 0) / sum.length * 100) / 100 : null;
       closeModal(); render(); toast('ذخیره شد');
     }).catch(function (er) { btn.disabled = false; toast(er.message, true); });
+  }
+  function examRows(date) {
+    var by = {}; S.reg.students.forEach(function (s) { var m = s.marks[date]; if (m && m.sc != null) by[s.name] = m.sc; });
+    return S.reg.students.map(function (s) { return '<div class="hb-brow" data-n="' + esc(s.name) + '"><span>' + esc(s.name) + '</span><input class="hb-score" inputmode="decimal" placeholder="—" value="' + (by[s.name] != null ? fmtN(by[s.name]) : '') + '" aria-label="نمره ' + esc(s.name) + '" autocomplete="off"></div>'; }).join('');
+  }
+  function openExamReg() {
+    MODAL_CTX = { type: 'examreg' };
+    openModal('<div class="hb-mh"><b>ثبت نمرهٔ آزمون · پایه ' + GRADES[S.grade] + '</b><span>' + esc(SCHOOLS[S.school]) + ' — نمره‌ها در ستون همان روز دفتر ثبت می‌شود</span></div>' +
+      '<label class="hb-fl">عنوان<input id="mTitle" list="mTitles" value="آزمون" maxlength="80"></label>' + titleList() +
+      '<div class="hb-lab">تاریخ آزمون</div>' + dateSel('mDate', null) +
+      '<div class="hb-blist" id="mBatch">' + examRows(todayISO()) + '</div>' +
+      '<div class="hb-mbtns"><button class="hb-btn big" data-m="examok">ذخیرهٔ نمره‌ها در دفتر</button><button class="hb-btn ghost" data-m="close">انصراف</button></div>');
   }
   function openAddDay() {
     MODAL_CTX = { type: 'addday' };
@@ -380,6 +394,14 @@
       t.disabled = true;
       return tapi(body).then(function () { closeModal(); toast('ذخیره شد'); loadGrades(); }).catch(function (er) { t.disabled = false; toast(er.message, true); });
     }
+    if (a === 'examok') {
+      var et = ($('#mTitle').value || '').trim() || 'آزمون', ed = readDate('mDate'), es = {}, en = 0, ebad = false;
+      if (!ed) return toast('تاریخ معتبر نیست', true);
+      m.querySelectorAll('.hb-brow').forEach(function (r) { var v = parseScore(r.querySelector('input').value); r.classList.toggle('err', isNaN(v)); if (isNaN(v)) ebad = true; else if (v !== null) { es[r.dataset.n] = v; en++; } });
+      if (ebad) return toast('نمره باید بین ۰ تا ۲۰ باشد', true); if (!en) return toast('هیچ نمره‌ای وارد نشده', true);
+      t.disabled = true;
+      return tapi({ action: 'grade_batch', school_key: S.school, grade: S.grade, title: et, date: ed, scores: es }).then(function (j) { closeModal(); toast(fa(j.count) + ' نمره در دفتر ثبت شد'); loadRegister(); }).catch(function (er) { t.disabled = false; toast(er.message, true); });
+    }
     if (a === 'batchok') {
       var ttl = ($('#mTitle').value || '').trim(), gd = readDate('mDate'), scores = {}, n = 0, bad = false;
       if (!ttl) return toast('عنوان را بنویسید', true); if (!gd) return toast('تاریخ معتبر نیست', true);
@@ -391,6 +413,7 @@
     }
   }
   function onModalChange(e) {
+    if (MODAL_CTX && MODAL_CTX.type === 'examreg' && e.target.closest('#mDate')) { var d = readDate('mDate'); if (d) $('#mBatch').innerHTML = examRows(d); return; }
     if (e.target.id !== 'mGrade') return;
     var g = e.target.value;
     if ($('#mName')) $('#mName').innerHTML = nameOpts(g);
@@ -414,6 +437,7 @@
       return;
     }
     if (t.classList.contains('cell')) return openCell(row.dataset.name, t.dataset.date);
+    if (t.dataset.term) { var tm = t.dataset.term; return tapi({ action: 'set_term', school_key: S.school, grade: S.grade, term: tm }).then(function () { S.range = tm; S.reg = null; toast('از این لحظه در دفتر ' + (tm === 't1' ? 'نوبت اول' : 'نوبت دوم') + ' ثبت می‌شود'); return loadToday(); }).catch(function (er) { toast(er.message, true); }); }
     if (t.dataset.range) { S.range = t.dataset.range; return loadRegister(); }
     var gc = t.closest('.hb-g');
     if (gc && t.dataset.act === 'gedit') return openGradeEdit(+gc.dataset.id);
@@ -433,10 +457,11 @@
     if (a === 'clearstart') return tapi({ action: 'set_start', school_key: S.school, grade: S.grade, time: 'clear' }).then(function () { loadToday(); }).catch(function (er) { toast(er.message, true); });
     if (a === 'settime') { var v = prompt('ساعت شروع کلاس را به صورت ۲۴ ساعته بنویسید (مثلاً 07:30). ارقام انگلیسی:', ''); if (!v) return; return tapi({ action: 'set_start', school_key: S.school, grade: S.grade, time: v.trim() }).then(function () { toast('ساعت شروع تنظیم شد'); loadToday(); }).catch(function (er) { toast(er.message, true); }); }
     if (a === 'pdf') return printRegister();
+    if (a === 'examreg') return openExamReg();
     if (a === 'gnew') return openGradeNew();
     if (a === 'gbatch') return openBatch();
     if (a === 'addday') return openAddDay();
-    if (a === 'mklink') return tapi({ action: 'link_create', school_key: S.school, grade: S.grade }).then(function () { toast('لینک ساخته شد'); return loadToday(); }).catch(function (er) { toast(er.message, true); });
+    if (a === 'mklink') return tapi({ action: 'link_create', school_key: S.school, grade: S.grade, term: cls().term }).then(function () { toast('لینک ساخته شد'); return loadToday(); }).catch(function (er) { toast(er.message, true); });
     if (a === 'revoke') { if (!confirm('لینک حاضری حذف شود؟ دانش‌آموزان دیگر نمی‌توانند با آن حاضری بزنند.')) return; return tapi({ action: 'link_revoke', school_key: S.school, grade: S.grade }).then(function () { toast('لینک حذف شد'); return loadToday(); }).catch(function (er) { toast(er.message, true); }); }
     if (a === 'restabs') { if (!confirm('همهٔ ثبت‌نشده‌ها «غایب» شوند؟')) return; return tapi({ action: 'mark_rest', school_key: S.school, grade: S.grade, as: 'absent' }).then(function (j) { toast(fa(j.count) + ' نفر غایب شدند'); loadToday(); }).catch(function (er) { toast(er.message, true); }); }
   }
