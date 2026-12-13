@@ -108,6 +108,7 @@
     .result-stats { flex-direction: column; gap: 10px; }
   }
 </style>
+<link rel="stylesheet" href="lesson-polish.css">
 </head>
 <body>
 
@@ -340,10 +341,7 @@
 if (typeof window.saveGradeToFirebase === 'function') {
   window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
 }
-// --submitScoreToTelegram(score, correctCount);
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
-}-- ارسال نمره به Web3Forms ----
+// -- ارسال نمره به Web3Forms ----
 const examName = "هشتم - درس ۷ تستی"; // اسم این آزمون
 
 // پیدا کردن نام دانش‌آموز (بر اساس کد خودت)
