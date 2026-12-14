@@ -81,6 +81,7 @@
   @media(max-width:600px){ .header-card h1 { font-size:1.05rem; } .card { padding:25px 18px; } .score-circle { width:140px; height:140px; } .score-circle .num { font-size:2.2rem; } }
 </style>
 <link rel="stylesheet" href="lesson-polish.css">
+<script src="points-plus.js" defer></script>
 </head>
 <body>
 
@@ -124,7 +125,7 @@
     <div class="result-title">🎓 کارنامهٔ آزمون</div>
     <div class="score-circle" id="scoreCircle">
       <div class="num" id="scoreNum">۰</div>
-      <div class="percent" id="scorePercent">۰٪</div>
+      <div class="percent" id="scorePercent">از ۲۰</div>
     </div>
     <div class="score-message" id="scoreMessage"></div>
     <div class="score-details">
@@ -281,14 +282,14 @@ function finishQuiz() {
   quizQuestions.forEach((q, i) => { if (userAnswers[i] === q.correctIndex) correct++; });
   const wrong = TOTAL_QUESTIONS - correct;
   const percent = Math.round((correct / TOTAL_QUESTIONS) * 100);
- submitScoreToTelegram(score, correctCount);
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
-}
+  const score20 = Math.round((correct / TOTAL_QUESTIONS) * 20 * 10) / 10;   // نمره از ۲۰
+  const score20fa = String(score20).replace(".", "٫").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  submitScoreToTelegram(score20, correct);
+try { if (typeof window.saveGradeToFirebase === 'function') window.saveGradeToFirebase((typeof studentName !== 'undefined' && studentName) || localStorage.getItem('student_name') || '', document.title, score20, correct); } catch (e) {}
   document.getElementById("correctCount").textContent = toFa(correct);
   document.getElementById("wrongCount").textContent = toFa(wrong);
-  document.getElementById("scoreNum").textContent = toFa(percent);
-  document.getElementById("scorePercent").textContent = "٪";
+  document.getElementById("scoreNum").textContent = score20fa;
+  document.getElementById("scorePercent").textContent = "از ۲۰";
   const circle = document.getElementById("scoreCircle");
   circle.classList.remove("green", "orange", "red");
   const msg = document.getElementById("scoreMessage");
