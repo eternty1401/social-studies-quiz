@@ -330,9 +330,10 @@ html,body{height:auto;overflow:visible;background:#fff}
     <div class="sec-b">
       <div class="dirbox"><div class="dirtag">ویژه‌ی درس‌های ریاضی و انگلیسی</div><label class="f"><span>جهت‌بندی خودکار متن</span><select data-set="dirMode"><option value="normal">خاموش — برای همه‌ی درس‌های دیگر</option><option value="mixed">روشن — فارسی راست‌چین، انگلیسی و اعداد چپ‌چین</option></select></label><p class="hint" style="margin:8px 0 0">برای ریاضی و انگلیسی روشن کنید؛ برای بقیه‌ی درس‌ها خاموش بماند.</p></div>
       <div class="impbox">
-        <label class="btn" for="pdfFile">📄 بارگذاری PDF آزمون و برش سؤال‌ها</label>
+        <label class="btn" for="pdfFile">📄 بارگذاری PDF آزمون (استخراج خودکار سؤال‌ها)</label>
         <input type="file" id="pdfFile" accept="application/pdf,.pdf">
-        <p class="hint">فایل PDF را باز کنید و دور هر سؤال (با شکل و عکسش) کادر بکشید. هر برش یک سؤال می‌شود که می‌توانید جابجا، حذف یا بارم‌گذاری کنید. سربرگ را از بخش ۱ دوباره بسازید.</p>
+        <p class="hint">فایل PDF را بارگذاری کنید؛ متن همه‌ی سؤال‌ها (بدون سربرگ) خودکار خوانده می‌شود، نوع هر سؤال (صحیح‌غلط، جاخالی، چهارگزینه‌ای، تشریحی) تشخیص داده می‌شود و در همین بخش قرار می‌گیرد. اگر PDF سه صفحه باشد، برگه طوری فشرده می‌شود که دو صفحه شود. اگر چیزی درست نبود، سؤال را ویرایش کنید یا با «برش دستی» دورش کادر بکشید و نوشته‌ها را روی PDF تغییر دهید.</p>
+        <div id="autoBar" hidden style="margin-top:10px"><div class="hint" id="autoMsg" style="margin:0 0 8px"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="autoManual" type="button" style="width:auto">✂ برش / ویرایش دستی PDF</button><button class="btn ghost sm" id="autoUndo" type="button" style="width:auto" hidden>↶ لغو سؤال‌های استخراج‌شده</button></div></div>
       </div>
       <div id="qList"></div>
       <div class="add-head">افزودن سؤال تازه</div>
@@ -556,7 +557,7 @@ function rich(str,blank){
   o+=esc(c);i++}
  return o}
 function blankLine(s){var o="",i=0;while(i<s.length){if(s.charAt(i)===" "){var a=i;while(i<s.length&&s.charAt(i)===" ")i++;var n=i-a;if(n>2){var w=Math.min(280,Math.max(28,(n-2)*14+14));o+='<span style="display:inline-block;width:'+w+'px;border-bottom:1px dotted #333;margin:0 3px"></span>'}else o+=new Array(n+1).join(" ")}else{o+=esc(s.charAt(i));i++}}return o}
-function imgList(q){return(q.type==="essay"||q.type==="mcq"||q.type==="tf"||q.type==="pdfq")?(q.images||[]):[]}
+function imgList(q){return(q.type==="essay"||q.type==="mcq"||q.type==="tf"||q.type==="blank"||q.type==="pdfq")?(q.images||[]):[]}
 function showLine(q,n){return q.imgLine==="yes"||(q.imgLine!=="no"&&n>1)}
 function imgHTML(q){var im=imgList(q);if(!im.length)return"";
  var cols=lim(q.imgCols,1,6,3),dir=isEn()?"ltr":"rtl",al=q.imageAlign||"center",line=showLine(q,im.length);
@@ -689,7 +690,7 @@ function qBody(q){
  else if(q.type==="table"){x+='<div class="g2">'+fld("تعداد ستون",'<input type="number" min="1" max="15" data-f="cols" value="'+q.cols+'">')+fld("تعداد سطر",'<input type="number" min="1" max="30" data-f="rows" value="'+q.rows+'">')+'</div><div class="cells" style="grid-template-columns:repeat('+q.cols+',minmax(0,1fr))">';
   for(var r=0;r<q.rows;r++)for(var c=0;c<q.cols;c++)x+='<input type="text" data-cell="'+r+","+c+'" value="'+esc((q.cells[r]||[])[c]||"")+'">';x+="</div>"}
  o+=x+"</div>";
- if(q.type==="essay"||q.type==="mcq"||q.type==="tf"||q.type==="pdfq"){
+ if(q.type==="essay"||q.type==="mcq"||q.type==="tf"||q.type==="blank"||q.type==="pdfq"){
   var im=q.images||[];
   o+='<div class="mt"><span class="hint" style="display:block;margin:0 0 6px">تصاویر سؤال (JPG / PNG) — تا ۱۲ تصویر؛ می‌توانید چند تصویر را یکجا انتخاب کنید</span><div class="thumbs">'+im.map(function(src,k){return'<div class="th"><img src="'+src+'" alt=""><button type="button" class="x" data-act="imgdel" data-i="'+k+'" title="حذف">✕</button><b>'+toNum(k+1)+"</b></div>"}).join("")+(im.length<12?'<label class="th add" for="qimg-'+q.id+'">＋</label>':"")+'</div><input type="file" id="qimg-'+q.id+'" data-img="1" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png">';
   if(im.length){
@@ -1289,6 +1290,223 @@ function nudgeBy(sx,sy){var p=PI.pend;if(!p)return;var st=Math.max(2,Math.round(
   openQ=null;renderQuestions();renderHeader();renderPaper();save();
   try{if(JSON.stringify(S).length>4300000)toast("حجم تصاویر زیاد است؛ بهتر است همین حالا خروجی بگیرید")}catch(_){}
   if(PI.added.length){var f=$("#qList .qc");if(f)f.scrollIntoView({behavior:"smooth",block:"start"})}}
+/* ===== استخراج خودکار سؤال‌ها از متن PDF (بدون سربرگ) ===== */
+var AUTO={ids:[],busy:false};
+function nD(s){return String(s).replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)}).replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)})}
+function cleanTxt(s){
+ s=String(s).normalize("NFKC").replace(/[‎‏‪-‮⁦-⁩؜]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[□☐▢◻❏□☐-]/g," ");
+ return s.replace(/[ \t ]+/g," ").trim()}
+async function pdfLines(doc){
+ var out=[],N=doc.numPages,chars=0,imgs=[];
+ for(var p=1;p<=N;p++){
+  var page=await doc.getPage(p),vp=page.getViewport({scale:1}),tc=await page.getTextContent(),its=[];
+  tc.items.forEach(function(it){
+   var s=it.str;if(!s||!s.trim())return;var t=it.transform,a=Math.hypot(t[0],t[1])||1;
+   if(Math.abs(t[1])>.25*a)return;
+   var h=Math.abs(t[3])||it.height||10;its.push({s:s,x:t[4],y:vp.height-t[5],w:it.width||0,h:Math.max(4,Math.min(40,h))})});
+  its.sort(function(a,b){return a.y-b.y});
+  var rows=[];
+  its.forEach(function(it){var r=rows[rows.length-1];
+   if(r&&Math.abs(r.y-it.y)<=Math.max(2.5,r.h*.5)){r.items.push(it);r.y=(r.y*(r.items.length-1)+it.y)/r.items.length;r.h=Math.max(r.h,it.h)}
+   else rows.push({y:it.y,h:it.h,items:[it]})});
+  rows.forEach(function(r){
+   var it=r.items,rtl=0,ltr=0;
+   it.forEach(function(i){var m=i.s.match(/[؀-ۿ]/g);rtl+=m?m.length:0;var l=i.s.match(/[A-Za-z]/g);ltr+=l?l.length:0});
+   var isR=rtl>=ltr;it.sort(function(a,b){return isR?b.x-a.x:a.x-b.x});
+   var txt="",prev=null,sc="";
+   while(it.length>1){var e=it[it.length-1],pv=it[it.length-2],gp=isR?(pv.x-(e.x+e.w)):(e.x-(pv.x+pv.w));
+    if(/^[0-9۰-۹]{1,2}([\/٫.][0-9۰-۹]{1,3})?$/.test(e.s.trim())&&gp>r.h*3){sc=e.s.trim();it.pop()}else break}
+   it.forEach(function(i){
+    if(prev){var gap=isR?(prev.x-(i.x+i.w)):(i.x-(prev.x+prev.w));
+     if(gap>r.h*.18&&!/\s$/.test(txt)&&!/^\s/.test(i.s))txt+=" ";if(gap>r.h*3)txt+=" ";}
+    txt+=i.s;prev=i});
+   var x0=Math.min.apply(null,it.map(function(i){return i.x})),x1=Math.max.apply(null,it.map(function(i){return i.x+i.w}));
+   var t=cleanTxt(txt);if(!t)return;chars+=t.length;
+   out.push({p:p,y:r.y,top:r.y-r.h*.85,h:r.h,x0:x0,x1:x1,t:t,sc:sc,W:vp.width,H:vp.height})});
+ }
+ return{lines:out,chars:chars}}
+/* اگر متن PDF برعکس ذخیره شده باشد، برمی‌گردانیم */
+function fixBrackets(lines){
+ var all=lines.map(function(l){return l.t}).join(" ");
+ var bad=(all.match(/[\u0600-\u06FF]\s?\(/g)||[]).length+(all.match(/\)\s?[\u0600-\u06FF]/g)||[]).length,ok=(all.match(/[\u0600-\u06FF]\)/g)||[]).length+(all.match(/\(\s?[\u0600-\u06FF]/g)||[]).length;
+ var mk1=(all.match(/(الف|ب|ج|د)\s*\(/g)||[]).length,mk2=(all.match(/(الف|ب|ج|د)\s*\)/g)||[]).length;
+ if(mk1+mk2>=2?mk1>mk2:bad>ok*1.5&&bad>=2){
+  var M={"(":")",")":"(","«":"»","»":"«","[":"]","]":"["};
+  lines.forEach(function(l){l.t=l.t.replace(/[\(\)«»\[\]]/g,function(c){return M[c]})})}}
+function fixReversed(lines){fixBrackets(lines);
+ var all=lines.map(function(l){return l.t}).join(" ");
+ var ok=(all.match(/(^|\s)(که|را|از|در|به|است|این|با)(?=\s|$)/g)||[]).length,bad=(all.match(/(^|\s)(هک|ار|زا|رد|هب|تسا|نیا|اب)(?=\s|$)/g)||[]).length;
+ if(bad>=3&&bad>ok*1.5)lines.forEach(function(l){l.t=l.t.split("").reverse().join("").replace(/[0-9۰-۹]+/g,function(m){return m.split("").reverse().join("")})})}
+var OPL=["الف","ب","ج","د"];
+/* جدا کردن گزینه‌ها: «الف) … ب) … ج) … د) …» */
+function splitOpts(s){
+ var re=/(^|\s)(الف|ب|ج|د)\s*[\)\-](?=\s|\S)/g,m,ms=[],want=0;
+ while((m=re.exec(s))){var li=OPL.indexOf(m[2]);if(li===want||!ms.length){ms.push({li:li,at:m.index+m[1].length,end:m.index+m[0].length});want=li+1;if(want>3)break}else if(li===0&&ms.length){ms=[{li:0,at:m.index+m[1].length,end:m.index+m[0].length}];want=1}}
+ if(ms.length<2)return null;
+ var opts=["","","",""];
+ ms.forEach(function(k,i){opts[k.li]=s.slice(k.end,i+1<ms.length?ms[i+1].at:s.length).trim()});
+ return{stem:s.slice(0,ms[0].at).trim(),opts:opts,first:ms[0].li}}
+function headType(t){var n=nD(t);
+ if(/صحیح.*غلط|درست.*نادرست/.test(n))return"tf";
+ if(/جا\s*خالی|جای\s*خالی|کلمات\s*مناسب|پر\s*کنید|تکمیل\s*کنید|کامل\s*کنید/.test(n))return"blank";
+ if(/گزینه|چهار\s*گزینه|تستی/.test(n))return"mcq";
+ if(/کوتاه/.test(n))return"short";
+ return"long"}
+function isHeading(t){
+ var m=t.match(/^[\(\[]?\s*(الف|ب|پ|ت|ث|ج|چ|ح|خ|د)\s*[\)\-\.\]]\s*(.+)$/);if(!m)return null;
+ var r=m[2];if(r.length>110||/[۰-۹0-9]/.test(r.replace(/\(\s*[۰-۹0-9\/٫.]+\s*نمره\s*\)/g,"")))return null;
+ if(/(^|\s)(الف|ب|ج|د)\s*[\)\-]/.test(r))return null;
+ if(/(را\s.*(مشخص|انتخاب|پر|تکمیل|کامل|بنویسید|بیان|نمایید|معین)|پاسخ.*(دهید|بدهید)|مطابق|وصل)/.test(r))return r;
+ return null}
+var NUMRE=/^[\(\[]?\s*([۰-۹0-9]{1,3})\s*[\)\-–—\.\]]\s*(.*)$/;
+var SCORE_END=/[\(\[]?\s*([۰-۹0-9]+(?:\s*[\/٫.]\s*[۰-۹0-9]+)?)\s*نمره\s*[\)\]]?\s*$/;
+var SCORE_END2=/(?:^|\s)([۰0]\s*[\/٫.]\s*[۲۵۷]{1,2}|[۱-۵1-5]\s*[\/٫.]\s*[۵۲۷]{1,2})\s*$/;
+function takeScore(t){
+ var m=t.match(SCORE_END);if(m)return{t:t.replace(SCORE_END,"").trim(),s:nD(m[1]).replace(/\s+/g,"").replace(/[\/٫]/g,".")};
+ m=t.match(SCORE_END2);if(m)return{t:t.replace(SCORE_END2,"").trim(),s:nD(m[1]).replace(/\s+/g,"").replace(/[\/٫]/g,".")};
+ return{t:t,s:""}}
+function buildQs(lines,npages){
+ /* خطوط تکراری هر صفحه (سربرگ صفحه‌ها) و شماره‌ی صفحه را حذف کن */
+ var cnt={};lines.forEach(function(l){var k=nD(l.t);(cnt[k]=cnt[k]||{});cnt[k][l.p]=1});
+ lines=lines.filter(function(l){
+  var k=nD(l.t);
+  if(/^(صفحه\s*)?[0-9]{1,3}(\s*(از|\/)\s*[0-9]{1,3})?$/.test(k)&&(l.y<l.H*.1||l.y>l.H*.88))return false;
+  if(/^[0-9]{1,2}([\/\.][0-9]{1,2})?$/.test(k)&&l.x1-l.x0<40)return false; /* نمره‌ی ستون بارم یا شماره‌ی ستون */
+  if(npages>1&&Object.keys(cnt[k]).length>=2&&(l.y<l.H*.2||l.y>l.H*.9))return false;
+  return true});
+ var qs=[],cur=null,last=0,sec="",secLines=0,started=false;
+ function fin(){if(!cur)return;qs.push(cur);cur=null}
+ function startQ(text,l,num){
+  fin();started=true;cur={txt:text,opts:null,sec:sec,l0:l,p0:l.p,y0:l.top,ans:0,lines:[l]};last=num}
+ lines.forEach(function(l){
+  var t=l.t,h=isHeading(t);
+  if(h&&(!cur||true)){sec=headType(h);fin();started=true;return}
+  var m=t.match(NUMRE),n=m?parseInt(nD(m[1]),10):0;
+  if(m&&(n===last+1||n===1||(n>last&&n<=last+3))&&m[2].replace(/[\.\s…_\-]/g,"").length>0){startQ(m[2].trim(),l,n);return}
+  if(!started||!cur)return; /* سربرگ */
+  if(/^[\.\s…_\-–]{4,}$/.test(t)){cur.ans++;return}
+  var so=splitOpts(t);
+  if(so&&(so.stem===""||cur.opts||so.first===0)){
+   if(so.stem)cur.txt+=" "+so.stem;
+   if(!cur.opts)cur.opts=["","","",""];
+   for(var i=0;i<4;i++)if(so.opts[i])cur.opts[i]=so.opts[i];cur.lines.push(l);return}
+  var om=t.match(/^(الف|ب|ج|د)\s*[\)\-]\s*(.*)$/);
+  if(om&&cur){var li=OPL.indexOf(om[1]);if(!cur.opts)cur.opts=["","","",""];cur.opts[li]=om[2].trim();cur.lastOpt=li;cur.lines.push(l);return}
+  if(cur.opts&&cur.lastOpt!=null&&cur.opts[cur.lastOpt]!==undefined&&/^[^\(]/.test(t)&&cur.lastOpt>=0&&cur.opts.filter(Boolean).length<4){cur.opts[cur.lastOpt]+=" "+t;cur.lines.push(l);return}
+  cur.txt+=" "+t;cur.lines.push(l)});
+ fin();
+ /* اولین سؤال ممکن است قبل از شمارهٔ ۱ سربرگ داشته باشد؛ همین‌جا فقط سؤال‌های شمارهدار مانده‌اند */
+ return qs}
+function mkQ(r){
+ var t=r.txt.replace(/\s+/g," ").trim().replace(/(\(\s*\))\s*[۰-۹0-9]{1,2}\s*$/,"$1"),opts=r.opts,sc=takeScore(t);t=sc.t;
+ if(!opts){var so=splitOpts(t);if(so){t=so.stem;opts=so.opts}}
+ if(opts){opts=opts.map(function(o){var s=takeScore(o);if(s.s&&!sc.s){sc.s=s.s}return s.t.trim()})}
+ var q,type;
+ var tfMark=/\(\s*\)\s*$|^\(\s*\)|(^|\s)ص\s+غ(\s|$)/.test(t)||/(^|\s)(صحیح|درست)\s+(غلط|نادرست)(\s|$)/.test(t);
+ var hasBlank=/\.{3,}|…|_{3,}|\.\s\.\s\./.test(t);
+ if(opts&&opts.filter(Boolean).length>=2)type="mcq";
+ else if(r.sec==="tf"||tfMark)type="tf";
+ else if(r.sec==="blank"||(hasBlank&&r.sec!=="short"&&r.sec!=="long"))type="blank";
+ else type="essay";
+ if(type==="tf")t=t.replace(/\(\s*\)/g," ").replace(/(^|\s)ص\s+غ(?=\s|$)/g," ").replace(/(صحیح|درست)\s+(غلط|نادرست)\s*$/,"").replace(/\s+/g," ").trim();
+ if(type==="blank")t=t.replace(/(\.{3,}|…+|_{3,}|(\.\s){2,}\.)/g,"    ").replace(/\s{5,}/g,"    ").trim();
+ q=newQ(type);q.text=t;
+ if(type==="mcq")q.options=(opts||["","","",""]).slice(0,4);
+ if(type==="essay"){q.lines=r.ans>0?Math.max(1,Math.min(8,r.ans)):(r.sec==="short"?2:(r.sec==="long"?4:3))}
+ q.score=sc.s;return q}
+/* تصاویر داخل سؤال‌ها (شکل، نقشه، عکس) */
+async function pageImageBoxes(page){
+ var vp=page.getViewport({scale:1}),O=window.pdfjsLib.OPS,ol=await page.getOperatorList(),st=[],ctm=vp.transform.slice(),out=[];
+ function mul(a,b){return[a[0]*b[0]+a[2]*b[1],a[1]*b[0]+a[3]*b[1],a[0]*b[2]+a[2]*b[3],a[1]*b[2]+a[3]*b[3],a[0]*b[4]+a[2]*b[5]+a[4],a[1]*b[4]+a[3]*b[5]+a[5]]}
+ for(var i=0;i<ol.fnArray.length;i++){
+  var f=ol.fnArray[i],a=ol.argsArray[i];
+  if(f===O.save)st.push(ctm.slice());else if(f===O.restore){if(st.length)ctm=st.pop()}
+  else if(f===O.transform)ctm=mul(ctm,a);
+  else if(f===O.paintImageXObject||f===O.paintInlineImageXObject||f===O.paintJpegXObject||f===O.paintImageMaskXObject){
+   var xs=[0,1,0,1],ys=[0,0,1,1],X=[],Y=[];
+   for(var k=0;k<4;k++){X.push(ctm[0]*xs[k]+ctm[2]*ys[k]+ctm[4]);Y.push(ctm[1]*xs[k]+ctm[3]*ys[k]+ctm[5])}
+   var b={x:Math.min.apply(null,X),y:Math.min.apply(null,Y),w:Math.max.apply(null,X)-Math.min.apply(null,X),h:Math.max.apply(null,Y)-Math.min.apply(null,Y)};
+   if(b.w>=18&&b.h>=18&&b.w*b.h<vp.width*vp.height*.55&&b.w/b.h<12&&b.h/b.w<12)out.push(b)}}
+ return{boxes:out,W:vp.width,H:vp.height}}
+async function cropPageBox(page,b,pad){
+ var vp1=page.getViewport({scale:1}),sc=Math.min(2.4,1100/vp1.width),vp=page.getViewport({scale:sc}),c=document.createElement("canvas");
+ c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);var cx=c.getContext("2d");cx.fillStyle="#fff";cx.fillRect(0,0,c.width,c.height);
+ await page.render({canvasContext:cx,viewport:vp}).promise;
+ var x=Math.max(0,Math.floor((b.x-pad)*sc)),y=Math.max(0,Math.floor((b.y-pad)*sc)),w=Math.min(c.width-x,Math.ceil((b.w+2*pad)*sc)),h=Math.min(c.height-y,Math.ceil((b.h+2*pad)*sc));
+ var o=document.createElement("canvas");o.width=w;o.height=h;var ox=o.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,w,h);ox.drawImage(c,x,y,w,h,0,0,w,h);
+ return o.toDataURL("image/jpeg",.84)}
+async function attachImages(doc,raw,qs){
+ /* هر تصویر به سؤالی داده می‌شود که نزدیک‌ترین خط بالای آن است */
+ var byPage={};raw.forEach(function(r,qi){r.lines.forEach(function(l){(byPage[l.p]=byPage[l.p]||[]).push({y:l.top,qi:qi})})});
+ var firstTop={},lastQ=-1;
+ for(var p=1;p<=doc.numPages;p++){
+  var arr=(byPage[p]||[]).sort(function(a,b){return a.y-b.y});
+  var page=await doc.getPage(p),info;try{info=await pageImageBoxes(page)}catch(e){continue}
+  var seen=[];
+  for(var j=0;j<info.boxes.length;j++){
+   var b=info.boxes[j],cy=b.y+b.h/2,qi=-1;
+   if(arr.length){for(var k=0;k<arr.length;k++){if(arr[k].y<=cy+2)qi=arr[k].qi;else break}
+    if(qi<0){if(p===1||lastQ<0)continue;qi=lastQ}} else if(lastQ>=0&&p>1)qi=lastQ;else continue;
+   if(arr.length&&b.y+b.h<arr[0].y-1&&p>1)continue; /* آرم بالای صفحه‌های بعدی */
+   if(arr.length&&p===1&&b.y+b.h<arr[0].y-1)continue;
+   var dup=false;seen.forEach(function(s){if(Math.abs(s.x-b.x)<3&&Math.abs(s.y-b.y)<3&&Math.abs(s.w-b.w)<3)dup=true});if(dup)continue;seen.push(b);
+   var q=qs[qi];if(!q||q.images.length>=6)continue;
+   try{q.images.push(await cropPageBox(page,b,3));q.imageWidth=Math.max(60,Math.min(400,Math.round(b.w/info.W*794)));q.imgCols=Math.min(3,q.images.length);q.imgLine="no"}catch(e){}}
+  if(arr.length)lastQ=arr[arr.length-1].qi}}
+/* برای PDF سه‌صفحه‌ای: برگه را طوری فشرده می‌کنیم که دو صفحه شود */
+function estPages(){
+ var p=$("#paper"),dim=paperDim(),mm=37.8,capH=dim[1]-2*10*mm*1,capW=dim[0]-2*10*mm;
+ var oldW=p.style.width,oldP=p.style.padding,oldT=p.style.transform;
+ p.style.transform="none";p.style.width=capW+"px";p.style.padding="2mm";
+ var tb=p.querySelector(".p-tbl"),pages=1;
+ if(tb){
+  var rows=[].slice.call(tb.querySelectorAll("tbody>tr")),th=tb.querySelector("thead").offsetHeight,top=tb.getBoundingClientRect().top-p.getBoundingClientRect().top,cur=top+th;
+  rows.forEach(function(r){var h=r.getBoundingClientRect().height;if(cur+h>capH){pages++;cur=th+h}else cur+=h});
+  var tot=p.querySelector(".p-total");if(tot&&cur+tot.offsetHeight>capH)pages++}
+ p.style.width=oldW;p.style.padding=oldP;p.style.transform=oldT;return pages}
+function fitTo(ids,maxPages){
+ renderPaper();if(estPages()<=maxPages)return true;
+ var steps=[function(q){q.fontSize=13},function(q){q.fontSize=12},function(q){q.fontSize=11},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=10},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=9},function(q){if(q.images.length)q.imageWidth=Math.round(q.imageWidth*.8)}];
+ for(var i=0;i<steps.length;i++){
+  S.questions.forEach(function(q){if(ids.indexOf(q.id)>-1)steps[i](q)});
+  renderPaper();if(estPages()<=maxPages)return true}
+ return false}
+async function autoExtract(doc){
+ var r=await pdfLines(doc);
+ if(r.chars<25)return{err:"scan"};
+ fixReversed(r.lines);
+ var raw=buildQs(r.lines,doc.numPages);
+ if(!raw.length)return{err:"none"};
+ var qs=raw.map(mkQ);
+ try{await attachImages(doc,raw,qs)}catch(e){console.error(e)}
+ return{qs:qs}}
+function autoBar(msg,show){var b=$("#autoBar");b.hidden=!msg;$("#autoMsg").textContent=msg||"";$("#autoUndo").hidden=!show||!AUTO.ids.length;$("#autoManual").hidden=!PI.doc&&!PI.buf}
+async function autoRun(){
+ if(AUTO.busy)return;AUTO.busy=true;
+ try{
+  autoBar("در حال استخراج سؤال‌ها از PDF…",false);
+  var res=await autoExtract(PI.doc);
+  if(res.err){AUTO.ids=[];
+   autoBar(res.err==="scan"?"این PDF متن قابل‌کپی ندارد (اسکن یا عکس است). برای آن از «برش دستی» استفاده کنید.":"سؤال شماره‌داری در متن PDF پیدا نشد. می‌توانید با «برش دستی» دور سؤال‌ها کادر بکشید.",false);
+   toast(res.err==="scan"?"PDF اسکن‌شده است؛ برش دستی را بزنید":"سؤالی پیدا نشد؛ برش دستی را امتحان کنید");return}
+  AUTO.ids=res.qs.map(function(q){return q.id});
+  res.qs.forEach(function(q){S.questions.push(q)});
+  var fitted="";
+  if(PI.total===3){var ok=fitTo(AUTO.ids,2);fitted=ok?" — برگه در دو صفحه جا شد":" — فشرده شد ولی کاملاً در دو صفحه جا نشد"}
+  openQ=null;$("#secQ").classList.remove("closed");renderQuestions();renderPaper();save();
+  var nI=0;res.qs.forEach(function(q){nI+=(q.images||[]).length});
+  autoBar("✓ "+toNum(res.qs.length)+" سؤال استخراج شد"+(nI?" ("+toNum(nI)+" تصویر)":"")+fitted+". نوع و بارم را بررسی کنید.",true);
+  toast("✓ "+toNum(res.qs.length)+" سؤال استخراج شد");
+  var f=$("#qList .qc");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});
+ }catch(e){console.error(e);autoBar("استخراج خودکار ناموفق بود؛ از «برش دستی» استفاده کنید.",false)}
+ finally{AUTO.busy=false}}
+
+ $("#autoUndo").onclick=function(){var n=0;S.questions=S.questions.filter(function(q){if(AUTO.ids.indexOf(q.id)>-1){n++;return false}return true});AUTO.ids=[];openQ=null;renderQuestions();renderPaper();save();autoBar("استخراج لغو شد ("+toNum(n)+" سؤال حذف شد).",false);toast("سؤال‌های استخراج‌شده حذف شد")};
+ $("#autoManual").onclick=async function(){
+  try{await loadPdfJs();if(!AUTO.buf){toast("ابتدا PDF را بارگذاری کنید");return}
+   if(!PI.doc){PI.buf=AUTO.buf.slice(0);await pdfOpenDoc()}
+   PI.rm=0;PI.page=1;PI.zoom=1;PI.added=[];PI.patches={};PI.sel=null;PI.lines=[];PI.pend=null;PI.pendW=null;
+   pdfMode("crop");pdfCount();$("#pdfModal").classList.add("open");await pdfRender()}catch(err){console.error(err);toast("باز کردن PDF ناموفق بود")}};
  $("#pdfFile").addEventListener("change",async function(e){
   var f=e.target.files[0];e.target.value="";if(!f)return;
   if(!/pdf/i.test(f.type)&&!/\.pdf$/i.test(f.name)){toast("فقط فایل PDF مجاز است");return}
@@ -1296,9 +1514,10 @@ function nudgeBy(sx,sy){var p=PI.pend;if(!p)return;var st=Math.max(2,Math.round(
   toast("در حال خواندن PDF…");
   try{
    await loadPdfJs();
-   PI.buf=await f.arrayBuffer();PI.rm=0;PI.page=1;PI.zoom=1;PI.added=[];PI.patches={};PI.sel=null;PI.lines=[];PI.pend=null;PI.pendW=null;
+   PI.buf=await f.arrayBuffer();AUTO.buf=PI.buf.slice(0);PI.rm=0;PI.page=1;PI.zoom=1;PI.added=[];PI.patches={};PI.sel=null;PI.lines=[];PI.pend=null;PI.pendW=null;
    await pdfOpenDoc();
-   pdfMode("crop");pdfCount();$("#pdfModal").classList.add("open");await pdfRender()
+   $("#secQ").classList.remove("closed");
+   await autoRun();
   }catch(err){console.error(err);toast("خواندن PDF ناموفق بود؛ اتصال اینترنت یا فایل را بررسی کنید")}})
 })();
 
