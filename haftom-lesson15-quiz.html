@@ -105,6 +105,7 @@
   }
 </style>
 <link rel="stylesheet" href="lesson-polish.css">
+<script src="points-plus.js" defer></script>
 </head>
 <body>
 
@@ -139,7 +140,7 @@
     
     <div id="score-circle" class="score-circle">
       <div class="score-num" id="score-display">0</div>
-      <div class="score-text">از ۱۰۰</div>
+      <div class="score-text">از ۲۰</div>
     </div>
     <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p> <!-- 👈 تیکه دوم -->
     
@@ -314,15 +315,15 @@
       }
     });
 
-    const score = Math.round((correctCount / selectedQuestions.length) * 100);
+    const score = Math.round((correctCount / selectedQuestions.length) * 20 * 10) / 10;   // نمره از ۲۰
     
     // 👇 تیکه سوم: ارسال به تلگرام و دیتابیس
     submitScoreToTelegram(score, correctCount);
 if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
+  window.saveGradeToFirebase(studentName, document.title, score, correctCount);
 }
     if (typeof window.saveGradeToFirebase === 'function') {
-      window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
+      window.saveGradeToFirebase(studentName, document.title, score, correctCount);
     }
     // ---------------------------------------------------
 
@@ -332,7 +333,7 @@ if (typeof window.saveGradeToFirebase === 'function') {
     document.getElementById('display-student-name').innerText = `دانش‌آموز: ${studentName}`;
     
     document.getElementById('score-display').innerText = score;
-    document.getElementById('out-of-20-text').innerText = `نمره شما: ${Math.ceil((correctCount / selectedQuestions.length) * 20)} از ۲۰`; // 👈 نمایش نمره ۲۰
+    document.getElementById('out-of-20-text').innerText = `نمره شما: ${score} از ۲۰`; // 👈 نمایش نمره ۲۰
     
     document.getElementById('stat-correct').innerText = `تعداد درست: ${correctCount}`;
     document.getElementById('stat-wrong').innerText = `تعداد غلط: ${wrongCount}`;
@@ -341,11 +342,11 @@ if (typeof window.saveGradeToFirebase === 'function') {
     const msg = document.getElementById('result-message');
     
     circle.className = 'score-circle';
-    if (score >= 80) {
+    if (score >= 16) {
       circle.classList.add('excellent');
       msg.innerText = "🌟 عالی بود! شما درس را به خوبی یاد گرفته‌اید.";
       msg.style.color = "#2ecc71";
-    } else if (score >= 50) {
+    } else if (score >= 10) {
       circle.classList.add('good');
       msg.innerText = "👍 خوب بود، اما با کمی مطالعه بیشتر می‌توانید بهتر شوید.";
       msg.style.color = "#f39c12";
