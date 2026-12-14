@@ -156,6 +156,7 @@
   }
 </style>
 <link rel="stylesheet" href="lesson-polish.css">
+<script src="points-plus.js" defer></script>
 </head>
 <body>
 
@@ -198,7 +199,7 @@
     <div class="student-name-display" id="display-student-name">نام دانش‌آموز</div>
     <div id="score-circle" class="score-circle">
       <div class="score-num" id="score-display">0</div>
-      <div class="score-text">از ۱۰۰</div>
+      <div class="score-text">از ۲۰</div>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>>
     </div>
@@ -388,11 +389,11 @@ function shuffleArray(arr) {
     });
     const wrong = QUESTIONS_COUNT - correct;
     const percent = Math.round((correct / QUESTIONS_COUNT) * 100);
-submitScoreToTelegram(score, correctCount);
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
-}
-    document.getElementById("score-display").textContent = toFa(percent);
+  const score20 = Math.round((correct / QUESTIONS_COUNT) * 20 * 10) / 10;   // نمره از ۲۰
+  const score20fa = String(score20).replace(".", "٫").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  submitScoreToTelegram(score20, correct);
+try { if (typeof window.saveGradeToFirebase === 'function') window.saveGradeToFirebase((typeof studentName !== 'undefined' && studentName) || localStorage.getItem('student_name') || '', document.title, score20, correct); } catch (e) {}
+    document.getElementById("score-display").textContent = score20fa;
     document.getElementById("stat-correct").textContent = `تعداد درست: ${toFa(correct)}`;
     document.getElementById("stat-wrong").textContent = `تعداد غلط: ${toFa(wrong)}`;
 
