@@ -148,7 +148,7 @@ input[type=file]{display:none}
 .pvimg img{display:block;max-width:100%;height:auto;margin:0 auto}
 
 .sheet{margin:0 auto;position:relative}
-.paper{position:absolute;top:0;left:0;transform-origin:top left;background:#fff;color:#111;padding:22px 26px;font-size:16px;box-shadow:0 18px 40px -22px rgba(30,45,70,.35),0 1px 4px rgba(30,45,70,.12)}
+.paper{position:absolute;top:0;left:0;transform-origin:top left;background:#fff;color:#111;padding:12mm 12mm;font-size:16px;box-shadow:0 18px 40px -22px rgba(30,45,70,.35),0 1px 4px rgba(30,45,70,.12)}
 .paper.empty-paper{display:flex;align-items:center;justify-content:center;color:#a8a08c;font:600 15px var(--ui)}
 .p-head{display:flex;align-items:stretch;border:1px solid #333;margin-bottom:10px}
 .p-cols{display:flex;flex:1;min-width:0}
@@ -162,6 +162,7 @@ input[type=file]{display:none}
 .p-tbl{width:100%;border-collapse:collapse;table-layout:fixed}
 .p-tbl th,.p-tbl td{border:1px solid #333;padding:0}
 .p-tbl thead th{background:#e6e6e6;padding:2px 4px}
+.p-tbl tr.pgbrk td{border:0;background:#dfe6ee;color:#456;font:700 12px sans-serif;text-align:center;vertical-align:middle;padding:0}
 .p-tbl .c-n{width:46px;text-align:center;vertical-align:middle}
 .p-tbl .c-s{width:52px;text-align:center;vertical-align:middle}
 .p-tbl .c-q{vertical-align:top;padding:4px 8px;overflow-wrap:anywhere}
@@ -281,6 +282,7 @@ body.pv .stage{display:block}
 @media(max-width:420px){.tiles{grid-template-columns:repeat(3,1fr)}.qt{display:none}.hrow{grid-template-columns:1fr 1fr auto}}
 
 @media print{
+.p-tbl tr.pgbrk{display:none!important}
 html,body{height:auto;overflow:visible;background:#fff}
 .top,.editor,.stage-bar,.fab-pv,.toast,.modal{display:none!important}
 .app{display:block;height:auto}.work{display:block}
@@ -607,6 +609,19 @@ function qLinesHTML(q){var blank=q.type==="blank",txt=String(q.text||"").replace
  if(!mixed())return txt.split("\n").map(function(l){return rich(l,blank)}).join("<br>");
  var prev=qLang(q)==="fa";
  return txt.split("\n").map(function(l){var r=l.trim()?hasFa(l):prev;prev=r;return'<div style="direction:'+(r?"rtl":"ltr")+";text-align:"+(r?"right":"left")+'">'+(rich(l,blank)||"&nbsp;")+"</div>"}).join("")}
+function vis(fn){var st=$("#stage"),hid=getComputedStyle(st).display=="none",o=st.style.cssText;if(hid)st.style.cssText=o+";display:block!important;visibility:hidden";try{return fn()}finally{if(hid)st.style.cssText=o}}
+function markPages(){return vis(markPages0)}
+function markPages0(){
+ var p=$("#paper"),tb=p.querySelector(".p-tbl");if(!tb)return 1;
+ [].forEach.call(tb.querySelectorAll("tr.pgbrk"),function(r){r.remove()});
+ var dim=paperDim(),H=dim[1],m=12*3.78,oldT=p.style.transform;p.style.transform="none";
+ var pr=p.getBoundingClientRect().top,pg=1,rows=[].slice.call(tb.querySelectorAll("tbody>tr")),nc=tb.querySelectorAll("thead th").length,TH=tb.querySelector("thead").offsetHeight;
+ for(var i=0;i<rows.length;i++){var r=rows[i],b=r.getBoundingClientRect(),top=b.top-pr,bot=top+b.height,lim=pg*H-m;
+  if(bot>lim&&top>(pg-1)*H+m+30){var h=Math.max(8,Math.round(pg*H+m+TH-top)),sp=document.createElement("tr");sp.className="pgbrk";
+   sp.innerHTML='<td colspan="'+nc+'" style="height:'+h+'px">'+(isEn()?"— Page "+(pg+1)+" —":"— صفحه "+toNum(pg+1)+" —")+"</td>";
+   r.parentNode.insertBefore(sp,r);pg++;
+   b=r.getBoundingClientRect();top=b.top-pr;bot=top+b.height;while(bot>pg*H-m&&top>(pg-1)*H+m+30){pg++}}}
+ p.style.transform=oldT;return pg}
 function renderPaper(){
  var st=S.settings,en=isEn(),dir=en?"ltr":"rtl",al=en?"left":"right";
  var paper=$("#paper"),dim=paperDim();
@@ -628,6 +643,7 @@ function renderPaper(){
  var tot=(st.showTotal==="yes"&&showScore)?'<div class="p-total" style="text-align:'+(en?"right":"left")+'">'+(en?"Total Score: ":"جمع بارم: ")+toNum(total)+"</div>":"";
  paper.innerHTML=head+(S.questions.length?'<table class="p-tbl">'+thead+"<tbody>"+rows+"</tbody></table>"+tot:"");
  paper.style.width=dim[0]+"px";paper.style.minHeight=dim[1]+"px";
+ markPages();
  $("#pageStyle").textContent="@page{size:"+st.paper+" "+st.orient+";margin:10mm}";
  fit()}
 function fit(){
@@ -1454,19 +1470,20 @@ async function attachImages(doc,raw,qs){
    try{q.images.push(await cropPageBox(page,b,3));q.imageWidth=Math.max(60,Math.min(400,Math.round(b.w/info.W*794)));q.imgCols=Math.min(3,q.images.length);q.imgLine="no"}catch(e){}}
   if(arr.length)lastQ=arr[arr.length-1].qi}}
 /* برای PDF سه‌صفحه‌ای: برگه را طوری فشرده می‌کنیم که دو صفحه شود */
-function estPages(){
+function estPages(){return markPages()||1}
+function estPages0(){
  var p=$("#paper"),dim=paperDim(),mm=37.8,capH=dim[1]-2*10*mm*1,capW=dim[0]-2*10*mm;
  var oldW=p.style.width,oldP=p.style.padding,oldT=p.style.transform;
  p.style.transform="none";p.style.width=capW+"px";p.style.padding="2mm";
  var tb=p.querySelector(".p-tbl"),pages=1;
  if(tb){
-  var rows=[].slice.call(tb.querySelectorAll("tbody>tr")),th=tb.querySelector("thead").offsetHeight,top=tb.getBoundingClientRect().top-p.getBoundingClientRect().top,cur=top+th;
+  var rows=[].slice.call(tb.querySelectorAll("tbody>tr:not(.pgbrk)")),th=tb.querySelector("thead").offsetHeight,top=tb.getBoundingClientRect().top-p.getBoundingClientRect().top,cur=top+th;
   rows.forEach(function(r){var h=r.getBoundingClientRect().height;if(cur+h>capH){pages++;cur=th+h}else cur+=h});
   var tot=p.querySelector(".p-total");if(tot&&cur+tot.offsetHeight>capH)pages++}
  p.style.width=oldW;p.style.padding=oldP;p.style.transform=oldT;return pages}
 function fitTo(ids,maxPages){
  renderPaper();if(estPages()<=maxPages)return true;
- var steps=[function(q){q.fontSize=13},function(q){q.fontSize=12},function(q){q.fontSize=11},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=10},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=9},function(q){if(q.images.length)q.imageWidth=Math.round(q.imageWidth*.8)}];
+ var steps=[function(q){q.fontSize=13},function(q){q.fontSize=12},function(q){q.fontSize=11},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=10},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=9},function(q){if(q.type==="essay")q.lines=Math.max(1,q.lines-1)},function(q){q.fontSize=8},function(q){if(q.images.length)q.imageWidth=Math.round(q.imageWidth*.8)}];
  for(var i=0;i<steps.length;i++){
   S.questions.forEach(function(q){if(ids.indexOf(q.id)>-1)steps[i](q)});
   renderPaper();if(estPages()<=maxPages)return true}
@@ -1481,6 +1498,16 @@ async function autoExtract(doc){
  try{await attachImages(doc,raw,qs)}catch(e){console.error(e)}
  return{qs:qs}}
 function autoBar(msg,show){var b=$("#autoBar");b.hidden=!msg;$("#autoMsg").textContent=msg||"";$("#autoUndo").hidden=!show||!AUTO.ids.length;$("#autoManual").hidden=!PI.doc&&!PI.buf}
+function autoBarem(qs){
+ var sum=0,miss=0;qs.forEach(function(q){var v=parseScore(q.score);sum+=v;if(!v)miss++});
+ if(!miss&&Math.abs(sum-20)<.01)return false;
+ var W=qs.map(function(q){return q.type==="essay"?(q.lines>=4?4:2):(q.type==="mcq"?1.2:1)}),T=0;W.forEach(function(w){T+=w});
+ var U=80,raw=W.map(function(w){return w*U/T}),u=raw.map(function(x){return Math.max(1,Math.floor(x))}),used=0;u.forEach(function(x){used+=x});
+ var idx=raw.map(function(x,i){return i}).sort(function(a,b){return(raw[b]-Math.floor(raw[b]))-(raw[a]-Math.floor(raw[a]))||W[b]-W[a]});
+ var k=0,g=0;while(used<U&&g++<2000){u[idx[k%idx.length]]++;used++;k++}
+ g=0;k=0;var big=raw.map(function(x,i){return i}).sort(function(a,b){return u[b]-u[a]});
+ while(used>U&&g++<2000){var j=big[k%big.length];if(u[j]>1){u[j]--;used--}k++}
+ qs.forEach(function(q,i){var v=u[i]/4;q.score=String(v).replace(".","/")});return true}
 async function autoRun(){
  if(AUTO.busy)return;AUTO.busy=true;
  try{
@@ -1490,12 +1517,14 @@ async function autoRun(){
    autoBar(res.err==="scan"?"این PDF متن قابل‌کپی ندارد (اسکن یا عکس است). برای آن از «برش دستی» استفاده کنید.":"سؤال شماره‌داری در متن PDF پیدا نشد. می‌توانید با «برش دستی» دور سؤال‌ها کادر بکشید.",false);
    toast(res.err==="scan"?"PDF اسکن‌شده است؛ برش دستی را بزنید":"سؤالی پیدا نشد؛ برش دستی را امتحان کنید");return}
   AUTO.ids=res.qs.map(function(q){return q.id});
+  var bm=autoBarem(res.qs);
   res.qs.forEach(function(q){S.questions.push(q)});
+  S.settings.paper="A4";S.settings.orient="portrait";
   var fitted="";
   if(PI.total===3){var ok=fitTo(AUTO.ids,2);fitted=ok?" — برگه در دو صفحه جا شد":" — فشرده شد ولی کاملاً در دو صفحه جا نشد"}
-  openQ=null;$("#secQ").classList.remove("closed");renderQuestions();renderPaper();save();
+  openQ=null;$("#secQ").classList.remove("closed");try{renderAll()}catch(_){}renderQuestions();renderPaper();save();
   var nI=0;res.qs.forEach(function(q){nI+=(q.images||[]).length});
-  autoBar("✓ "+toNum(res.qs.length)+" سؤال استخراج شد"+(nI?" ("+toNum(nI)+" تصویر)":"")+fitted+". نوع و بارم را بررسی کنید.",true);
+  autoBar("✓ "+toNum(res.qs.length)+" سؤال استخراج شد"+(nI?" ("+toNum(nI)+" تصویر)":"")+fitted+(bm?" — بارم روی ۲۰ تنظیم شد":"")+". نوع و بارم را بررسی کنید.",true);
   toast("✓ "+toNum(res.qs.length)+" سؤال استخراج شد");
   var f=$("#qList .qc");if(f)f.scrollIntoView({behavior:"smooth",block:"start"});
  }catch(e){console.error(e);autoBar("استخراج خودکار ناموفق بود؛ از «برش دستی» استفاده کنید.",false)}
