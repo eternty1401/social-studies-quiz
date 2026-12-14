@@ -135,6 +135,7 @@
   }
 </style>
 <link rel="stylesheet" href="lesson-polish.css">
+<script src="points-plus.js" defer></script>
 </head>
 <body>
 
@@ -181,7 +182,7 @@
     
     <div id="score-circle" class="score-circle">
       <div class="score-num" id="score-display">0</div>
-      <div class="score-text">از ۱۰۰</div>
+      <div class="score-text">از ۲۰</div>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>>
     </div>
@@ -389,13 +390,13 @@
       }
     });
     
-    const score = Math.round((correctCount / selectedQuestions.length) * 100);
+    const score = Math.round((correctCount / selectedQuestions.length) * 20 * 10) / 10;   // نمره از ۲۰
 
     // ==========================================
     // 🎉 افکت صوتی و باران کاغذرنگی پایان آزمون
     // ==========================================
     setTimeout(() => {
-      if (score >= 80) {
+      if (score >= 16) {
         // نمره عالی: صدای پایان + کانفتی
         if (typeof playFinish === "function") playFinish();
         if (typeof confetti === "function") {
@@ -403,7 +404,7 @@
           setTimeout(() => confetti({ particleCount: 120, angle: 60, spread: 70, origin: { x: 0 } }), 250);
           setTimeout(() => confetti({ particleCount: 120, angle: 120, spread: 70, origin: { x: 1 } }), 400);
         }
-      } else if (score >= 50) {
+      } else if (score >= 10) {
         if (typeof playCorrect === "function") playCorrect();
       } else {
         if (typeof playWrong === "function") playWrong();
@@ -413,7 +414,7 @@
 
     submitScoreToTelegram(score, correctCount);
 if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
+  window.saveGradeToFirebase(studentName, document.title, score, correctCount);
 }
     document.getElementById('quiz-section').style.display = 'none';
     document.getElementById('result-section').style.display = 'block';
@@ -427,11 +428,11 @@ if (typeof window.saveGradeToFirebase === 'function') {
     const msg = document.getElementById('result-message');
     
     circle.className = 'score-circle';
-    if (score >= 80) {
+    if (score >= 16) {
       circle.classList.add('excellent');
       msg.innerText = "🌟 عالی بود! شما درس را به خوبی یاد گرفته‌اید.";
       msg.style.color = "#2ecc71";
-    } else if (score >= 50) {
+    } else if (score >= 10) {
       circle.classList.add('good');
       msg.innerText = "👍 خوب بود، اما با کمی مطالعه بیشتر می‌توانید بهتر شوید.";
       msg.style.color = "#f39c12";

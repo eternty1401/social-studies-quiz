@@ -140,6 +140,7 @@
   }
 </style>
 <link rel="stylesheet" href="lesson-polish.css">
+<script src="points-plus.js" defer></script>
 </head>
 <body>
 
@@ -189,7 +190,7 @@
     
     <div id="score-circle" class="score-circle">
       <div class="score-num" id="score-display">0</div>
-      <div class="score-text">از ۱۰۰</div>
+      <div class="score-text">از ۲۰</div>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>>
     </div>
@@ -353,4 +354,124 @@
         document.getElementById('timer-display').classList.add('warning');
       }
       
-      if (timeLeft 
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        nextQuestion(true);
+      }
+    }, 1000);
+  }
+  
+  function updateTimerDisplay() {
+    const display = document.getElementById('timer-display');
+    const persianNumbers = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+    const persianTime = String(timeLeft).replace(/\d/g, d => persianNumbers[d]);
+    display.innerHTML = `⏱ ${persianTime}`;
+    
+    if (timeLeft > 5) {
+      display.classList.remove('warning');
+    }
+  }
+  
+  function selectOption(optionIndex, element) {
+    answers[currentIndex] = optionIndex;
+    const allLabels = document.querySelectorAll('.option-label');
+    allLabels.forEach(l => l.classList.remove('selected'));
+    element.classList.add('selected');
+  }
+  
+  function nextQuestion(autoFromTimer = false) {
+    clearInterval(timerInterval);
+    
+    if (currentIndex < selectedQuestions.length - 1) {
+      currentIndex++;
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    clearInterval(timerInterval);
+    
+    let correctCount = 0;
+    let wrongCount = 0;
+    
+    selectedQuestions.forEach((item, index) => {
+      if (answers[index] === item.answer) {
+        correctCount++;
+      } else {
+        wrongCount++;
+      }
+    });
+    
+    const score = Math.round((correctCount / selectedQuestions.length) * 20 * 10) / 10;   // نمره از ۲۰
+    submitScoreToTelegram(score, correctCount);
+    document.getElementById('quiz-section').style.display = 'none';
+    document.getElementById('result-section').style.display = 'block';
+    
+    document.getElementById('display-student-name').innerText = `دانش‌آموز: ${studentName}`;
+    document.getElementById('score-display').innerText = score;
+    document.getElementById('stat-correct').innerText = `تعداد درست: ${correctCount}`;
+    document.getElementById('stat-wrong').innerText = `تعداد غلط: ${wrongCount}`;
+    
+    const circle = document.getElementById('score-circle');
+    const msg = document.getElementById('result-message');
+    
+    circle.className = 'score-circle';
+    if (score >= 16) {
+      circle.classList.add('excellent');
+      msg.innerText = "🌟 عالی بود! شما درس را به خوبی یاد گرفته‌اید.";
+      msg.style.color = "#2ecc71";
+    } else if (score >= 10) {
+      circle.classList.add('good');
+      msg.innerText = "👍 خوب بود، اما با کمی مطالعه بیشتر می‌توانید بهتر شوید.";
+      msg.style.color = "#f39c12";
+    } else {
+      circle.classList.add('fail');
+      msg.innerText = "📚 نیاز به مطالعه بیشتر دارید. ناامید نشوید و درسنامه را دوباره بخوانید.";
+      msg.style.color = "#e74c3c";
+    }
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function showReview() {
+    const reviewSection = document.getElementById('review-section');
+    if (reviewSection.style.display === 'block') {
+      reviewSection.style.display = 'none';
+      return;
+    }
+    
+    let html = '<h3 style="color:#2c3e50; margin-bottom:15px;">🔍 مرور پاسخ‌ها</h3>';
+    
+    selectedQuestions.forEach((item, index) => {
+      const userAnswer = answers[index];
+      const correctAnswer = item.answer;
+      
+      let userAnswerHTML = '';
+      if (userAnswer === null) {
+        userAnswerHTML = `<div class="review-a-empty">❌ پاسخ داده نشد</div>`;
+      } else if (userAnswer === correctAnswer) {
+        userAnswerHTML = `<div class="review-a-correct">✅ پاسخ شما: ${item.options[userAnswer]}</div>`;
+      } else {
+        userAnswerHTML = `
+          <div class="review-a-wrong">❌ پاسخ شما: ${item.options[userAnswer]}</div>
+          <div class="review-a-correct">✅ پاسخ صحیح: ${item.options[correctAnswer]}</div>
+        `;
+      }
+      
+      html += `
+        <div class="review-item">
+          <div class="review-q">${index + 1}. ${item.q}</div>
+          ${userAnswerHTML}
+        </div>
+      `;
+    });
+    
+    reviewSection.innerHTML = html;
+    reviewSection.style.display = 'block';
+  }
+</script>
+
+</body>
+</html>
