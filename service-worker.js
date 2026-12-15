@@ -1,5 +1,5 @@
 // عدد نسخه رو دوباره یکی زیاد کن (مثلاً v15)
-const CACHE_NAME = 'social-studies-v232';
+const CACHE_NAME = 'social-studies-v233';
 
 // لیست فایل‌هایی که برای حالت آفلاین ذخیره میشن
 const urlsToCache = [
@@ -14,8 +14,6 @@ const urlsToCache = [
   './lesson-polish.css',
   './ai-bot.js',
   './vazirmatn-local.css',
-  './design-v2.css',
-  './design-v2.js',
   './fonts/Vazirmatn-Variable.woff2'
 ];
 
