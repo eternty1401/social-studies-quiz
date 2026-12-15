@@ -1,5 +1,5 @@
 // عدد نسخه رو دوباره یکی زیاد کن (مثلاً v15)
-const CACHE_NAME = 'social-studies-v229';
+const CACHE_NAME = 'social-studies-v231';
 
 // لیست فایل‌هایی که برای حالت آفلاین ذخیره میشن
 const urlsToCache = [
@@ -12,7 +12,9 @@ const urlsToCache = [
   './theme-plus.css',
   './theme-plus.js',
   './lesson-polish.css',
-  './ai-bot.js'
+  './ai-bot.js',
+  './vazirmatn-local.css',
+  './fonts/Vazirmatn-Variable.woff2'
 ];
 
 // ۱. نصب: به مرورگر میگه فوراً خودت رو فعال کن و منتظر نمون!
@@ -39,30 +41,38 @@ self.addEventListener('activate', event => {
   );
 });
 
-// ۳. دریافت (Fetch): استراتژی "اول اینترنت، بعد کش"
+// ۳. دریافت (Fetch)
+//  - صفحه‌ها: اول اینترنت، ولی اگر بیش از ۳ ثانیه طول کشید (اینترنت ضعیف/بدون فیلترشکن) نسخهٔ ذخیره‌شده نشان داده می‌شود
+//  - فایل‌های سایت (js/css/عکس): از کش بخوان و پشت صحنه تازه کن (سریع و همیشه به‌روز می‌شود)
+//  - درخواست‌های سایت‌های دیگر (api و ...) دست‌نخورده می‌مانند
 self.addEventListener('fetch', event => {
-  // اگر کاربر درخواست باز کردن یک صفحه (HTML) رو داشت:
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request) // 👈 اول برو از اینترنت بگیر
-        .then(response => {
-          // اگر نسخه جدید اومد، همون رو نشون بده و توی کش هم آپدیت کن
-          const responseClone = response.clone();
-          caches.open(CACHE_NAME).then(cache => {
-            cache.put(event.request, responseClone);
-          });
-          return response;
-        })
-        .catch(() => {
-          // فقط اگر اینترنت قطع بود، از کش بخون
-          return caches.match(event.request);
-        })
-    );
-  } else {
-    // برای بقیه فایل‌ها (عکس، استایل، اسکریپت) اول کش رو چک کن (برای سرعت)
-    event.respondWith(
-      caches.match(event.request)
-        .then(response => response || fetch(event.request))
-    );
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const net = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; });
+      const timeout = new Promise(resolve => setTimeout(() => resolve(null), 3000));
+      try {
+        const first = await Promise.race([net, timeout]);
+        if (first) return first;
+        const cached = await caches.match(req);
+        return cached || net;
+      } catch (e) {
+        return (await caches.match(req)) || Response.error();
+      }
+    })());
+    return;
   }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(req);
+    const refresh = fetch(req).then(res => { if (res && res.ok) cache.put(req, res.clone()); return res; }).catch(() => null);
+    if (cached) { event.waitUntil(refresh); return cached; }
+    return (await refresh) || Response.error();
+  })());
 });
