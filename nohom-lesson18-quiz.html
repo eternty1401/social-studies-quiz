@@ -8,8 +8,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>آزمون تستی درس ۱۸ | مطالعات اجتماعی پایه نهم</title>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;900&display=swap" rel="stylesheet">
-<style>
+<link href="vazirmatn-local.css" rel="stylesheet"><style>
   * { margin:0; padding:0; box-sizing:border-box; font-family:'Vazirmatn',sans-serif; }
   body { min-height:100vh; background-color:#f4f7f6; background-image:radial-gradient(#d1e0e0 1px, transparent 1px); background-size:20px 20px; color:#2c3e50; padding:30px 20px; display:flex; flex-direction:column; align-items:center; }
   .container { width:100%; max-width:800px; }
@@ -81,6 +80,7 @@
   @media(max-width:600px){ .header-card h1 { font-size:1.1rem; } .card { padding:25px 18px; } .score-circle { width:140px; height:140px; } .score-circle .num { font-size:2.2rem; } }
 </style>
 <link rel="stylesheet" href="lesson-polish.css">
+<script src="points-plus.js" defer></script>
 </head>
 <body>
 
@@ -124,7 +124,7 @@
     <div class="result-title">🎓 کارنامهٔ آزمون</div>
     <div class="score-circle" id="scoreCircle">
       <div class="num" id="scoreNum">۰</div>
-      <div class="percent" id="scorePercent">۰٪</div>
+      <div class="percent" id="scorePercent">از ۲۰</div>
     </div>
     <div class="score-message" id="scoreMessage"></div>
     <div class="score-details">
@@ -282,14 +282,14 @@ function finishQuiz() {
   quizQuestions.forEach((q, i) => { if (userAnswers[i] === q.correctIndex) correct++; });
   const wrong = TOTAL_QUESTIONS - correct;
   const percent = Math.round((correct / TOTAL_QUESTIONS) * 100);
- submitScoreToTelegram(score, correctCount);
-if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
-}
+  const score20 = Math.round((correct / TOTAL_QUESTIONS) * 20 * 10) / 10;   // نمره از ۲۰
+  const score20fa = String(score20).replace(".", "٫").replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+  submitScoreToTelegram(score20, correct);
+try { if (typeof window.saveGradeToFirebase === 'function') window.saveGradeToFirebase((typeof studentName !== 'undefined' && studentName) || localStorage.getItem('student_name') || '', document.title, score20, correct); } catch (e) {}
   document.getElementById("correctCount").textContent = toFa(correct);
   document.getElementById("wrongCount").textContent = toFa(wrong);
-  document.getElementById("scoreNum").textContent = toFa(percent);
-  document.getElementById("scorePercent").textContent = "٪";
+  document.getElementById("scoreNum").textContent = score20fa;
+  document.getElementById("scorePercent").textContent = "از ۲۰";
   const circle = document.getElementById("scoreCircle");
   circle.classList.remove("green", "orange", "red");
   const msg = document.getElementById("scoreMessage");
