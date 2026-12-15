@@ -23,7 +23,7 @@
   document.head.appendChild(st);
   var card = document.createElement('div'); card.className = 'pp-card'; card.innerHTML = '<div style="text-align:center;color:#888">در حال دریافت امتیازها...</div>';
   anchor.parentNode.insertBefore(card, anchor.nextSibling);
-  var K = { note: '📖 درسنامه', quiz: '📝 آزمون تستی', essay: '✍️ تشریحی', files: '🖼️ فایل‌ها', flash: '🃏 فلش‌کارت', game: '🔤 بازی', exam: '🎓 آزمون ترم', bonus: '🎁 پاداش درس' };
+  var K = { note: '📖 درسنامه', quiz: '📝 آزمون تستی', essay: '✍️ تشریحی', files: '🖼️ فایل‌ها', flash: '🃏 فلش‌کارت', game: '🔤 بازی', exam: '🎓 فلش آزمون ترم', final: '🏆 آزمون جامع', bonus: '🎁 پاداش درس' };
   var PK = { haftom: 'هفتم', hashtom: 'هشتم', nohom: 'نهم' };
   Promise.all([post('summary'), post('board')]).then(function (r) {
     var s = r[0], b = r[1];

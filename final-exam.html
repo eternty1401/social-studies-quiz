@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>آزمون جامع</title>
+<link href="vazirmatn-local.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:'Vazirmatn',Tahoma,sans-serif}
+:root{--bg:#f4f5f9;--card:#fff;--line:#e2e5ee;--text:#1b2133;--mute:#6b7490;--acc:#3b5bdb;--acc-soft:#e8edff;--ok:#16a34a;--ok-soft:#dcfce7;--bad:#dc2626;--bad-soft:#fee2e2;--warn:#d97706;--warn-soft:#fef3c7}
+body.dark-mode{--bg:#090c14;--card:#141927;--line:#272f46;--text:#e8eaf3;--mute:#97a0ba;--acc:#7b93ff;--acc-soft:#212a4d;--ok-soft:#12301f;--bad-soft:#3b1717;--warn-soft:#3a2c0d}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding:0 16px 40px;line-height:1.9;-webkit-user-select:none;user-select:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+.wrap{max-width:720px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;padding:12px 0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:700 .95rem/1 inherit;text-decoration:none;cursor:pointer}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-bottom:14px}
+h1{font-size:1.5rem;font-weight:900;margin-bottom:6px}
+h2{font-size:1.1rem;font-weight:800;margin-bottom:10px}
+.mute{color:var(--mute);font-size:.9rem}
+table.rules{width:100%;border-collapse:collapse;margin:10px 0;font-size:.92rem}
+table.rules td,table.rules th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+table.rules th{color:var(--mute);font-weight:700}
+ul.r{margin:10px 18px 0 0;font-size:.92rem}
+ul.r li{margin-bottom:4px}
+.hide{display:none!important}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0 14px}
+.bar>i{display:block;height:100%;width:100%;background:var(--acc);transition:width 1s linear}
+.bar.low>i{background:var(--bad)}
+.meta{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;color:var(--mute);gap:8px;flex-wrap:wrap}
+.chip{background:var(--acc-soft);color:var(--acc);border-radius:99px;padding:2px 12px;font-weight:700;font-size:.8rem}
+.q{font-size:1.08rem;font-weight:700;margin:12px 0 14px;line-height:2}
+.opt{display:block;width:100%;text-align:right;padding:13px 14px;margin-bottom:8px;border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;font:600 1rem/1.7 inherit;cursor:pointer}
+.opt.sel{border-color:var(--acc);background:var(--acc-soft)}
+.field{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:500 1rem/1.8 inherit;outline:0}
+.field:focus{border-color:var(--acc)}
+textarea.field{min-height:150px;resize:vertical}
+.score{font-size:3.2rem;font-weight:900;text-align:center;line-height:1.2}
+.score small{font-size:1.1rem;color:var(--mute);font-weight:700}
+.sec{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:.95rem}
+.rv{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:var(--card)}
+.rv .tag{display:inline-block;border-radius:99px;padding:0 10px;font-size:.78rem;font-weight:800;margin-inline-start:6px}
+.rv .full{background:var(--ok-soft);color:var(--ok)} .rv .part{background:var(--warn-soft);color:var(--warn)} .rv .zero{background:var(--bad-soft);color:var(--bad)}
+.rv .k{font-size:.88rem;color:var(--mute);margin-top:6px}
+.rv .k b{color:var(--text)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal .box{background:var(--card);border:2px solid var(--bad);border-radius:20px;padding:24px;max-width:420px;text-align:center}
+.modal h2{color:var(--bad);font-size:1.3rem}
+.notice{padding:10px 14px;border-radius:12px;background:var(--warn-soft);color:var(--warn);font-size:.9rem;font-weight:700;margin-bottom:12px}
+.pts{background:var(--acc-soft);color:var(--acc);border-radius:12px;padding:10px 14px;font-weight:800;text-align:center;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="btn" id="backLink" href="index.html">➡ بازگشت</a><span class="mute" id="who"></span></div>
+
+  <!-- شروع -->
+  <div id="start" class="card">
+    <h1 id="title">آزمون جامع</h1>
+    <p class="mute" id="sub"></p>
+    <table class="rules">
+      <tr><th>بخش</th><th>تعداد</th><th>نمرهٔ هر سؤال</th><th>زمان هر سؤال</th></tr>
+      <tr><td>تستی</td><td>۴</td><td>۰٫۵</td><td>۳۰ ثانیه</td></tr>
+      <tr><td>جای‌خالی</td><td>۴</td><td>۰٫۵</td><td>۳۰ ثانیه</td></tr>
+      <tr><td>صحیح / غلط</td><td>۴</td><td>۰٫۵</td><td>۳۰ ثانیه</td></tr>
+      <tr><td>کوتاه‌پاسخ</td><td>۴</td><td>۱</td><td>۱ دقیقه</td></tr>
+      <tr><td>تشریحی</td><td>۷</td><td>جمعاً ۱۰ نمره</td><td>۲ دقیقه</td></tr>
+    </table>
+    <p class="mute">جمع نمره: ۲۰ — مدت کل حدود ۲۴ دقیقه</p>
+    <ul class="r">
+      <li>سؤال‌ها از بانک سؤال درس‌های این نوبت و به‌صورت تصادفی انتخاب می‌شوند.</li>
+      <li>پس از پایان زمان هر سؤال، خودکار به سؤال بعد می‌روید و برگشت ممکن نیست.</li>
+      <li><b>مراقب باشید:</b> اگر از صفحه خارج شوید (برنامهٔ دیگر، تب دیگر یا قفل صفحه) <b>اخطار تقلب</b> می‌گیرید؛ بار دوم آزمون بسته می‌شود.</li>
+      <li>تصحیح سؤال‌های کوتاه‌پاسخ و تشریحی خودکار و با سخت‌گیری کم انجام می‌شود؛ اگر مفهوم را رسانده باشید نمره می‌گیرید.</li>
+      <li>نمره در کارنامهٔ پنل دانش‌آموز ثبت می‌شود و امتیاز هم می‌گیرید.</li>
+    </ul>
+    <div id="startMsg"></div>
+    <button class="btn pri" id="startBtn" style="width:100%;margin-top:16px">شروع آزمون</button>
+  </div>
+
+  <!-- آزمون -->
+  <div id="exam" class="hide">
+    <div class="card">
+      <div class="meta"><span class="chip" id="secName"></span><span id="counter"></span><span id="timeLeft"></span></div>
+      <div class="bar" id="bar"><i id="barI"></i></div>
+      <div class="q" id="qText"></div>
+      <div id="qBody"></div>
+      <button class="btn pri hide" id="nextBtn" style="width:100%;margin-top:12px">ثبت و سؤال بعد</button>
+    </div>
+  </div>
+
+  <!-- نتیجه -->
+  <div id="result" class="hide"></div>
+</div>
+
+<div class="modal hide" id="warnModal"><div class="box">
+  <h2>⚠️ اخطار تقلب</h2>
+  <p style="margin:10px 0 16px">شما از صفحهٔ آزمون خارج شدید. این <b>اخطار اول</b> است؛ اگر دوباره خارج شوید آزمون بسته می‌شود.</p>
+  <button class="btn pri" id="warnOk" style="width:100%">متوجه شدم، ادامه</button>
+</div></div>
+
+<script src="questions-grade7.js"></script>
+<script src="questions-grade8.js"></script>
+<script src="questions-grade9.js"></script>
+<script>
+(function () {
+'use strict';
+var P = new URLSearchParams(location.search);
+var GRADE = ['7', '8', '9'].indexOf(P.get('grade')) > -1 ? P.get('grade') : '7';
+var TERM = P.get('term') === '2' ? 2 : 1;
+var PKG = { '7': 'haftom', '8': 'hashtom', '9': 'nohom' }[GRADE];
+var HUB = PKG + '.html';
+var TERM_FA = TERM === 1 ? 'نوبت اول' : 'نوبت دوم';
+var GRADE_FA = { '7': 'هفتم', '8': 'هشتم', '9': 'نهم' }[GRADE];
+var EXAM_NAME = 'آزمون جامع ' + TERM_FA + ' پایه ' + GRADE_FA;
+var TIMES = { testi: 30, truefalse: 30, jakhali: 30, short: 60, essay: 120 };
+var MARKS = { testi: 0.5, truefalse: 0.5, jakhali: 0.5, short: 1, essay: 10 / 7 };
+var SEC_NAME = { testi: 'تستی', truefalse: 'صحیح / غلط', jakhali: 'جای‌خالی', short: 'کوتاه‌پاسخ', essay: 'تشریحی' };
+var COUNTS = [['testi', 4], ['jakhali', 4], ['truefalse', 4], ['short', 4], ['essay', 7]];
+var API = 'https://api.motadars.ir/';
+
+function $(id) { return document.getElementById(id); }
+function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; }
+function fa(n) { return String(n).replace(/(\d)\.(\d)/g, '$1٫$2').replace(/\d/g, function (d) { return '۰۱۲۳۴۵۶۷۸۹'[d]; }); }
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function r2(x) { return Math.round(x * 100) / 100; }
+function q25(x) { return Math.round(x * 4) / 4; }
+
+if (ls('theme') === 'dark') document.body.classList.add('dark-mode');
+$('backLink').href = HUB;
+$('title').textContent = EXAM_NAME;
+$('sub').textContent = 'سؤال‌ها از درس‌های ' + (TERM === 1 ? '۱ تا ۱۲' : '۱۳ تا ۲۴');
+document.title = EXAM_NAME;
+
+var student = ls('student_name') || '', school = ls('school_name') || '';
+$('who').textContent = student;
+if (!student || !school) {
+  $('startMsg').innerHTML = '<div class="notice">برای شرکت در آزمون ابتدا از صفحهٔ اصلی وارد حساب خود شوید.</div>';
+  $('startBtn').disabled = true;
+}
+var KEY_ACTIVE = 'fe_active_' + student + '_' + GRADE + '_' + TERM;
+var KEY_PEN = 'fe_pen_' + student;
+if (ls(KEY_ACTIVE)) {   // آزمون قبلی نیمه‌کاره رها شده (رفرش/بستن صفحه)
+  ls(KEY_ACTIVE, null); ls(KEY_PEN, '1');
+  $('startMsg').innerHTML = '<div class="notice">آزمون قبلی شما نیمه‌کاره ماند (خروج یا رفرش صفحه). این مورد یک اخطار تقلب حساب شد؛ در این آزمون با یک خروج دیگر بسته می‌شوید.</div>';
+}
+
+/* ---------- نرمال‌سازی و تصحیح ---------- */
+function norm(s) {
+  return String(s || '').replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/[ۀة]/g, 'ه')
+    .replace(/[۰-۹]/g, function (c) { return c.charCodeAt(0) - 0x06F0; }).replace(/[٠-٩]/g, function (c) { return c.charCodeAt(0) - 0x0660; })
+    .replace(/[ً-ٟـ]/g, '').replace(/[‌‍‎‏]/g, ' ')
+    .replace(/[.,،؛:;!?؟"'«»()\[\]{}\-–—_\/\\…]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+function lev(a, b) {
+  if (a === b) return 0; var m = a.length, n = b.length; if (!m) return n; if (!n) return m;
+  var p = [], i, j; for (j = 0; j <= n; j++) p[j] = j;
+  for (i = 1; i <= m; i++) { var prev = p[0]; p[0] = i; for (j = 1; j <= n; j++) { var t = p[j]; p[j] = Math.min(p[j] + 1, p[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; } }
+  return p[n];
+}
+var STOP = {}; ('از در به با برای که را این آن است هست بود شد شود می نمی هم و یا تا بر یک های ها هر همه چه چون اما اگر نیز خود کرد کند کنند دارد دارند باشد باشند آنها آن‌ها بین بعد قبل مانند مثل یعنی نام ان').split(' ').forEach(function (w) { STOP[w] = 1; });
+function stem(w) {
+  var suf = ['هایی', 'های', 'ها', 'ات', 'ان', 'ین', 'ترین', 'تر', 'ای', 'ی', 'ه'];
+  for (var i = 0; i < suf.length; i++) { var s = suf[i]; if (w.length > s.length + 2 && w.slice(-s.length) === s) return w.slice(0, -s.length); }
+  return w;
+}
+function tokens(s) {
+  var out = []; norm(s).split(' ').forEach(function (w) { if (!w || STOP[w]) return; w = stem(w); if (w.length >= 2 && !STOP[w]) out.push(w); });
+  return out;
+}
+function tokMatch(a, b) {
+  if (a === b) return true;
+  var la = a.length, lb = b.length, mn = Math.min(la, lb);
+  if (mn >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0)) return true;
+  if (mn >= 4 && lev(a, b) <= 1) return true;
+  if (mn >= 7 && lev(a, b) <= 2) return true;
+  return false;
+}
+function coverage(key, ans) {
+  var kt = tokens(key), at = tokens(ans); if (!kt.length || !at.length) return 0;
+  var hit = 0; kt.forEach(function (k) { for (var i = 0; i < at.length; i++) if (tokMatch(k, at[i])) { hit++; return; } });
+  return hit / kt.length;
+}
+function gradeBlank(alts, ans) {
+  var a = norm(ans); if (!a) return 0;
+  for (var i = 0; i < alts.length; i++) {
+    var k = norm(alts[i]); if (!k) continue;
+    if (a === k) return 1;
+    if (k.length >= 3 && (' ' + a + ' ').indexOf(' ' + k + ' ') > -1) return 1;
+    if (a.length >= 3 && k.indexOf(a) > -1 && a.length >= k.length * 0.6) return 1;
+    if (k.length >= 5 && lev(a, k) <= (k.length >= 9 ? 2 : 1)) return 1;
+    var kt = tokens(alts[i]); if (kt.length > 1 && coverage(alts[i], ans) >= 0.75) return 1;
+  }
+  return 0;
+}
+function gradeShort(key, ans) { if (!norm(ans)) return 0; var c = coverage(key, ans); return c >= 0.45 ? 1 : (c >= 0.25 ? 0.5 : 0); }
+function gradeEssay(key, ans) { if (norm(ans).length < 3) return 0; var c = coverage(key, ans); return c >= 0.45 ? 1 : (c >= 0.3 ? 0.75 : (c >= 0.18 ? 0.5 : (c >= 0.08 ? 0.25 : 0))); }
+
+/* ---------- انتخاب سؤال ---------- */
+function aIdx(x) { var a = Array.isArray(x.answer) ? x.answer[0] : x.answer; a = Number(a); return isFinite(a) ? a : -1; }
+function buildExam() {
+  var bank = [];
+  try { bank = GRADE === '7' ? grade7Questions : (GRADE === '8' ? grade8Questions : grade9Questions); } catch (e) { bank = []; }
+  var inTerm = bank.filter(function (x) { return TERM === 1 ? x.lesson <= 12 : x.lesson >= 13 && x.lesson <= 24; });
+  function pool(type) { return inTerm.filter(function (x) { return x.type === type; }); }
+  var pools = {
+    testi: pool('testi').filter(function (x) { return x.options && x.options.length >= 3 && aIdx(x) >= 0 && aIdx(x) < x.options.length; }),
+    truefalse: pool('truefalse').filter(function (x) { return aIdx(x) === 0 || aIdx(x) === 1; }),
+    jakhali: pool('jakhali').filter(function (x) { return (String(x.q).match(/\.{3,}/g) || []).length === 1 && x.answer && x.answer.length; }),
+    short: pool('essay').filter(function (x) { return x.key && x.key.length <= 60; }),
+    essay: pool('essay').filter(function (x) { return x.key && x.key.length > 60; })
+  };
+  if (pools.essay.length < 7) pools.essay = pool('essay').filter(function (x) { return x.key; }).sort(function (a, b) { return b.key.length - a.key.length; }).slice(0, 40);
+  var list = [], used = {};
+  COUNTS.forEach(function (c) {
+    var picked = shuffle(pools[c[0]].filter(function (x) { return !used[x.q]; })).slice(0, c[1]);
+    picked.forEach(function (x) {
+      used[x.q] = 1;
+      var it = { type: c[0], q: x.q, lesson: x.lesson, mark: MARKS[c[0]], time: TIMES[c[0]], ans: null, got: 0 };
+      if (c[0] === 'testi') {
+        var opts = x.options.map(function (t, i) { return { t: t, ok: i === aIdx(x) }; }); it.opts = shuffle(opts);
+      } else if (c[0] === 'truefalse') { it.opts = [{ t: 'درست', ok: aIdx(x) === 0 }, { t: 'غلط', ok: aIdx(x) === 1 }]; }
+      else if (c[0] === 'jakhali') { it.alts = x.answer; }
+      else { it.key = x.key; }
+      list.push(it);
+    });
+  });
+  return list;
+}
+
+/* ---------- اجرای آزمون ---------- */
+var Q = [], idx = 0, timer = null, left = 0, startedAt = 0, finished = false, violations = 0, curAns = null, pausedModal = false;
+
+function start() {
+  Q = buildExam();
+  if (Q.length < 12) { $('startMsg').innerHTML = '<div class="notice">بانک سؤال این بخش کافی نیست.</div>'; return; }
+  violations = ls(KEY_PEN) === '1' ? 1 : 0; ls(KEY_PEN, null);
+  ls(KEY_ACTIVE, String(Date.now()));
+  $('start').classList.add('hide'); $('exam').classList.remove('hide');
+  startedAt = Date.now(); idx = 0; finished = false; show();
+}
+function show() {
+  var it = Q[idx]; curAns = null;
+  $('secName').textContent = SEC_NAME[it.type];
+  $('counter').textContent = 'سؤال ' + fa(idx + 1) + ' از ' + fa(Q.length);
+  $('qText').textContent = it.q;
+  var body = $('qBody'), nb = $('nextBtn'); body.innerHTML = '';
+  if (it.opts) {
+    nb.classList.add('hide');
+    it.opts.forEach(function (o, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'opt'; b.textContent = o.t;
+      b.onclick = function () { if (curAns !== null) return; curAns = i; b.classList.add('sel'); setTimeout(next, 350); };
+      body.appendChild(b);
+    });
+  } else {
+    nb.classList.remove('hide');
+    var f = document.createElement(it.type === 'essay' ? 'textarea' : 'input'); f.className = 'field'; f.id = 'fld'; f.autocomplete = 'off';
+    f.placeholder = it.type === 'jakhali' ? 'کلمه یا عبارت جای‌خالی…' : (it.type === 'short' ? 'پاسخ کوتاه…' : 'پاسخ تشریحی خود را بنویسید…');
+    ['paste', 'drop', 'copy', 'cut'].forEach(function (ev) { f.addEventListener(ev, function (e) { e.preventDefault(); }); });
+    body.appendChild(f); setTimeout(function () { f.focus(); }, 50);
+  }
+  left = it.time; tick(true);
+  clearInterval(timer); timer = setInterval(tick, 1000);
+}
+function tick(first) {
+  if (first !== true) left--;
+  var it = Q[idx];
+  $('timeLeft').textContent = '⏱ ' + fa(Math.floor(left / 60)) + ':' + fa(('0' + (left % 60)).slice(-2));
+  var pct = Math.max(0, left / it.time * 100); $('barI').style.transition = first === true ? 'none' : 'width 1s linear'; $('barI').style.width = pct + '%';
+  $('bar').classList.toggle('low', left <= 8);
+  if (left <= 0) next();
+}
+function collect() {
+  var it = Q[idx];
+  if (it.opts) it.ans = curAns;
+  else { var f = $('fld'); it.ans = f ? f.value : ''; }
+}
+function next() {
+  if (finished) return;
+  clearInterval(timer); collect(); idx++;
+  if (idx >= Q.length) finish(false); else show();
+}
+$('nextBtn').onclick = next;
+$('startBtn').onclick = start;
+
+/* ---------- ضد تقلب ---------- */
+var lastLeave = 0;
+function leave() {
+  if (finished || $('exam').classList.contains('hide')) return;
+  var now = Date.now(); if (now - lastLeave < 1500) return; lastLeave = now;
+  violations++;
+  if (violations >= 2) { finish(true); return; }
+  $('warnModal').classList.remove('hide');
+}
+document.addEventListener('visibilitychange', function () { if (document.hidden) leave(); });
+window.addEventListener('blur', function () { setTimeout(function () { if (!document.hasFocus() || document.hidden) { /* خروج واقعی */ leave(); } }, 50); });
+window.addEventListener('pagehide', function () { if (!finished && !$('exam').classList.contains('hide')) ls(KEY_ACTIVE, String(Date.now())); });
+$('warnOk').onclick = function () { $('warnModal').classList.add('hide'); };
+document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+['copy', 'cut', 'paste'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); }); });
+
+/* ---------- نتیجه ---------- */
+function finish(cheated) {
+  if (finished) return; finished = true; clearInterval(timer);
+  if (!cheated) { /* آخرین سؤال قبلاً جمع شده */ }
+  ls(KEY_ACTIVE, null); $('warnModal').classList.add('hide');
+  var secs = Math.round((Date.now() - startedAt) / 1000);
+  var tot = { testi: 0, jakhali: 0, truefalse: 0, short: 0, essay: 0 };
+  Q.forEach(function (it) {
+    var g = 0, a = it.ans;
+    if (a === null || a === undefined || a === '') g = 0;
+    else if (it.opts) g = it.opts[a] && it.opts[a].ok ? 1 : 0;
+    else if (it.type === 'jakhali') g = gradeBlank(it.alts, a);
+    else if (it.type === 'short') g = gradeShort(it.key, a);
+    else g = gradeEssay(it.key, a);
+    it.frac = g; it.got = g * it.mark; tot[it.type] += it.got;
+  });
+  var sum = 0; for (var k in tot) sum += tot[k];
+  var score = Math.max(0, Math.min(20, q25(sum)));
+  var full = Q.filter(function (i) { return i.frac >= 0.99; }).length;
+  $('exam').classList.add('hide');
+  var h = '<div class="card">' + (cheated ? '<div class="notice" style="background:var(--bad-soft);color:var(--bad)">⛔ آزمون به دلیل دو بار خروج از صفحه بسته شد. سؤال‌های بی‌پاسخ نمرهٔ صفر گرفتند.</div>' : '') +
+    '<h2 style="text-align:center">کارنامهٔ ' + esc(EXAM_NAME) + '</h2><div class="score">' + fa(score) + ' <small>از ۲۰</small></div>';
+  COUNTS.forEach(function (c) { var mx = c[1] * MARKS[c[0]]; h += '<div class="sec"><span>' + SEC_NAME[c[0]] + '</span><b>' + fa(r2(tot[c[0]])) + ' از ' + fa(r2(mx)) + '</b></div>'; });
+  h += '<div id="saveState" class="mute" style="margin-top:12px;text-align:center">در حال ثبت نمره…</div><div id="ptsBox"></div>' +
+    '<div style="display:flex;gap:10px;margin-top:16px"><a class="btn pri" style="flex:1" href="student-panel.html">کارنامه‌ها</a><a class="btn" style="flex:1" href="' + HUB + '">بازگشت به درس‌ها</a></div></div>' +
+    '<h2 style="margin:18px 0 10px">مرور پاسخ‌ها</h2>';
+  Q.forEach(function (it, i) {
+    var cls = it.frac >= 0.99 ? 'full' : (it.frac > 0 ? 'part' : 'zero'), lab = it.frac >= 0.99 ? 'کامل' : (it.frac > 0 ? 'نمرهٔ جزئی' : 'صفر');
+    var your = it.opts ? (it.ans !== null && it.opts[it.ans] ? it.opts[it.ans].t : '— بدون پاسخ —') : (it.ans ? it.ans : '— بدون پاسخ —');
+    var okOpt = it.opts ? it.opts.filter(function (o) { return o.ok; })[0] : null;
+    var corr = it.opts ? (okOpt ? okOpt.t : '—') : (it.alts ? it.alts.join(' / ') : it.key);
+    h += '<div class="rv"><b>' + fa(i + 1) + '. ' + esc(it.q) + '</b><span class="tag ' + cls + '">' + lab + ' · ' + fa(r2(it.got)) + ' از ' + fa(r2(it.mark)) + '</span>' +
+      '<div class="k">پاسخ شما: <b>' + esc(your) + '</b></div><div class="k">پاسخ صحیح: <b>' + esc(corr) + '</b></div></div>';
+  });
+  $('result').innerHTML = h; $('result').classList.remove('hide'); window.scrollTo(0, 0);
+  save(score, full, secs, cheated);
+}
+function save(score, full, secs, cheated) {
+  var now = new Date();
+  var when = now.toLocaleDateString('fa-IR') + ' - ساعت ' + now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
+  var name = EXAM_NAME + (cheated ? ' (بسته‌شده به‌دلیل خروج از صفحه)' : '');
+  fetch(API + 'save_grade.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ student_name: student, school_name: school, exam_name: name, exam_type: 'testi', score: score, correct_count: full, exam_date: when }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) { $('saveState').textContent = d.status === 'success' ? '✅ نمره در کارنامهٔ شما ثبت شد.' : '❌ ثبت نمره ناموفق بود: ' + (d.message || ''); })
+    .catch(function () { $('saveState').textContent = '❌ ارتباط با سرور برقرار نشد؛ نمره ثبت نشد. عکس این صفحه را به دبیر نشان دهید.'; });
+  if (cheated) return;
+  fetch(API + 'pts_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'award', student_name: student, school_name: school, pkg: PKG, lesson: String(TERM), kind: 'final', score: score, secs: secs }) })
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      var b = $('ptsBox'); if (!b) return;
+      if (d.status === 'success') b.innerHTML = '<div class="pts">' + (d.gained > 0 ? '🎉 ' + fa(d.gained) + ' امتیاز گرفتید' : 'امتیاز این آزمون قبلاً ثبت شده است') + '</div>';
+      else if (d.status === 'denied') b.innerHTML = '<div class="pts" style="background:var(--warn-soft);color:var(--warn)">امتیاز فقط از بستهٔ پایهٔ خودتان ثبت می‌شود.</div>';
+    }).catch(function () {});
+}
+})();
+</script>
+</body>
+</html>
