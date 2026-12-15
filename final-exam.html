@@ -340,25 +340,53 @@ function finish(cheated) {
   $('result').innerHTML = h; $('result').classList.remove('hide'); window.scrollTo(0, 0);
   save(score, full, secs, cheated);
 }
+/* ---------- ثبت با صف انتظار: اگر اینترنت/سرور قطع بود، بعداً خودکار دوباره می‌فرستد ---------- */
+var OUT = 'fe_outbox';
+function outGet() { try { return JSON.parse(ls(OUT) || '[]'); } catch (e) { return []; } }
+function outSet(a) { ls(OUT, JSON.stringify(a)); }
+function sendOne(it) {
+  var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 15000);
+  return fetch(API + it.url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(it.body), signal: ctl.signal })
+    .then(function (r) { clearTimeout(t); return r.json(); });
+}
+var flushing = false;
+function flush() {
+  if (flushing) return Promise.resolve(); flushing = true;
+  var list = outGet(), rest = [], chain = Promise.resolve();
+  list.forEach(function (it) {
+    chain = chain.then(function () {
+      return sendOne(it).then(function (d) {
+        if (it.url === 'save_grade.php') { if (d.status !== 'success') rest.push(it); else showSaved(); }
+        else if (it.url === 'pts_api.php') showPts(d);
+      }).catch(function () { rest.push(it); });
+    });
+  });
+  return chain.then(function () { outSet(rest); flushing = false; showState(rest.length); });
+}
+function showSaved() { var e = $('saveState'); if (e) e.textContent = '✅ نمره در کارنامهٔ شما ثبت شد.'; }
+function showState(pending) {
+  var e = $('saveState'); if (!e || !pending) return;
+  e.innerHTML = '⏳ ارتباط با سرور برقرار نشد؛ نمرهٔ شما در این گوشی ذخیره شده و به‌محض اتصال خودکار ثبت می‌شود.<br>' +
+    '<button class="btn" id="retryBtn" style="margin-top:8px;min-height:40px">🔄 تلاش دوباره (اگر فیلترشکن لازم است روشن کنید)</button>';
+  var rb = $('retryBtn'); if (rb) rb.onclick = function () { e.textContent = 'در حال ارسال…'; flush(); };
+}
+function showPts(d) {
+  var b = $('ptsBox'); if (!b) return;
+  if (d.status === 'success') b.innerHTML = '<div class="pts">' + (d.gained > 0 ? '🎉 ' + fa(d.gained) + ' امتیاز گرفتید' : 'امتیاز این آزمون قبلاً ثبت شده است') + '</div>';
+  else if (d.status === 'denied') b.innerHTML = '<div class="pts" style="background:var(--warn-soft);color:var(--warn)">امتیاز فقط از بستهٔ پایهٔ خودتان ثبت می‌شود.</div>';
+}
 function save(score, full, secs, cheated) {
   var now = new Date();
   var when = now.toLocaleDateString('fa-IR') + ' - ساعت ' + now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
   var name = EXAM_NAME + (cheated ? ' (بسته‌شده به‌دلیل خروج از صفحه)' : '');
-  fetch(API + 'save_grade.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ student_name: student, school_name: school, exam_name: name, exam_type: 'testi', score: score, correct_count: full, exam_date: when }) })
-    .then(function (r) { return r.json(); })
-    .then(function (d) { $('saveState').textContent = d.status === 'success' ? '✅ نمره در کارنامهٔ شما ثبت شد.' : '❌ ثبت نمره ناموفق بود: ' + (d.message || ''); })
-    .catch(function () { $('saveState').textContent = '❌ ارتباط با سرور برقرار نشد؛ نمره ثبت نشد. عکس این صفحه را به دبیر نشان دهید.'; });
-  if (cheated) return;
-  fetch(API + 'pts_api.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'award', student_name: student, school_name: school, pkg: PKG, lesson: String(TERM), kind: 'final', score: score, secs: secs }) })
-    .then(function (r) { return r.json(); })
-    .then(function (d) {
-      var b = $('ptsBox'); if (!b) return;
-      if (d.status === 'success') b.innerHTML = '<div class="pts">' + (d.gained > 0 ? '🎉 ' + fa(d.gained) + ' امتیاز گرفتید' : 'امتیاز این آزمون قبلاً ثبت شده است') + '</div>';
-      else if (d.status === 'denied') b.innerHTML = '<div class="pts" style="background:var(--warn-soft);color:var(--warn)">امتیاز فقط از بستهٔ پایهٔ خودتان ثبت می‌شود.</div>';
-    }).catch(function () {});
+  var q = outGet();
+  q.push({ url: 'save_grade.php', body: { student_name: student, school_name: school, exam_name: name, exam_type: 'testi', score: score, correct_count: full, exam_date: when } });
+  if (!cheated) q.push({ url: 'pts_api.php', body: { action: 'award', student_name: student, school_name: school, pkg: PKG, lesson: String(TERM), kind: 'final', score: score, secs: secs } });
+  outSet(q);                      // اول در گوشی ذخیره، بعد ارسال؛ هیچ نمره‌ای گم نمی‌شود
+  flush();
+  setInterval(function () { if (outGet().length) flush(); }, 10000);
 }
+if (outGet().length) setTimeout(flush, 1500);   // نمره‌های ارسال‌نشدهٔ دفعهٔ قبل
 })();
 </script>
 </body>
