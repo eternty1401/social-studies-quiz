@@ -81,31 +81,25 @@ function devId() {
   document.body.classList.add('sp-on');
   var bar = document.createElement('nav'); bar.id = 'spBar'; bar.setAttribute('aria-label', 'منوی اصلی');
   bar.innerHTML = '<button data-go="home" class="on"><b>🏠</b>خانه</button><button data-go="grades"><b>📊</b>کارنامه</button>' +
-    '<button data-go="checkin" class="ck" id="spCk"><b>📍</b><span id="spCkT">حاضری</span></button><button data-go="chat"><b>💬</b>پیام</button><button data-go="more"><b>⋯</b>بیشتر</button>';
+    '<button data-go="rank" class="ck" id="spCk"><b>🏆</b><span id="spCkT">رتبه‌بندی</span></button><button data-go="chat"><b>💬</b>پیام</button><button data-go="more"><b>⋯</b>بیشتر</button>';
   document.body.appendChild(bar);
   var syncVis = function () { bar.style.display = panel.style.display === 'none' ? 'none' : ''; };
   new MutationObserver(syncVis).observe(panel, { attributes: true, attributeFilter: ['style'] }); syncVis();
   var sheet = document.createElement('div'); sheet.id = 'spSheet';
   sheet.innerHTML = '<div class="bg"></div><div class="box" role="dialog" aria-label="بیشتر"><div class="grab"></div><div class="grid">' +
-    '<button data-s="lb"><b>🏆</b>رتبه‌بندی</button><button data-s="pw"><b>🔑</b>تغییر رمز</button><button data-s="ph"><b>📷</b>تغییر عکس</button><button data-s="out" class="out"><b>🚪</b>خروج</button></div></div>';
+    '<button data-s="ck"><b>📍</b>ثبت حاضری</button><button data-s="pw"><b>🔑</b>تغییر رمز</button><button data-s="ph"><b>📷</b>تغییر عکس</button><button data-s="out" class="out"><b>🚪</b>خروج</button></div></div>';
   document.body.appendChild(sheet);
   var tog = function (on) { sheet.classList.toggle('open', on); };
   function mark(k) { bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.go === k); }); }
   bar.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return; var g = b.dataset.go;
-    if (g === 'home') { window.scrollTo({ top: 0, behavior: 'smooth' }); mark('home'); }
-    else if (g === 'grades') { var t = document.querySelector('.grades-title'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); mark('grades'); }
-    else if (g === 'checkin') { $('btn-checkin').click(); }
+    if (g === 'home' || g === 'grades' || g === 'rank') { if (window.spShow) window.spShow(g); }
     else if (g === 'chat') { openChatModal(); }
     else if (g === 'more') { tog(true); }
   });
   sheet.addEventListener('click', function (e) {
     if (e.target.classList.contains('bg')) return tog(false);
     var b = e.target.closest('button'); if (!b) return; tog(false);
-    ({ lb: function () { openLeaderboardModal(); }, pw: function () { openPasswordModal(); }, ph: function () { $('spFile').click(); }, out: function () { logout(); } })[b.dataset.s]();
+    ({ ck: function () { $('btn-checkin').click(); }, pw: function () { openPasswordModal(); }, ph: function () { $('spFile').click(); }, out: function () { logout(); } })[b.dataset.s]();
   });
-  // وضعیت دکمهٔ حاضری را از دکمهٔ اصلی صفحه بخوان
-  var src = $('btn-checkin');
-  function syncCk() { var done = src.classList.contains('checked-in') || src.disabled && /ثبت شد/.test(src.textContent); $('spCk').classList.toggle('done', !!done); $('spCkT').textContent = done ? 'حاضر شدی' : 'حاضری'; }
-  new MutationObserver(syncCk).observe(src, { attributes: true, childList: true, subtree: true }); syncCk();
 })();

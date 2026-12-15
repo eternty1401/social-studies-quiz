@@ -1,0 +1,28 @@
+/* student-tabs.css — تب‌های پنل دانش‌آموز */
+.st-off{display:none!important}
+.st-card{background:#fff;border-radius:22px;padding:16px;margin:0 0 16px;box-shadow:0 6px 22px rgba(60,50,120,.12);direction:rtl}
+.st-card h3{font-size:1.05rem;font-weight:900;color:#3b2f8f;margin-bottom:12px}
+.st-empty{text-align:center;color:#6b7280;padding:18px 6px;font-weight:700}
+.st-svg{width:100%;height:auto;display:block}
+.st-svg .g{stroke:#e5e7eb;stroke-width:1}
+.st-svg .pass{stroke:#fca5a5;stroke-width:1;stroke-dasharray:4 4}
+.st-svg .ln{fill:none;stroke:#6366f1;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.st-svg .ar{fill:rgba(99,102,241,.12)}
+.st-svg text{font-size:9px;fill:#6b7280;font-family:inherit}
+.st-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.st-chips span{background:#f1f5f9;border-radius:12px;padding:6px 12px;font-size:.82rem;font-weight:700;color:#334155}
+.st-chips b{color:#4f46e5}
+.st-note{font-size:.74rem;color:#8a90a2;margin-top:10px;line-height:1.7}
+.st-me{display:flex;gap:10px;margin-bottom:12px}
+.st-me div{flex:1;text-align:center;border-radius:16px;padding:12px 6px;background:linear-gradient(135deg,#eef2ff,#e0e7ff)}
+.st-me div:last-child{background:#fefce8}
+.st-me b{display:block;font-size:1.8rem;font-weight:900;color:#4f46e5}.st-me div:last-child b{color:#ca8a04}
+.st-me span{font-size:.75rem;color:#555;font-weight:700}
+.st-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:14px;margin-bottom:8px;background:#f8fafc;font-weight:700}
+.st-row .rk{width:34px;text-align:center;font-size:1.2rem}.st-row .nm{flex:1;color:#1e293b}
+.st-row .pt{background:#dbeafe;color:#1d4ed8;padding:4px 12px;border-radius:14px;font-size:.85rem}
+.st-row.t1{background:#fef3c7}.st-row.t2{background:#f1f5f9}.st-row.t3{background:#ffedd5}
+.st-row.me{outline:2px solid #10b981;background:#ecfdf5}
+.st-ck{margin:0 0 16px}
+#spBar .ck{background:linear-gradient(145deg,#f7b733,#e08a00);box-shadow:0 10px 24px rgba(224,138,0,.45)}
+#spBar .ck.on{background:linear-gradient(145deg,#f7b733,#e08a00);color:#fff;outline:3px solid #fff}
