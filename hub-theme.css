@@ -1,0 +1,35 @@
+/* hub-theme.css — رنگ‌بندی ساده و خنثی + حالت شب برای صفحهٔ پایه‌های هفتم، هشتم و نهم */
+body.tp-hub{--h-bg:#f4f5f9;--h-card:#ffffff;--h-card-2:#f7f8fc;--h-line:#e2e5ee;--h-text:#1b2133;--h-mute:#6b7490;--h-acc:#3b5bdb;--h-acc-soft:#e8edff;--h-bar:rgba(244,245,249,.9)}
+body.tp-hub.dark-mode{--h-bg:#090c14;--h-card:#141927;--h-card-2:#1a2032;--h-line:#272f46;--h-text:#e8eaf3;--h-mute:#97a0ba;--h-acc:#7b93ff;--h-acc-soft:#212a4d;--h-bar:rgba(9,12,20,.9)}
+body.tp-hub,body.tp-hub.g8,body.tp-hub.g9{background:var(--h-bg)!important;background-image:none!important;color:var(--h-text);padding-top:0!important}
+/* نوار بالا (جای هدر قبلی): فقط بازگشت + شب/روز */
+.hb-bar{position:sticky;top:0;z-index:50;width:calc(100% + 40px);margin:0 -20px 18px;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--h-bar);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--h-line)}
+.hb-bar a,.hb-bar button{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid var(--h-line);background:var(--h-card);color:var(--h-text);font:700 .9rem/1 inherit;text-decoration:none;cursor:pointer}
+.hb-bar button{width:46px;padding:0;justify-content:center;font-size:1.15rem}
+body.tp-hub .tp-tools{max-width:900px;width:100%}
+body.tp-hub .tp-search{background:var(--h-card)!important;border:1px solid var(--h-line)!important;box-shadow:none!important}
+body.tp-hub .tp-search input{background:transparent!important;color:var(--h-text)!important}
+body.tp-hub .tp-search input::placeholder{color:var(--h-mute)}
+body.tp-hub .tp-resume{background:var(--h-acc-soft)!important;color:var(--h-acc)!important;border:1px solid var(--h-line)!important;box-shadow:none!important}
+body.tp-hub .chapter-box,body.tp-hub .special-box{background:var(--h-card)!important;border:1px solid var(--h-line)!important;box-shadow:none!important}
+body.tp-hub .chapter-title,body.tp-hub .special-box .chapter-title.term1,body.tp-hub .special-box .chapter-title.term2{background:var(--h-card-2)!important;color:var(--h-text)!important;border-bottom:1px solid var(--h-line)!important}
+body.tp-hub .chapter-title::before{background:var(--h-acc)!important}
+body.tp-hub .lesson-item{border-bottom:1px solid var(--h-line)!important}
+body.tp-hub .lesson-header:hover{background:var(--h-card-2)!important}
+body.tp-hub .lesson-num{background:var(--h-acc-soft)!important;color:var(--h-acc)!important;box-shadow:none!important}
+body.tp-hub .lesson-item.active .lesson-num,body.tp-hub .special-box .lesson-item.active .lesson-num,body.tp-hub .special-box.term2 .lesson-item.active .lesson-num{background:var(--h-acc)!important;color:#fff!important}
+body.tp-hub .lesson-name{color:var(--h-text)!important}
+body.tp-hub .toggle-icon,body.tp-hub .lesson-item.active .toggle-icon{color:var(--h-mute)!important}
+body.tp-hub .lesson-content{background:var(--h-card-2)!important}
+body.tp-hub .lesson-item.active .lesson-content{border-top:1px solid var(--h-line)!important}
+body.tp-hub .action-btn{background:var(--h-card)!important;color:var(--h-text)!important;border:1px solid var(--h-line)!important;box-shadow:none!important}
+body.tp-hub .action-btn:hover{border-color:var(--h-acc)!important;color:var(--h-acc)!important;background:var(--h-acc-soft)!important}
+body.tp-hub .action-btn .action-icon{background:var(--h-acc-soft)!important}
+body.tp-hub .action-btn.tp-seen{border-color:var(--h-acc)!important}
+body.tp-hub .tp-prog{background:var(--h-acc-soft)!important;color:var(--h-acc)!important}
+body.tp-hub .tp-empty,body.tp-hub .footer-note{color:var(--h-mute)!important}
+body.tp-hub .tp-tools,body.tp-hub .tp-search{outline:0!important;box-shadow:none!important;background:none!important}
+body.tp-hub .tp-search{border:0!important}
+body.tp-hub .tp-search input{background:var(--h-card)!important;border:1px solid var(--h-line)!important;border-radius:14px!important;box-shadow:none!important;outline:0!important}
+body.tp-hub .tp-search input:focus{border-color:var(--h-acc)!important}
