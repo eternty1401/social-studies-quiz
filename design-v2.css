@@ -1,0 +1,140 @@
+/* design-v2.css — «اطلس آموزشی»: ظاهر تازهٔ صفحهٔ اصلی و صفحهٔ پایه‌ها (فقط ظاهر؛ لینک‌ها و منطق دست‌نخورده) */
+:root{
+  --d-paper:#f5f0e6; --d-paper-2:#ece5d6; --d-card:#fffdf8; --d-ink:#15203b; --d-ink-2:#3b4560; --d-mute:#7a8197;
+  --d-line:#15203b; --d-gold:#eaa93a; --d-g7:#0f8b7d; --d-g8:#3b4cca; --d-g9:#d2562e;
+  --d-r:18px; --d-shadow:5px 5px 0 var(--d-ink);
+}
+body.tp-home.dark-mode{--d-paper:#10141f;--d-paper-2:#171c2b;--d-card:#1a2033;--d-ink:#f2efe6;--d-ink-2:#cfd3e2;--d-mute:#9aa1b8;--d-line:#f2efe6}
+
+/* ============ صفحهٔ اصلی ============ */
+body.tp-home{background:var(--d-paper)!important;background-image:none!important;color:var(--d-ink)}
+body.tp-home .bubble,body.tp-home .tp-compass{display:none!important}
+body.tp-home #main-site{background:transparent}
+body.tp-home .header{background:none!important;box-shadow:none!important;border:0!important;color:var(--d-ink)!important;
+  max-width:1080px;width:100%;margin:0 auto;padding:72px 20px 8px!important;text-align:right!important;position:relative;overflow:visible}
+body.tp-home .header::before,body.tp-home .header::after{display:none!important}
+body.tp-home .tp-eyebrow{display:inline-block;background:var(--d-ink);color:var(--d-paper);padding:5px 14px;border-radius:99px;font-size:.78rem;font-weight:700;letter-spacing:0;margin-bottom:14px}
+body.tp-home .header h1{font-size:clamp(2.3rem,7vw,4.2rem)!important;font-weight:900!important;line-height:1.15;color:var(--d-ink)!important;-webkit-text-fill-color:var(--d-ink)!important;background:none!important;margin:0 0 8px;
+  background-image:linear-gradient(transparent 68%,var(--d-gold) 68%,var(--d-gold) 92%,transparent 92%)!important;display:inline-block;padding:0 4px;text-shadow:none!important}
+body.tp-home .header .subtitle{color:var(--d-ink-2)!important;font-size:1.05rem!important;opacity:1!important;margin:6px 0 16px!important}
+body.tp-home .teacher-badge{background:var(--d-card)!important;color:var(--d-ink)!important;border:1.5px solid var(--d-line)!important;box-shadow:none!important;border-radius:99px!important;padding:6px 14px!important;font-size:.85rem!important;display:inline-flex!important;gap:6px}
+body.tp-home .tp-stats{max-width:1080px;width:100%;margin:18px auto 0!important;padding:0 20px!important;display:flex!important;flex-wrap:wrap;gap:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body.tp-home .tp-stat{background:none!important;border:0!important;border-inline-start:2px solid var(--d-line)!important;border-radius:0!important;padding:2px 16px!important;margin:6px 0;box-shadow:none!important;text-align:right!important;flex:0 0 auto}
+body.tp-home .tp-stat:first-child{border-inline-start:0!important;padding-inline-start:0!important}
+body.tp-home .tp-stat b{font-size:1.5rem!important;color:var(--d-ink)!important;-webkit-text-fill-color:var(--d-ink)!important;background:none!important;font-weight:900;display:block}
+body.tp-home .tp-stat span{font-size:.78rem;color:var(--d-mute)!important}
+body.tp-home .main-container{max-width:1080px!important;width:100%;padding:0 20px 40px!important}
+body.tp-home .section-title{font-size:1.05rem!important;font-weight:800;color:var(--d-ink)!important;background:none!important;text-align:right!important;margin:30px 0 14px!important;display:flex;align-items:center;gap:10px;border:0!important}
+body.tp-home .section-title::after{content:"";flex:1;height:2px;background:var(--d-line);opacity:.18}
+
+/* کارت پایه‌ها */
+body.tp-home .grades-grid{display:grid!important;grid-template-columns:repeat(3,1fr);gap:20px!important}
+body.tp-home .grade-card{--c:var(--d-g7);position:relative;overflow:hidden;background:var(--d-card)!important;border:2px solid var(--d-line)!important;border-radius:var(--d-r)!important;
+  box-shadow:var(--d-shadow)!important;padding:22px 20px 20px!important;text-align:right!important;color:var(--d-ink)!important;min-height:230px;display:flex!important;flex-direction:column;align-items:flex-start!important;
+  transition:transform .18s ease,box-shadow .18s ease}
+body.tp-home .grade-card:nth-child(2){--c:var(--d-g8)} body.tp-home .grade-card:nth-child(3){--c:var(--d-g9)}
+body.tp-home .grade-card::before{content:attr(data-n);position:absolute;inset-inline-end:-6px;top:-30px;font-size:9.5rem;font-weight:900;color:var(--c);opacity:.13;line-height:1;pointer-events:none}
+body.tp-home .grade-card::after{display:none!important}
+body.tp-home .grade-card:hover{transform:translate(-3px,-3px);box-shadow:8px 8px 0 var(--c)!important}
+body.tp-home .grade-icon{font-size:0!important;width:44px;height:44px;border-radius:12px;background:var(--c);display:grid;place-items:center;margin:0 0 14px!important}
+body.tp-home .grade-icon::before{content:attr(data-n);font-size:1.5rem;font-weight:900;color:#fff}
+body.tp-home .grade-num{font-size:1.6rem!important;font-weight:900!important;color:var(--d-ink)!important;margin:0 0 6px!important}
+body.tp-home .grade-desc{font-size:.88rem!important;color:var(--d-ink-2)!important;line-height:1.8;margin:0 0 16px!important;flex:1}
+body.tp-home .grade-btn{background:var(--c)!important;color:#fff!important;border:0!important;border-radius:10px!important;padding:9px 16px!important;font-weight:800;font-size:.9rem;box-shadow:none!important}
+
+/* بنرهای ویژه → ردیف‌های افقی */
+body.tp-home .museum-banner,body.tp-home .history-banner,body.tp-home .life-banner{
+  background:var(--d-card)!important;border:2px solid var(--d-line)!important;border-radius:var(--d-r)!important;box-shadow:4px 4px 0 var(--d-line)!important;color:var(--d-ink)!important;margin:16px 0 0!important;padding:0!important;overflow:hidden;transition:transform .18s}
+body.tp-home .museum-banner{--c:#b8743a} body.tp-home .history-banner{--c:#6b4bb5} body.tp-home .life-banner{--c:#0f8b7d}
+body.tp-home .museum-banner:hover,body.tp-home .history-banner:hover,body.tp-home .life-banner:hover{transform:translate(-2px,-2px)}
+body.tp-home .banner-content{display:flex!important;align-items:center;gap:16px;padding:14px 16px!important;flex-wrap:nowrap}
+body.tp-home .banner-icon{width:54px;height:54px;flex:0 0 54px;border-radius:14px;background:var(--c);display:grid;place-items:center;font-size:1.7rem!important;margin:0!important}
+body.tp-home .banner-text{flex:1;min-width:0;text-align:right!important}
+body.tp-home .banner-text h3{margin:0 0 3px!important;font-size:1.1rem!important;font-weight:900;color:var(--d-ink)!important}
+body.tp-home .banner-text p{margin:0!important;font-size:.84rem!important;color:var(--d-ink-2)!important;opacity:1!important;line-height:1.7}
+body.tp-home .banner-btn{background:var(--d-ink)!important;color:var(--d-paper)!important;border-radius:10px!important;padding:8px 14px!important;font-size:.82rem!important;font-weight:800;white-space:nowrap;border:0!important}
+
+body.tp-home .about-section{background:var(--d-paper-2)!important;border:2px dashed color-mix(in srgb,var(--d-line) 40%,transparent)!important;border-radius:var(--d-r)!important;box-shadow:none!important;color:var(--d-ink)!important;margin-top:30px!important}
+body.tp-home .about-section h2{color:var(--d-ink)!important}
+body.tp-home .about-section p{color:var(--d-ink-2)!important}
+body.tp-home .feature-chip{background:var(--d-card)!important;color:var(--d-ink)!important;border:1.5px solid var(--d-line)!important;border-radius:99px!important;box-shadow:none!important}
+body.tp-home .footer{color:var(--d-mute)!important}
+body.tp-home .theme-toggle,body.tp-home .menu-btn{background:var(--d-card)!important;border:2px solid var(--d-line)!important;box-shadow:3px 3px 0 var(--d-line)!important;color:var(--d-ink)}
+body.tp-home .menu-btn span{background:var(--d-ink)!important}
+@media(max-width:760px){
+  body.tp-home .grades-grid{grid-template-columns:1fr}
+  body.tp-home .grade-card{min-height:0;padding-bottom:18px!important}
+  body.tp-home .header{padding-top:78px!important}
+  body.tp-home .banner-content{flex-wrap:wrap}
+  body.tp-home .banner-btn{width:100%;text-align:center}
+}
+
+/* ورود */
+#auth-overlay{background:var(--d-paper,#f5f0e6)!important;background-image:none!important}
+#auth-overlay .auth-card{background:var(--d-card,#fffdf8)!important;border:2px solid var(--d-ink,#15203b)!important;border-radius:20px!important;box-shadow:6px 6px 0 var(--d-ink,#15203b)!important}
+#auth-overlay .auth-card::before{display:none!important}
+#auth-overlay .auth-header h2{color:var(--d-ink,#15203b)!important}
+#auth-overlay .auth-header p{color:var(--d-ink-2,#3b4560)!important}
+#auth-overlay .auth-tab-btn{border-radius:10px!important;border:2px solid var(--d-ink,#15203b)!important;background:transparent!important;color:var(--d-ink,#15203b)!important;box-shadow:none!important}
+#auth-overlay .auth-tab-btn.active{background:var(--d-ink,#15203b)!important;color:#fff!important}
+#auth-overlay .auth-group input,#auth-overlay .auth-group select{border:2px solid var(--d-ink,#15203b)!important;border-radius:12px!important;background:#fff!important}
+#auth-overlay .auth-submit-btn{background:var(--d-g8,#3b4cca)!important;border:2px solid var(--d-ink,#15203b)!important;border-radius:12px!important;box-shadow:3px 3px 0 var(--d-ink,#15203b)!important;color:#fff!important}
+
+/* ============ صفحهٔ پایه‌ها ============ */
+body.tp-hub{--c:var(--d-g7);background:var(--d-paper)!important;background-image:none!important;color:var(--d-ink)}
+body.tp-hub.g8{--c:var(--d-g8)} body.tp-hub.g9{--c:var(--d-g9)}
+body.tp-hub .header{background:var(--c)!important;background-image:none!important;border:0!important;border-bottom:3px solid var(--d-ink)!important;border-radius:0 0 28px 28px!important;box-shadow:none!important;
+  max-width:none!important;margin:0!important;padding:26px 20px 34px!important;color:#fff!important;text-align:right!important;position:relative;overflow:hidden}
+body.tp-hub .header::before{content:attr(data-num);position:absolute;inset-inline-start:10px;bottom:-46px;font-size:12rem;font-weight:900;line-height:1;color:#fff;opacity:.16;pointer-events:none}
+body.tp-hub .header::after{display:none!important}
+body.tp-hub .header>*{position:relative;max-width:1080px;margin-inline:auto}
+body.tp-hub .header h1{font-size:clamp(2rem,6vw,3.2rem)!important;font-weight:900!important;color:#fff!important;margin:16px auto 6px!important;text-shadow:none!important;background:none!important;-webkit-text-fill-color:#fff!important}
+body.tp-hub .header .subtitle{color:#fff!important;opacity:.9!important;font-size:1rem!important;margin:0 auto 14px!important}
+body.tp-hub .back-btn{display:inline-flex!important;background:rgba(255,255,255,.18)!important;color:#fff!important;border:1.5px solid rgba(255,255,255,.7)!important;border-radius:99px!important;padding:7px 16px!important;font-size:.85rem!important;font-weight:700;text-decoration:none;box-shadow:none!important;position:static!important}
+body.tp-hub .teacher-badge{background:#fff!important;color:var(--d-ink)!important;border:0!important;border-radius:99px!important;padding:6px 14px!important;font-size:.82rem!important;display:inline-flex!important;gap:6px;box-shadow:none!important}
+body.tp-hub .tp-tools{max-width:1080px;margin:-22px auto 0!important;padding:0 20px!important;display:flex!important;gap:10px;position:relative;z-index:3;flex-wrap:wrap;background:none!important;border:0!important;box-shadow:none!important}
+body.tp-hub .tp-search{flex:1 1 260px;background:var(--d-card)!important;border:2px solid var(--d-ink)!important;border-radius:14px!important;box-shadow:3px 3px 0 var(--d-ink)!important}
+body.tp-hub .tp-search input{background:transparent!important;color:var(--d-ink)!important;font-size:1rem}
+body.tp-hub .tp-resume{background:var(--d-gold)!important;color:var(--d-ink)!important;border:2px solid var(--d-ink)!important;border-radius:14px!important;box-shadow:3px 3px 0 var(--d-ink)!important}
+body.tp-hub .main-container{max-width:1080px!important;margin:22px auto 40px!important;padding:0 20px!important;display:block!important;background:none!important;box-shadow:none!important}
+body.tp-hub .chapter-box{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;margin:0 0 30px!important;overflow:visible!important;
+  display:grid;grid-template-columns:repeat(2,1fr);gap:16px;align-items:start}
+body.tp-hub .chapter-title{grid-column:1/-1;background:none!important;color:var(--d-ink)!important;border:0!important;padding:6px 0 0!important;font-size:1.15rem!important;font-weight:900!important;display:flex;align-items:center;gap:12px}
+body.tp-hub .chapter-title::before{content:"";width:10px;height:26px;border-radius:3px;background:var(--c);flex:0 0 10px}
+body.tp-hub .chapter-title::after{content:"";flex:1;height:2px;background:var(--d-ink);opacity:.15}
+body.tp-hub .lesson-item{background:var(--d-card)!important;border:2px solid var(--d-ink)!important;border-radius:var(--d-r)!important;box-shadow:4px 4px 0 var(--d-ink)!important;margin:0!important;overflow:hidden;transition:box-shadow .18s,transform .18s}
+body.tp-hub .lesson-item:hover{box-shadow:6px 6px 0 var(--c)!important;transform:translate(-2px,-2px)}
+body.tp-hub .lesson-header{padding:14px 16px!important;background:none!important;border:0!important;cursor:pointer}
+body.tp-hub .lesson-num{width:42px!important;height:42px!important;border-radius:12px!important;background:var(--c)!important;color:#fff!important;font-weight:900!important;font-size:1.2rem!important;display:grid;place-items:center;flex:0 0 42px}
+body.tp-hub .lesson-name{font-size:1.02rem!important;font-weight:800!important;color:var(--d-ink)!important;line-height:1.6}
+body.tp-hub .toggle-icon{color:var(--d-ink)!important;opacity:.6}
+body.tp-hub .tp-prog{background:var(--d-paper-2)!important;color:var(--d-ink)!important;border:1.5px solid var(--d-ink)!important;border-radius:99px!important;font-size:.72rem!important}
+body.tp-hub .tp-prog.done{background:var(--c)!important;color:#fff!important}
+/* شش دکمه همیشه دیده شوند (۳×۲)، بدون نیاز به باز کردن */
+body.tp-hub .lesson-content{display:block!important;max-height:none!important;height:auto!important;opacity:1!important;padding:0 14px 14px!important;background:none!important;border:0!important}
+body.tp-hub .toggle-icon{display:none!important}
+body.tp-hub .buttons-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+body.tp-hub .action-btn{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:68px;padding:10px 4px!important;background:var(--d-paper)!important;color:var(--d-ink)!important;
+  border:1.5px solid var(--d-ink)!important;border-radius:12px!important;box-shadow:none!important;font-size:.78rem!important;font-weight:700;text-decoration:none;line-height:1.35;transition:background .15s,color .15s,transform .15s}
+body.tp-hub .action-btn:hover{background:var(--c)!important;color:#fff!important;transform:translateY(-2px)}
+body.tp-hub .action-btn .action-icon{font-size:0!important;width:24px;height:24px;display:block;line-height:0;margin:0!important}
+body.tp-hub .action-btn .action-icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tp-hub .action-btn.tp-seen{background:color-mix(in srgb,var(--c) 14%,var(--d-card))!important;border-color:var(--c)!important;position:relative}
+body.tp-hub .action-btn.tp-seen::after{content:"✓";position:absolute;top:3px;inset-inline-start:6px;font-size:.7rem;color:var(--c);font-weight:900}
+body.tp-hub .tp-empty{color:var(--d-ink-2)}
+@media(max-width:760px){
+  body.tp-hub .chapter-box{grid-template-columns:1fr}
+  body.tp-hub .header::before{font-size:9rem}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+body.tp-home .tp-eyebrow{display:table}
+body.tp-home .header h1{display:table}
+body.tp-home .museum-banner::before,body.tp-home .museum-banner::after,body.tp-home .history-banner::before,body.tp-home .history-banner::after,body.tp-home .life-banner::before,body.tp-home .life-banner::after{display:none!important}
+body.tp-hub .action-btn{min-height:72px}
+body.tp-hub{padding:0!important;margin:0!important}
+body.tp-hub .action-btn .action-icon{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+body.tp-hub .chapter-title::before{display:none}
+body.tp-hub .lesson-header{padding-bottom:6px!important}
+body.tp-hub .lesson-content{padding-top:0!important;margin:0!important}
+body.tp-hub .buttons-grid{margin:0!important;padding:0!important;border:0!important;background:none!important}
+body.tp-hub .header{border-radius:0 0 28px 28px!important}
