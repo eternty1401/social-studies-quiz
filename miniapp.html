@@ -1,659 +1,461 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <meta name="theme-color" content="#f6f9fc">
-    <meta name="color-scheme" content="light">
-    <title>سوالینو | مطالعات اجتماعی</title>
-    <link href="vazirmatn-local.css" rel="stylesheet"><script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <style>
-        :root {
-            color-scheme: light;
-            --bg: #f6f9fc;
-            --bg2: #eaeef4;
-            --surf: #ffffff;
-            --ink: #2a3441;
-            --ink2: #6a7587;
-            --line: #e2e7ee;
-            --line2: #cdd5e0;
-            --blue: #3d7aa8;
-            --blue-h: #2f6590;
-            --blue-t: #e6f0f8;
-            --on-blue: #ffffff;
-            --coral: #b9675a;
-            --coral-t: #f6e9e6;
-            --glass: rgba(245, 247, 250, .86);
-            --shadow: 0 14px 30px -18px rgba(40, 70, 100, .45);
-            --ui: "Vazirmatn", "Estedad", "IRANSansX", "Segoe UI", Tahoma, Arial, sans-serif;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        html { -webkit-text-size-adjust: 100%; }
-        body {
-            font-family: var(--ui);
-            background: var(--bg);
-            color: var(--ink);
-            font-size: 14px;
-            line-height: 1.75;
-            min-height: 100vh;
-            min-height: 100dvh;
-            display: flex;
-            flex-direction: column;
-            -webkit-font-smoothing: antialiased;
-        }
-        button, input { font: inherit; color: inherit; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f6f9fc">
+<title>سوالینو</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f6f9fc;--bg2:#eaeef4;--surf:#fff;--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--line2:#cdd5e0;--blue:#3d7aa8;--blue-h:#2f6590;--blue-t:#e6f0f8;--coral:#b9675a;--coral-t:#f6e9e6;--ok:#2f8f6b;--ok-t:#e3f4ec;--warn:#b98a1f;--warn-t:#fbf1d9;--bad:#b4473f;--bad-t:#f9e5e2;--shadow:0 14px 30px -18px rgba(40,70,100,.45);--ui:"Vazirmatn","Estedad","Segoe UI",Tahoma,Arial,sans-serif;--tab:64px}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.75;min-height:100dvh;-webkit-font-smoothing:antialiased}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+svg{display:block}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.num,.fa{font-feature-settings:"ss01"}
 
-        /* ---------- Top bar ---------- */
-        .topbar {
-            position: sticky; top: 0; z-index: 20;
-            background: var(--glass);
-            -webkit-backdrop-filter: saturate(160%) blur(14px);
-            backdrop-filter: saturate(160%) blur(14px);
-            border-bottom: 1px solid var(--line);
-        }
-        .topbar-in {
-            max-width: 560px; margin: 0 auto;
-            height: 62px; padding: 0 16px;
-            display: flex; align-items: center; gap: 12px;
-        }
-        .back-btn {
-            display: none; flex: none;
-            width: 38px; height: 38px; border-radius: 50%;
-            border: 1px solid var(--line2); background: transparent;
-            align-items: center; justify-content: center; cursor: pointer;
-            color: var(--ink); transition: background .15s, border-color .15s;
-        }
-        .back-btn svg { width: 18px; height: 18px; }
-        .back-btn:active { background: var(--bg2); }
-        .back-btn.active { display: flex; }
-        .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
-        .mark { width: 34px; height: 34px; flex: none; color: var(--blue); }
-        .brand b { display: block; font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: -.2px; }
-        .brand b i { font-style: normal; color: var(--coral); }
-        .brand small { display: block; font-size: 11px; color: var(--ink2); font-weight: 500; line-height: 1.4; }
+/* top bar */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(245,247,250,.88);backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:560px;margin:0 auto;height:58px;padding:0 16px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+.mark{width:32px;height:32px;color:var(--blue);flex:none}
+.brand b{font-size:18px;font-weight:800;line-height:1.2;display:block}.brand b i{font-style:normal;color:var(--coral)}
+.brand small{font-size:11px;color:var(--ink2);display:block;line-height:1.3}
+.chip-credit{display:flex;align-items:center;gap:6px;background:var(--blue-t);color:var(--blue-h);font-weight:800;padding:5px 12px;border-radius:99px;font-size:13px}
+.chip-credit.low{background:var(--coral-t);color:var(--coral)}
+.back{display:none;width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;align-items:center;justify-content:center;flex:none}
+.back.on{display:flex}
 
-        /* ---------- Stepper ---------- */
-        .stepper { max-width: 560px; margin: 0 auto; width: 100%; padding: 16px 20px 0; }
-        .stepper ol { list-style: none; display: flex; gap: 8px; }
-        .stepper li { flex: 1; }
-        .stepper li span { display: block; height: 4px; border-radius: 4px; background: var(--line); transition: background .3s; margin-bottom: 7px; }
-        .stepper li em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--ink2); transition: color .3s; }
-        .stepper li.done span, .stepper li.now span { background: var(--blue); }
-        .stepper li.now em { color: var(--blue); }
+/* layout */
+.main{max-width:560px;margin:0 auto;padding:18px 16px calc(var(--tab) + 36px + env(safe-area-inset-bottom))}
+.view{display:none}.view.on{display:block;animation:rise .3s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h2.t{font-size:19px;font-weight:800;margin-bottom:4px}
+p.s{color:var(--ink2);font-size:12.5px;margin-bottom:16px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.muted{color:var(--ink2);font-size:12px}
+.sp{height:10px}
 
-        /* ---------- Layout ---------- */
-        .main { flex: 1; width: 100%; max-width: 560px; margin: 0 auto; padding: 22px 20px 140px; }
-        .step { display: none; }
-        .step.active { display: block; animation: rise .35s ease both; }
-        @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+/* hero */
+.hero{background:linear-gradient(135deg,#3d7aa8,#2f6590);color:#fff;border:0;border-radius:24px;padding:20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;inset-inline-start:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero .hi{font-size:13px;opacity:.85}
+.hero .nm{font-size:20px;font-weight:800;margin:2px 0 14px}
+.hero .bal{display:flex;align-items:flex-end;gap:8px}
+.hero .bal b{font-size:42px;line-height:1;font-weight:800}
+.hero .bal span{opacity:.85;margin-bottom:5px}
+.hero .btn{margin-top:14px;background:#fff;color:var(--blue-h)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:16px;text-align:start;position:relative;transition:transform .15s,border-color .15s;display:block;width:100%}
+.tile:active{transform:scale(.97)}
+.tile .ico{width:44px;height:44px;border-radius:14px;background:var(--blue-t);color:var(--blue);display:grid;place-items:center;margin-bottom:10px}
+.tile.c .ico{background:var(--coral-t);color:var(--coral)}
+.tile b{display:block;font-size:14.5px;font-weight:800}
+.tile small{color:var(--ink2);font-size:11.5px}
+.badge{position:absolute;top:12px;inset-inline-end:12px;min-width:22px;height:22px;border-radius:11px;background:var(--coral);color:#fff;font-size:11.5px;font-weight:800;display:grid;place-items:center;padding:0 6px}
 
-        .sec-h { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
-        .num { font-size: 36px; font-weight: 800; line-height: 1; color: var(--coral); width: 40px; flex: none; text-align: center; }
-        .sec-h h2 { font-size: 19px; font-weight: 800; line-height: 1.4; }
-        .sec-h p { font-size: 12.5px; color: var(--ink2); }
+/* buttons / fields */
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;padding:0 18px;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;font-size:15px;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.98);background:var(--blue-h)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.ghost{background:transparent;color:var(--blue-h);border:1.5px solid var(--line2)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn.sm{min-height:40px;font-size:13px;border-radius:12px;width:auto;padding:0 14px}
+label.f{display:block;font-weight:700;font-size:12.5px;margin:12px 0 5px}
+input.i,textarea.i,select.i{width:100%;border:1.5px solid var(--line2);border-radius:14px;background:#fff;padding:11px 14px;outline:none;min-height:48px}
+input.i:focus,textarea.i:focus,select.i:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t)}
+textarea.i{min-height:110px;resize:vertical}
+.seg{display:flex;background:var(--bg2);border-radius:14px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{flex:1;min-height:40px;border-radius:11px;font-weight:700;color:var(--ink2);font-size:13px}
+.seg button.on{background:#fff;color:var(--blue-h);box-shadow:0 2px 8px -4px rgba(0,0,0,.3)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:99px}
+.pill.ok{background:var(--ok-t);color:var(--ok)}.pill.warn{background:var(--warn-t);color:var(--warn)}.pill.bad{background:var(--bad-t);color:var(--bad)}.pill.mut{background:var(--bg2);color:var(--ink2)}
 
-        /* ---------- Type cards ---------- */
-        .type-list { display: flex; flex-direction: column; gap: 12px; }
-        .type-card {
-            position: relative;
-            display: flex; align-items: flex-start; gap: 14px;
-            background: var(--surf);
-            border: 1.5px solid var(--line);
-            border-radius: 20px;
-            padding: 16px;
-            cursor: pointer;
-            transition: border-color .15s, transform .15s, box-shadow .15s, background .15s;
-        }
-        .type-card:hover { border-color: var(--line2); }
-        .type-card:active { transform: scale(.985); }
-        .type-card.selected { border-color: var(--blue); background: var(--blue-t); box-shadow: var(--shadow); }
-        .ico {
-            flex: none; width: 48px; height: 48px; border-radius: 15px;
-            background: var(--blue-t); color: var(--blue);
-            display: grid; place-items: center;
-        }
-        .type-card.selected .ico { background: var(--blue); color: var(--on-blue); }
-        .ico svg { width: 25px; height: 25px; }
-        .type-body { flex: 1; min-width: 0; }
-        .type-name { display: block; font-size: 15.5px; font-weight: 800; margin-bottom: 1px; }
-        .type-desc { display: block; font-size: 12px; color: var(--ink2); margin-bottom: 9px; }
-        .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; }
-        .chips li {
-            font-size: 11px; font-weight: 600; color: var(--ink2);
-            border: 1px solid var(--line); background: var(--bg);
-            padding: 1px 10px; border-radius: 999px;
-        }
-        .go { flex: none; align-self: center; font-size: 22px; color: var(--line2); line-height: 1; transition: transform .15s, color .15s; }
-        .type-card:hover .go { color: var(--blue); transform: translateX(-3px); }
+/* create flow */
+.steps{display:flex;gap:8px;margin-bottom:16px}.steps i{flex:1;height:4px;border-radius:4px;background:var(--line)}.steps i.on{background:var(--blue)}
+.opt{display:flex;gap:14px;align-items:flex-start;background:var(--surf);border:1.5px solid var(--line);border-radius:20px;padding:15px;margin-bottom:12px;width:100%;text-align:start}
+.opt:active{transform:scale(.985)}
+.opt .ico{flex:none;width:48px;height:48px;border-radius:15px;background:var(--blue-t);color:var(--blue);display:grid;place-items:center}
+.opt b{display:block;font-size:15px;font-weight:800}.opt span.d{display:block;color:var(--ink2);font-size:12px}
+.opt .free{margin-inline-start:auto;font-size:11px;font-weight:800;background:var(--ok-t);color:var(--ok);border-radius:99px;padding:1px 10px;align-self:flex-start}
+.grades{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.gcard{background:var(--surf);border:1.5px solid var(--line);border-radius:20px;padding:18px 6px;text-align:center}
+.gcard b{display:block;font-size:30px;font-weight:800;color:var(--coral);line-height:1.1}.gcard small{color:var(--ink2);font-weight:700}
+.gcard:active,.gcard.on{border-color:var(--blue);background:var(--blue-t)}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stp{display:flex;align-items:center;background:var(--surf);border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.stp button{width:44px;height:52px;font-size:22px;color:var(--blue)}
+.stp input{flex:1;min-width:0;width:100%;text-align:center;border:0;outline:none;font-size:20px;font-weight:800;background:transparent}
+.track{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;direction:rtl;margin:16px 0 8px}
+.track i{height:10px;border-radius:3px;background:var(--line)}.track i.on{background:var(--blue)}
+.sum{font-size:12.5px;font-weight:700;color:var(--blue-h);background:var(--blue-t);padding:9px 12px;border-radius:12px;text-align:center}.sum.bad{background:var(--bad-t);color:var(--bad)}
 
-        .manual-card { border-style: dashed; border-color: var(--line2); margin-top: 8px; }
-        .manual-card .ico { background: var(--coral-t); color: var(--coral); }
-        .manual-card.selected .ico { background: var(--coral); color: var(--surf); }
-        .free-badge {
-            position: absolute; top: -11px; left: 16px;
-            background: var(--coral); color: #fff;
-            font-size: 11px; font-weight: 800;
-            padding: 1px 12px; border-radius: 999px;
-            box-shadow: 0 6px 12px -6px var(--coral);
-        }
-        .divider { display: flex; align-items: center; gap: 12px; color: var(--ink2); font-size: 11.5px; font-weight: 700; margin: 18px 0 6px; }
-        .divider::before, .divider::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+/* lists */
+.item{display:flex;align-items:center;gap:12px;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:13px 14px;margin-bottom:10px;width:100%;text-align:start}
+.item .av{width:42px;height:42px;border-radius:50%;background:var(--blue-t);color:var(--blue-h);display:grid;place-items:center;font-weight:800;flex:none}
+.item b{font-weight:800;font-size:14px;display:block}
+.score{font-size:18px;font-weight:800;color:var(--blue-h);min-width:44px;text-align:center}
+.empty{text-align:center;color:var(--ink2);padding:36px 10px}.empty svg{margin:0 auto 10px;width:44px;height:44px;opacity:.5}
+.skel{height:68px;border-radius:18px;background:linear-gradient(90deg,var(--bg2),#f3f6fa,var(--bg2));background-size:200% 100%;animation:sh 1.2s infinite;margin-bottom:10px}
+@keyframes sh{to{background-position:-200% 0}}
 
-        /* ---------- Grade ---------- */
-        .grade-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-        .grade-card {
-            background: var(--surf); border: 1.5px solid var(--line); border-radius: 20px;
-            padding: 22px 8px 18px; text-align: center; cursor: pointer;
-            transition: border-color .15s, transform .15s, box-shadow .15s, background .15s;
-        }
-        .grade-card:hover { border-color: var(--line2); }
-        .grade-card:active { transform: scale(.97); }
-        .grade-card.selected { border-color: var(--blue); background: var(--blue-t); box-shadow: var(--shadow); }
-        .grade-card b { display: block; font-size: 44px; font-weight: 800; line-height: 1.1; color: var(--blue); }
-        .grade-name { display: block; margin-top: 6px; font-size: 14px; font-weight: 700; }
+/* plans */
+.plan{position:relative;display:flex;align-items:center;gap:12px;background:var(--surf);border:1.5px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px;width:100%;text-align:start}
+.plan.best{border-color:var(--blue);background:var(--blue-t)}
+.plan .q{width:52px;height:52px;border-radius:16px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1;flex:none}
+.plan .q small{display:block;font-size:9.5px;font-weight:600;text-align:center;opacity:.85}
+.plan b{display:block;font-size:15px}.plan .tag{position:absolute;top:-9px;inset-inline-start:14px;background:var(--coral);color:#fff;font-size:10.5px;font-weight:800;border-radius:99px;padding:0 10px}
+.cardnum{direction:ltr;font-size:21px;font-weight:800;letter-spacing:1.5px;text-align:center;background:var(--bg);border:1.5px dashed var(--line2);border-radius:14px;padding:12px;margin:10px 0;user-select:all}
+.drop{display:block;border:2px dashed var(--line2);border-radius:18px;padding:22px;text-align:center;color:var(--ink2);cursor:pointer}
+.drop.has{border-color:var(--ok);color:var(--ok);background:var(--ok-t)}
 
-        /* ---------- Range ---------- */
-        .range-card { background: var(--surf); border: 1px solid var(--line); border-radius: 20px; padding: 20px 16px; }
-        .range-row { display: flex; align-items: flex-end; gap: 10px; }
-        .range-input-group { flex: 1; min-width: 0; text-align: center; }
-        .range-input-group label { display: block; font-size: 12px; color: var(--ink2); font-weight: 700; margin-bottom: 8px; }
-        .stepbox { display: flex; align-items: center; border: 1.5px solid var(--line2); border-radius: 16px; overflow: hidden; background: var(--bg); transition: border-color .15s, box-shadow .15s; }
-        .stepbox:focus-within { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(61, 122, 168, .18); background: var(--surf); }
-        .stepbox button {
-            flex: none; width: 40px; height: 52px; border: 0; background: transparent;
-            color: var(--blue); font-size: 22px; font-weight: 700; cursor: pointer;
-        }
-        .stepbox button:active { background: var(--blue-t); }
-        .range-input {
-            flex: 1; min-width: 0; width: 100%; height: 52px;
-            border: 0; background: transparent; outline: 0;
-            text-align: center; font-size: 24px; font-weight: 800; color: var(--blue);
-            -moz-appearance: textfield; appearance: textfield;
-        }
-        .range-input::-webkit-outer-spin-button, .range-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-        .range-divider { flex: none; padding-bottom: 14px; font-weight: 700; color: var(--ink2); }
-        .summary {
-            margin-top: 16px; padding: 10px 14px; border-radius: 14px;
-            background: var(--blue-t); color: var(--blue);
-            font-size: 12.5px; font-weight: 700; text-align: center; transition: background .2s, color .2s;
-        }
-        .summary.bad { background: var(--coral-t); color: var(--coral); }
-        .track { display: flex; gap: 2px; margin-top: 14px; direction: rtl; }
-        .track i { flex: 1; height: 8px; border-radius: 3px; background: var(--line); transition: background .2s; }
-        .track i.on { background: var(--blue); }
-        .track-lbl { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--ink2); margin-top: 5px; }
+/* grading */
+.q-block{border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;background:#fff}
+.q-block .qt{font-weight:700;margin-bottom:8px}
+.ans{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;white-space:pre-wrap;word-break:break-word}
+.ans.empty{color:var(--ink2);text-align:start;padding:10px 12px}
+details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weight:700;font-size:12.5px;cursor:pointer}details.key div{background:var(--ok-t);border-radius:12px;padding:9px 12px;margin-top:6px;color:#1f5f47}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{min-width:44px;flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--line2);font-weight:800;background:#fff}
+.chips button.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.totalbar{position:sticky;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);margin:0 -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
+.totalbar .sc{font-size:22px;font-weight:800;color:var(--blue-h)}
 
-        /* ---------- Action dock ---------- */
-        .dock {
-            position: fixed; bottom: 0; inset-inline: 0; z-index: 30;
-            background: var(--glass);
-            -webkit-backdrop-filter: saturate(160%) blur(14px);
-            backdrop-filter: saturate(160%) blur(14px);
-            border-top: 1px solid var(--line);
-            padding: 12px 20px calc(14px + env(safe-area-inset-bottom));
-        }
-        .dock-in { max-width: 560px; margin: 0 auto; }
-        .btn-generate {
-            width: 100%; height: 54px; border: 0; border-radius: 999px;
-            background: var(--blue); color: var(--on-blue);
-            font-size: 16px; font-weight: 800; cursor: pointer;
-            display: flex; align-items: center; justify-content: center; gap: 10px;
-            box-shadow: 0 14px 26px -14px var(--blue);
-            transition: background .15s, transform .12s, opacity .15s;
-        }
-        .btn-generate svg { width: 20px; height: 20px; }
-        .btn-generate:hover { background: var(--blue-h); }
-        .btn-generate:active { transform: scale(.98); }
-        .btn-generate:disabled { opacity: .7; cursor: not-allowed; transform: none; }
-        .loader {
-            display: inline-block; width: 20px; height: 20px;
-            border: 3px solid rgba(255, 255, 255, .35); border-radius: 50%; border-top-color: #fff;
-            animation: spin .9s linear infinite;
-        }
-        @keyframes spin { to { transform: rotate(360deg); } }
+/* tab bar */
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tab)}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink2);font-size:10.5px;font-weight:700;position:relative}
+.tabs button.on{color:var(--blue)}
+.tabs button.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 4px 4px;background:var(--blue)}
+.tabs .dot{position:absolute;top:8px;inset-inline-start:calc(50% + 6px);width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid #fff;display:none}
+.tabs .dot.on{display:block}
 
-        /* ---------- Motion ---------- */
-        body::before {
-            content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-            background:
-                radial-gradient(520px 320px at 95% -4%, rgba(61, 122, 168, .16), transparent 70%),
-                radial-gradient(440px 300px at -5% 38%, rgba(185, 103, 90, .10), transparent 70%),
-                radial-gradient(420px 300px at 80% 100%, rgba(61, 122, 168, .10), transparent 70%);
-            animation: drift 16s ease-in-out infinite alternate;
-        }
-        @keyframes drift { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-14px, 12px, 0) scale(1.06); } }
-        .mark { animation: float 4.5s ease-in-out infinite; }
-        @keyframes float { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-3px) rotate(-3deg); } }
-        .tick { stroke-dasharray: 26; stroke-dashoffset: 26; animation: draw .9s .35s ease forwards, tickpulse 4.5s 2s ease-in-out infinite; }
-        @keyframes draw { to { stroke-dashoffset: 0; } }
-        @keyframes tickpulse { 0%, 88%, 100% { stroke-width: 2.4; } 94% { stroke-width: 4; } }
-
-        .stepper li.now span { transform-origin: right; animation: fillbar .6s cubic-bezier(.2, .8, .2, 1) both; }
-        @keyframes fillbar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-
-        .step.active .num { animation: pop .55s cubic-bezier(.3, 1.7, .5, 1) both; }
-        @keyframes pop { from { opacity: 0; transform: scale(.4) rotate(-12deg); } to { opacity: 1; transform: none; } }
-        .step.active .sec-h > div { animation: rise .45s .08s ease both; }
-
-        .step.active .type-card, .step.active .divider { animation: rise .5s cubic-bezier(.2, .8, .2, 1) both; }
-        .step.active .type-list > .type-card:nth-child(1) { animation-delay: .12s; }
-        .step.active .type-list > .type-card:nth-child(2) { animation-delay: .2s; }
-        .step.active .divider { animation-delay: .27s; }
-        .step.active .manual-card { animation-delay: .34s; }
-        .step.active .grade-card { animation: popcard .5s cubic-bezier(.3, 1.5, .5, 1) both; }
-        .step.active .grade-card:nth-child(1) { animation-delay: .1s; }
-        .step.active .grade-card:nth-child(2) { animation-delay: .2s; }
-        .step.active .grade-card:nth-child(3) { animation-delay: .3s; }
-        @keyframes popcard { from { opacity: 0; transform: translateY(18px) scale(.85); } to { opacity: 1; transform: none; } }
-        .step.active .range-card { animation: rise .5s .12s ease both; }
-
-        .type-card:hover { transform: translateY(-2px); }
-        .type-card:hover .ico, .type-card.selected .ico { animation: wiggle .6s ease; }
-        @keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg) scale(1.08); } 60% { transform: rotate(7deg) scale(1.08); } }
-        .step.active .type-card.selected, .step.active .grade-card.selected { animation: ring .7s ease-out; }
-        .grade-card:hover { transform: translateY(-3px); }
-        .grade-card.selected b { animation: bounce .55s cubic-bezier(.3, 1.8, .5, 1); }
-        @keyframes ring { 0% { box-shadow: 0 0 0 0 rgba(61, 122, 168, .45); } 100% { box-shadow: 0 0 0 16px rgba(61, 122, 168, 0); } }
-        @keyframes bounce { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
-        .free-badge { animation: badge 2.6s ease-in-out infinite; }
-        @keyframes badge { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-3deg); } }
-        .go { animation: nudge 2.2s ease-in-out infinite; }
-        @keyframes nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-4px); } }
-
-        .track i.on { animation: bar .45s cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(var(--i) * 16ms); }
-        @keyframes bar { from { transform: scaleY(.2); opacity: .3; } to { transform: none; opacity: 1; } }
-        .summary.flash { animation: flash .5s ease; }
-        @keyframes flash { 0% { transform: scale(.97); } 50% { transform: scale(1.025); } 100% { transform: none; } }
-        .stepbox button { transition: background .15s, transform .12s; }
-        .stepbox button:active { transform: scale(1.3); }
-
-        .dock { animation: dockup .5s cubic-bezier(.2, .9, .3, 1.1) both; }
-        @keyframes dockup { from { transform: translateY(100%); } to { transform: none; } }
-        .btn-generate { position: relative; overflow: hidden; isolation: isolate; }
-        .btn-generate::after {
-            content: ""; position: absolute; top: 0; bottom: 0; width: 38%; left: -50%; z-index: -1;
-            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .35), transparent);
-            transform: skewX(-20deg); animation: shine 3.2s 1s ease-in-out infinite;
-        }
-        @keyframes shine { 0% { left: -50%; } 55%, 100% { left: 130%; } }
-        .btn-generate:not(:disabled) { animation: breathe 2.8s ease-in-out infinite; }
-        @keyframes breathe { 0%, 100% { box-shadow: 0 14px 26px -14px var(--blue), 0 0 0 0 rgba(61, 122, 168, .35); } 50% { box-shadow: 0 14px 26px -14px var(--blue), 0 0 0 8px rgba(61, 122, 168, 0); } }
-        .btn-generate svg { animation: twinkle 2.2s ease-in-out infinite; }
-        @keyframes twinkle { 0%, 100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.2) rotate(15deg); } }
-
-        .confetti { position: fixed; top: 0; width: 9px; height: 14px; border-radius: 2px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
-        @keyframes fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
-        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
-        @media (max-width: 360px) { .type-card { padding: 14px 12px; gap: 10px; } .ico { width: 42px; height: 42px; } .grade-card b { font-size: 36px; } }
-    </style>
+/* sheet / toast */
+.scrim{position:fixed;inset:0;background:rgba(20,30,45,.45);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;bottom:0;inset-inline:0;z-index:51;max-width:560px;margin:0 auto;background:var(--surf);border-radius:26px 26px 0 0;max-height:92dvh;overflow:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding:10px 18px calc(18px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}
+.sheet .grab{width:42px;height:5px;border-radius:5px;background:var(--line2);margin:0 auto 12px}
+.sheet h3{font-size:17px;font-weight:800;margin-bottom:12px}
+.toast{position:fixed;top:70px;inset-inline:16px;z-index:80;max-width:420px;margin:0 auto;background:#233044;color:#fff;border-radius:14px;padding:11px 16px;text-align:center;font-weight:700;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}.toast.err{background:var(--bad)}.toast.ok{background:var(--ok)}
+.loader{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:10px}
+.gate.on{display:flex}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 
-    <header class="topbar">
-        <div class="topbar-in">
-            <button class="back-btn" id="backBtn" onclick="prevStep()" aria-label="بازگشت">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6" transform="scale(-1 1) translate(-24 0)"/></svg>
-            </button>
-            <div class="brand">
-                <svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="28" height="32" rx="5"/><path d="M12 13h16M12 19h10"/><path class="tick" d="m13 27 4 4 9-9" stroke="#b9675a"/></svg>
-                <div>
-                    <b>سوالینو</b>
-                    <small>طراحی آزمون هوشمند مطالعات اجتماعی</small>
-                </div>
-            </div>
-        </div>
-    </header>
+<div class="gate" id="gate"><svg class="ic" style="width:56px;height:56px;color:var(--coral)" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><h2 class="t">ورود فقط از طریق ربات</h2><p class="s" style="max-width:300px">برای ورود به سوالینو، ربات تلگرام را باز کنید و دکمه‌ی «ورود به مینی‌اپ» را بزنید.</p></div>
 
-    <nav class="stepper" aria-label="مراحل">
-        <ol id="stepper">
-            <li class="now"><span></span><em>نوع آزمون</em></li>
-            <li><span></span><em>پایه</em></li>
-            <li><span></span><em>بازه درسی</em></li>
-        </ol>
-    </nav>
+<header class="topbar"><div class="topbar-in">
+  <button class="back" id="backBtn" aria-label="بازگشت"><svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="28" height="32" rx="5"/><path d="M13 14h14M13 20h14M13 26h8"/></svg>
+    <div><b>سوالینو</b><small id="sub">دستیار هوشمند آزمون</small></div>
+  </div>
+  <button class="chip-credit" id="topCredit" aria-label="اعتبار"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 10h6"/></svg><span id="topCreditN">…</span></button>
+</div></header>
 
-    <main class="main">
+<main class="main">
 
-        <!-- استپ ۱: نوع آزمون -->
-        <section class="step active" id="step-type">
-            <div class="sec-h"><span class="num">۱</span><div><h2>نوع آزمون را انتخاب کنید</h2><p>آزمون چطور و در چه قالبی ساخته شود؟</p></div></div>
+<!-- خانه -->
+<section class="view on" id="v-home">
+  <div class="hero">
+    <div class="hi" id="hHi">خوش آمدید</div>
+    <div class="nm" id="hName">…</div>
+    <div class="bal"><b id="hCredit">۰</b><span>آزمون اعتبار</span></div>
+    <button class="btn" onclick="go('create')">＋ ساخت آزمون جدید</button>
+  </div>
+  <div class="sp"></div><div class="sp"></div>
+  <div class="grid2">
+    <button class="tile" onclick="go('results')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span><b>تصحیح برگه‌ها</b><small id="hPend">…</small><span class="badge" id="hBadge" style="display:none"></span></button>
+    <button class="tile c" onclick="go('credit')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg></span><b>خرید اعتبار</b><small>از ۱۲٬۰۰۰ تومان برای هر آزمون</small></button>
+    <button class="tile" onclick="go('results',1)"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>آزمون‌های آنلاین</b><small id="hAct">…</small></button>
+    <button class="tile c" onclick="go('more')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></span><b>پشتیبانی</b><small>پیام به مدیر سوالینو</small></button>
+  </div>
+  <div class="card" id="profNudge" style="display:none;margin-top:14px;background:var(--warn-t);border-color:#ecd9a3">
+    <div class="row"><div class="grow"><b>نام و مدرسه‌تان را تکمیل کنید</b><div class="muted">در سربرگ آزمون‌ها چاپ می‌شود.</div></div><button class="btn sm" onclick="openProfile()">تکمیل</button></div>
+  </div>
+</section>
 
-            <div class="type-list">
-                <div class="type-card" onclick="selectType('online', this)">
-                    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 4 5.7 4 9s-1.4 6.3-4 9c-2.6-2.7-4-5.7-4-9s1.4-6.3 4-9z"/></svg></span>
-                    <div class="type-body">
-                        <span class="type-name">آزمون آنلاین</span>
-                        <span class="type-desc">دانش‌آموزان با یک لینک آزمون می‌دهند</span>
-                        <ul class="chips">
-                            <li>لینک اختصاصی</li>
-                            <li>تایمر و ضد تقلب</li>
-                            <li>کارنامه و اکسل نمرات</li>
-                        </ul>
-                    </div>
-                    <span class="go">‹</span>
-                </div>
-
-                <div class="type-card" onclick="selectType('pdf', this)">
-                    <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
-                    <div class="type-body">
-                        <span class="type-name">آزمون چاپی (PDF)</span>
-                        <span class="type-desc">برگه‌ی آماده برای چاپ و برگزاری حضوری</span>
-                        <ul class="chips">
-                            <li>خروجی مرتب</li>
-                            <li>سربرگ و جای بارم</li>
-                            <li>پاسخنامه و کلید</li>
-                        </ul>
-                    </div>
-                    <span class="go">‹</span>
-                </div>
-            </div>
-
-            <div class="divider">یا</div>
-
-            <div class="type-card manual-card" onclick="selectType('manual', this)">
-                <span class="free-badge">رایگان</span>
-                <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></svg></span>
-                <div class="type-body">
-                    <span class="type-name">آزمون دستی (استودیو)</span>
-                    <span class="type-desc">سؤال‌ها را خودتان می‌نویسید و می‌چینید</span>
-                    <ul class="chips">
-                        <li>بدون بانک سؤال</li>
-                        <li>بدون کسر اعتبار</li>
-                        <li>خروجی PDF و Word</li>
-                    </ul>
-                </div>
-                <span class="go">‹</span>
-            </div>
-        </section>
-
-        <!-- استپ ۲: انتخاب پایه -->
-        <section class="step" id="step-grade">
-            <div class="sec-h"><span class="num">۲</span><div><h2>پایه تحصیلی را انتخاب کنید</h2><p>سؤال‌ها از کتاب همین پایه انتخاب می‌شوند</p></div></div>
-            <div class="grade-grid">
-                <div class="grade-card" onclick="selectGrade(7, this)">
-                    <b>۷</b>
-                    <span class="grade-name">هفتم</span>
-                </div>
-                <div class="grade-card" onclick="selectGrade(8, this)">
-                    <b>۸</b>
-                    <span class="grade-name">هشتم</span>
-                </div>
-                <div class="grade-card" onclick="selectGrade(9, this)">
-                    <b>۹</b>
-                    <span class="grade-name">نهم</span>
-                </div>
-            </div>
-        </section>
-
-        <!-- استپ ۳: بازه درسی -->
-        <section class="step" id="step-range">
-            <div class="sec-h"><span class="num">۳</span><div><h2>بازه درسی را مشخص کنید</h2><p>آزمون از این درس‌ها ساخته می‌شود</p></div></div>
-            <div class="range-card">
-                <div class="range-row">
-                    <div class="range-input-group">
-                        <label for="lessonFrom">از درس</label>
-                        <div class="stepbox">
-                            <button type="button" onclick="bump('lessonFrom', 1)" aria-label="افزایش">+</button>
-                            <input type="number" class="range-input" id="lessonFrom" value="1" min="1" max="24" inputmode="numeric">
-                            <button type="button" onclick="bump('lessonFrom', -1)" aria-label="کاهش">−</button>
-                        </div>
-                    </div>
-                    <span class="range-divider">تا</span>
-                    <div class="range-input-group">
-                        <label for="lessonTo">تا درس</label>
-                        <div class="stepbox">
-                            <button type="button" onclick="bump('lessonTo', 1)" aria-label="افزایش">+</button>
-                            <input type="number" class="range-input" id="lessonTo" value="4" min="1" max="24" inputmode="numeric">
-                            <button type="button" onclick="bump('lessonTo', -1)" aria-label="کاهش">−</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="track" id="track" aria-hidden="true"></div>
-                <div class="track-lbl" aria-hidden="true"><span>درس ۱</span><span>درس ۲۴</span></div>
-                <div class="summary" id="rangeSummary"></div>
-            </div>
-        </section>
-
-    </main>
-
-    <div class="dock" id="action-container" style="display: none;">
-        <div class="dock-in">
-            <button class="btn-generate" id="generateBtn" onclick="submitExam()">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg>
-                تولید آزمون
-            </button>
-        </div>
+<!-- ساخت آزمون -->
+<section class="view" id="v-create">
+  <div class="steps" id="cSteps"><i class="on"></i><i></i><i></i></div>
+  <div id="c1">
+    <h2 class="t">نوع آزمون</h2><p class="s">آزمون چطور ساخته شود؟</p>
+    <button class="opt" onclick="pickType('online')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>آزمون آنلاین</b><span class="d">دانش‌آموزان با لینک آزمون می‌دهند؛ تصحیح داخل مینی‌اپ</span></span></button>
+    <button class="opt" onclick="pickType('pdf')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span><b>آزمون چاپی (PDF)</b><span class="d">برگه‌ی آماده با سربرگ، بارم و پاسخنامه</span></span></button>
+    <div class="muted" style="text-align:center;margin:6px 0">یا</div>
+    <button class="opt" onclick="openStudio()"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></span><span><b>آزمون دستی (استودیو)</b><span class="d">سؤال‌های خودتان را بنویسید یا از PDF بگیرید</span></span><span class="free">رایگان</span></button>
+  </div>
+  <div id="c2" style="display:none">
+    <h2 class="t">پایه تحصیلی</h2><p class="s">سؤال‌ها از بانک سؤال همین پایه انتخاب می‌شود.</p>
+    <div class="grades"><button class="gcard" onclick="pickGrade(7)"><b>۷</b><small>هفتم</small></button><button class="gcard" onclick="pickGrade(8)"><b>۸</b><small>هشتم</small></button><button class="gcard" onclick="pickGrade(9)"><b>۹</b><small>نهم</small></button></div>
+  </div>
+  <div id="c3" style="display:none">
+    <h2 class="t">بازه‌ی درس‌ها</h2><p class="s">آزمون از کدام درس تا کدام درس باشد؟</p>
+    <div class="range">
+      <div><label class="f" style="margin-top:0">از درس</label><div class="stp"><button onclick="bump('lf',1)">＋</button><input id="lf" type="number" inputmode="numeric" min="1" max="24" value="1"><button onclick="bump('lf',-1)">－</button></div></div>
+      <div><label class="f" style="margin-top:0">تا درس</label><div class="stp"><button onclick="bump('lt',1)">＋</button><input id="lt" type="number" inputmode="numeric" min="1" max="24" value="4"><button onclick="bump('lt',-1)">－</button></div></div>
     </div>
+    <div class="track" id="track"></div><div class="sum" id="sum"></div>
+    <div class="sp"></div><div class="sp"></div>
+    <button class="btn" id="genBtn" onclick="submitExam()">ساخت آزمون و ادامه ←</button>
+    <p class="muted" style="text-align:center;margin-top:8px" id="costNote">با تایید نهایی آزمون، ۱ اعتبار کسر می‌شود.</p>
+  </div>
+</section>
 
-    <script>
-        /* ⚙️ CONFIG — آدرس استودیو */
-        const STUDIO_URL = 'studio.html';
+<!-- نتایج و تصحیح -->
+<section class="view" id="v-results">
+  <div class="seg"><button id="sgR" class="on" onclick="resTab('r')">برگه‌ها</button><button id="sgE" onclick="resTab('e')">آزمون‌ها</button></div>
+  <div id="resBox"></div>
+</section>
 
-        let tg = null;
-        let selection = { grade: null, examType: null };
+<!-- اعتبار -->
+<section class="view" id="v-credit">
+  <div class="hero" style="padding:16px 20px"><div class="hi">اعتبار فعلی شما</div><div class="bal"><b id="cCredit">۰</b><span>آزمون</span></div></div>
+  <div class="sp"></div><div class="sp"></div>
+  <h2 class="t">انتخاب پکیج</h2><p class="s">هرچه پکیج بزرگ‌تر، هزینه‌ی هر آزمون کمتر.</p>
+  <div id="plans"></div>
+  <h2 class="t" style="margin-top:18px">سابقه‌ی پرداخت‌ها</h2>
+  <div id="payHist"></div>
+</section>
 
-        const BTN_HTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 16l.7 1.8L21.5 18.5l-1.8.7L19 21l-.7-1.8-1.8-.7 1.8-.7z"/></svg> تولید آزمون';
-        const FA = '۰۱۲۳۴۵۶۷۸۹';
-        const fa = n => String(n).replace(/\d/g, d => FA[d]);
+<!-- بیشتر -->
+<section class="view" id="v-more">
+  <h2 class="t">بیشتر</h2><p class="s">حساب، پشتیبانی و ابزارهای مدیریتی</p>
+  <button class="item" onclick="openProfile()"><span class="av">👤</span><span class="grow"><b id="mName">…</b><span class="muted" id="mSchool"></span></span><span class="muted">ویرایش ‹</span></button>
+  <button class="item" onclick="openSupport()"><span class="av" style="background:var(--coral-t);color:var(--coral)">💬</span><span class="grow"><b>پشتیبانی و ارتباط با مدیر</b><span class="muted">مشکل، پیشنهاد یا انتقاد</span></span><span class="muted">‹</span></button>
+  <div id="adminBox" style="display:none">
+    <h2 class="t" style="margin-top:20px">پنل مدیر</h2><p class="s">فقط شما این بخش را می‌بینید.</p>
+    <div class="grid2"><div class="card" style="margin:0"><div class="muted">کاربران</div><b style="font-size:24px" id="aUsers">۰</b></div><div class="card" style="margin:0"><div class="muted">آزمون‌ها</div><b style="font-size:24px" id="aExams">۰</b></div></div>
+    <div class="sp"></div><div class="sp"></div>
+    <button class="btn ghost" onclick="openBroadcast()">📣 ارسال پیام به همه‌ی اعضا</button>
+    <h3 style="margin:18px 0 8px;font-size:15px">فیش‌های در انتظار تایید</h3><div id="aPay"></div>
+  </div>
+</section>
+</main>
 
-        function initTelegram() {
-            if (!window.Telegram || !window.Telegram.WebApp) {
-                if (!initTelegram._tries) initTelegram._tries = 0;
-                if (++initTelegram._tries > 40) return;
-                setTimeout(initTelegram, 50);
-                return;
-            }
-            tg = window.Telegram.WebApp;
-            tg.ready();
-            try {
-                if (!tg.isExpanded) tg.expand();
-                if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-            } catch (e) {}
-        }
-        window.addEventListener('load', () => setTimeout(initTelegram, 100));
+<nav class="tabs"><div class="tabs-in">
+  <button class="on" data-t="home"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>خانه</button>
+  <button data-t="create"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>ساخت آزمون</button>
+  <button data-t="results"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg>تصحیح<i class="dot" id="tabDot"></i></button>
+  <button data-t="credit"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/></svg>اعتبار</button>
+  <button data-t="more"><svg class="ic" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg>بیشتر</button>
+</div></nav>
 
-        function updateStepper(index) {
-            document.querySelectorAll('#stepper li').forEach((li, i) => {
-                li.classList.toggle('done', i < index);
-                li.classList.toggle('now', i === index);
-            });
-        }
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="toast" id="toast"></div>
 
-        function showStep(stepId) {
-            document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
-            document.getElementById(stepId).classList.add('active');
+<script>
+const API='https://api.motadars.ir/app_api.php', STUDIO='studio.html';
+const FA='۰۱۲۳۴۵۶۷۸۹', fa=n=>String(n).replace(/\d/g,d=>FA[d]);
+const money=n=>fa(Number(n).toLocaleString('en-US'));
+const $=s=>document.querySelector(s), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let tg=null, ME=null, VIEW='home', SEL={type:null,grade:null}, RES_TAB='r', EX_FILTER=0, PLAN=null;
 
-            const backBtn = document.getElementById('backBtn');
-            const actionContainer = document.getElementById('action-container');
+function haptic(t){try{tg&&tg.HapticFeedback&&(t==='ok'?tg.HapticFeedback.notificationOccurred('success'):tg.HapticFeedback.impactOccurred('light'))}catch(e){}}
+function toast(m,k){const t=$('#toast');t.textContent=m;t.className='toast on '+(k||'');clearTimeout(toast._t);toast._t=setTimeout(()=>t.className='toast',2600)}
+function initData(){ if(tg&&tg.initData)return tg.initData; return new URLSearchParams(location.hash.slice(1)).get('tgWebAppData')||'' }
 
-            if (stepId === 'step-type') {
-                backBtn.classList.remove('active');
-                actionContainer.style.display = 'none';
-                updateStepper(0);
-            } else if (stepId === 'step-grade') {
-                backBtn.classList.add('active');
-                actionContainer.style.display = 'none';
-                updateStepper(1);
-            } else if (stepId === 'step-range') {
-                backBtn.classList.add('active');
-                actionContainer.style.display = 'block';
-                updateStepper(2);
-                renderRange();
-            }
+async function api(action,data={},file){
+  let opt;
+  if(file){const fd=new FormData();fd.append('initData',initData());fd.append('action',action);Object.entries(data).forEach(([k,v])=>fd.append(k,v));fd.append('file',file);opt={method:'POST',body:fd}}
+  else opt={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,action,initData:initData()})};
+  try{const r=await fetch(API,opt);const j=await r.json();if(j.code==='AUTH')$('#gate').classList.add('on');return j}
+  catch(e){return{ok:false,message:'اتصال به سرور برقرار نشد. اینترنت/VPN را بررسی کنید.'}}
+}
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-        }
+/* ---------- navigation ---------- */
+function go(v,sub){
+  VIEW=v;document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
+  $('#backBtn').classList.toggle('on',v==='create'&&createStep>1);
+  if(v==='create')showC(1);
+  if(v==='results'){resTab(sub?'e':'r')}
+  if(v==='credit')loadCredit();
+  if(v==='more')loadMore();
+  scrollTo({top:0});haptic();
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>go(b.dataset.t));
+$('#backBtn').onclick=()=>{if(createStep>1)showC(createStep-1)};
+$('#topCredit').onclick=()=>go('credit');
 
-        function selectType(type, element) {
-            // اعمال ظاهر انتخاب شده
-            document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
-            element.classList.add('selected');
-            selection.examType = type;
+/* ---------- me ---------- */
+async function loadMe(){
+  const j=await api('me'); if(!j.ok){if(j.code!=='AUTH')toast(j.message,'err');return}
+  ME=j; paintMe();
+}
+function paintMe(){
+  const t=ME.teacher, def=(t.name==='کاربر سوالینو'||!t.name);
+  const first=(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user&&tg.initDataUnsafe.user.first_name)||'همکار گرامی';
+  $('#hName').textContent=def?first:t.name; $('#hHi').textContent='خوش آمدید 👋';
+  $('#hCredit').textContent=fa(t.credits); $('#cCredit').textContent=fa(t.credits);
+  $('#topCreditN').textContent=fa(t.credits); $('#topCredit').classList.toggle('low',t.credits<1);
+  $('#hPend').textContent=ME.pending_reviews?fa(ME.pending_reviews)+' برگه منتظر تصحیح':'برگه‌ی تصحیح‌نشده‌ای نیست';
+  const b=$('#hBadge');b.style.display=ME.pending_reviews?'grid':'none';b.textContent=fa(ME.pending_reviews);
+  $('#tabDot').classList.toggle('on',ME.pending_reviews>0);
+  $('#hAct').textContent=fa(ME.active_exams)+' آزمون فعال';
+  $('#profNudge').style.display=(def||t.school==='نامشخص')?'block':'none';
+  $('#costNote').textContent=t.credits<1?'⚠️ اعتبار شما صفر است؛ ابتدا از بخش «اعتبار» شارژ کنید.':'با تایید نهایی آزمون، ۱ اعتبار از '+fa(t.credits)+' اعتبار شما کسر می‌شود.';
+}
 
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
+/* ---------- create flow ---------- */
+let createStep=1;
+function showC(n){createStep=n;['c1','c2','c3'].forEach((id,i)=>$('#'+id).style.display=(i+1===n)?'block':'none');
+  document.querySelectorAll('#cSteps i').forEach((e,i)=>e.classList.toggle('on',i<n));$('#backBtn').classList.toggle('on',n>1);if(n===3)renderRange();scrollTo({top:0})}
+function pickType(t){SEL.type=t;haptic();showC(2)}
+function pickGrade(g){SEL.grade=g;haptic();showC(3)}
+function openStudio(){const u=new URL(STUDIO,location.href);u.searchParams.set('tg','1');location.href=u.href}
+(function(){const t=$('#track');for(let i=0;i<24;i++)t.appendChild(document.createElement('i'))})();
+function bump(id,d){const e=$('#'+id);let v=parseInt(e.value);if(isNaN(v))v=1;e.value=Math.min(24,Math.max(1,v+d));renderRange();haptic()}
+function renderRange(){const f=parseInt($('#lf').value),t=parseInt($('#lt').value),ok=f>=1&&t<=24&&f<=t;const s=$('#sum');s.classList.toggle('bad',!ok);
+  s.textContent=ok?`از درس ${fa(f)} تا درس ${fa(t)}، یعنی ${fa(t-f+1)} درس`:'عددها باید بین ۱ تا ۲۴ و از کوچک به بزرگ باشند';
+  document.querySelectorAll('#track i').forEach((e,i)=>e.classList.toggle('on',ok&&i+1>=f&&i+1<=t))}
+$('#lf').oninput=$('#lt').oninput=renderRange;
+async function submitExam(){
+  const f=parseInt($('#lf').value),t=parseInt($('#lt').value);
+  if(!(f>=1&&t<=24&&f<=t))return toast('بازه‌ی درسی نامعتبر است','err');
+  if(ME&&ME.teacher.credits<1){toast('اعتبار کافی نیست','err');return go('credit')}
+  const b=$('#genBtn');b.disabled=true;b.innerHTML='<span class="loader"></span> در حال ساخت…';
+  try{
+    const r=await fetch('https://api.motadars.ir/create_draft_miniapp.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:initData(),grade:SEL.grade,lessonFrom:f,lessonTo:t,exam_type:SEL.type})});
+    const j=await r.json();
+    if(j.ok){haptic('ok');b.innerHTML='✓ آماده شد';setTimeout(()=>location.href=j.edit_link,500)}
+    else{toast(j.message||'خطا در ساخت آزمون','err');b.disabled=false;b.innerHTML='ساخت آزمون و ادامه ←'}
+  }catch(e){toast('خطای شبکه','err');b.disabled=false;b.innerHTML='ساخت آزمون و ادامه ←'}
+}
 
-            // ⭐ اگر آزمون دستی انتخاب شد، فوراً برو به استودیو (هیچ تغییر دیگری نده)
-            if (type === 'manual') {
-                openStudio();
-                return;
-            }
+/* ---------- results / exams ---------- */
+function resTab(t){RES_TAB=t;$('#sgR').classList.toggle('on',t==='r');$('#sgE').classList.toggle('on',t==='e');t==='r'?loadResults():loadExams()}
+function skel(n=3){return Array(n).fill('<div class="skel"></div>').join('')}
+function emptyBox(m){return `<div class="empty"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>${m}</div>`}
+const stPill=s=>s==='pending_review'?'<span class="pill warn">منتظر تصحیح</span>':'<span class="pill ok">تصحیح‌شده</span>';
+async function loadResults(){
+  const box=$('#resBox');box.innerHTML=skel();
+  const j=await api('results',{exam_id:EX_FILTER});
+  if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));
+  let h='';if(EX_FILTER)h+=`<button class="btn ghost sm" style="margin-bottom:12px" onclick="EX_FILTER=0;loadResults()">✕ نمایش همه‌ی آزمون‌ها</button>`;
+  if(!j.results.length)return box.innerHTML=h+emptyBox('هنوز دانش‌آموزی در آزمون‌های شما شرکت نکرده است.');
+  const pend=j.results.filter(r=>r.status==='pending_review').length;
+  if(pend)h+=`<div class="card" style="background:var(--warn-t);border-color:#ecd9a3"><b>${fa(pend)} برگه منتظر تصحیح است</b><div class="muted">روی هر برگه بزنید و به سؤال‌ها نمره بدهید.</div></div>`;
+  h+=j.results.map(r=>`<button class="item" onclick="openReview(${r.id})"><span class="av">${esc((r.student_name||'?').trim().charAt(0))}</span><span class="grow"><b>${esc(r.student_name)}</b><span class="muted">${esc(r.header_subject||'')} · کد ${esc(r.exam_code)}</span></span>${r.status==='pending_review'?stPill(r.status):`<span class="score">${fa(r.score)}</span>`}</button>`).join('');
+  box.innerHTML=h;
+}
+async function loadExams(){
+  const box=$('#resBox');box.innerHTML=skel();
+  const j=await api('exams');if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));
+  if(!j.exams.length)return box.innerHTML=emptyBox('هنوز آزمونی نساخته‌اید.');
+  box.innerHTML=j.exams.map(e=>{const on=+e.is_active===1,online=e.exam_type==='online';
+    return `<div class="card"><div class="row"><div class="grow"><b>${esc(e.header_subject||'آزمون')}</b><div class="muted">کد: <span class="num">${esc(e.exam_code)}</span> · ${online?'آنلاین':'چاپی'}</div></div>${online?(on?'<span class="pill ok">فعال</span>':'<span class="pill mut">غیرفعال</span>'):'<span class="pill mut">چاپی</span>'}</div>
+    ${online?`<div class="muted" style="margin:8px 0">${fa(e.total)} شرکت‌کننده${+e.pending?` · <b style="color:var(--coral)">${fa(e.pending)} منتظر تصحیح</b>`:''}</div>
+    <div class="row" style="flex-wrap:wrap"><button class="btn sm ghost" onclick="EX_FILTER=${e.id};resTab('r')">نتایج</button><button class="btn sm ghost" onclick="copyLink('${esc(e.exam_code)}')">کپی لینک</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleExam(${e.id},${on?0:1})">${on?'غیرفعال کردن':'فعال کردن'}</button></div>`:''}</div>`}).join('');
+}
+function examUrl(code){return 'https://motadars.ir/exam.html?code='+code}
+function copyLink(code){const u=examUrl(code);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('لینک کپی شد','ok')).catch(()=>{prompt('لینک آزمون:',u)})}
+async function toggleExam(id,a){const j=await api('toggle_exam',{id,active:a});if(j.ok){toast(a?'آزمون فعال شد':'آزمون غیرفعال شد','ok');loadExams();loadMe()}else toast(j.message,'err')}
 
-            // ادامه مسیر برای آزمون آنلاین و PDF
-            document.getElementById('generateBtn').innerHTML = BTN_HTML;
+/* ---------- sheet ---------- */
+function sheet(html){$('#sheetBody').innerHTML=html;$('#sheet').classList.add('on');$('#scrim').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeSheet;
 
-            // هدایت خودکار به مرحله بعد (پایه)
-            setTimeout(() => {
-                showStep('step-grade');
-            }, 300);
-        }
+/* ---------- review ---------- */
+const MARKS=[0,.25,.5,1,1.5,2], mk=v=>v===0?'۰':fa(String(v).replace('.','/'));
+let RV=null;
+async function openReview(id){
+  sheet(skel(2));const j=await api('review_get',{result_id:id});
+  if(!j.ok){closeSheet();return toast(j.message,'err')}
+  RV={id,auto:j.auto_score,pending:j.status==='pending_review',sc:{},q:j.questions};
+  const body=j.questions.length?j.questions.map((q,i)=>`<div class="q-block"><div class="muted">سؤال ${fa(i+1)} · ${q.type==='essay'?'تشریحی':'جاخالی'}</div><div class="qt">${esc(q.text)}</div>
+    <div class="muted">پاسخ دانش‌آموز</div><div class="ans ${q.answer?'':'empty'}">${q.answer?esc(q.answer):'پاسخی داده نشده است.'}</div>
+    ${q.key?`<details class="key"><summary>👁 پاسخ صحیح (کلید)</summary><div>${esc(q.key)}</div></details>`:''}
+    <div class="muted" style="margin-bottom:6px">نمره‌ی این سؤال</div>
+    <div class="chips" data-q="${esc(q.id)}">${MARKS.map(m=>`<button data-v="${m}" onclick="setMark('${esc(q.id)}',${m},this)">${mk(m)}</button>`).join('')}</div></div>`).join(''):'<div class="empty">این برگه سؤال تشریحی ندارد.</div>';
+  sheet(`<h3>تصحیح برگه‌ی ${esc(j.student)}</h3><div class="muted" style="margin-bottom:12px">${esc(j.subject||'')} · نمره‌ی بخش تستی: ${fa(j.auto_score)}</div>${body}
+    <div class="totalbar"><div class="grow"><div class="muted">نمره‌ی نهایی از ۲۰</div><div class="sc" id="rvTotal">${fa(j.auto_score)}</div></div><button class="btn" style="width:auto;min-width:140px" id="rvSave" onclick="saveReview()">ثبت نمره</button></div>`);
+}
+function setMark(q,v,btn){RV.sc[q]=v;btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));haptic();
+  const sum=Object.values(RV.sc).reduce((a,b)=>a+b,0);$('#rvTotal').textContent=fa(Math.min(20,Math.round((RV.auto+sum)*100)/100))}
+async function saveReview(){
+  const missing=RV.q.filter(q=>RV.sc[q.id]===undefined).length;
+  if(missing&&!confirm(missing+' سؤال نمره ندارد و صفر حساب می‌شود. ثبت شود؟'))return;
+  const b=$('#rvSave');b.disabled=true;
+  const j=await api('review_save',{result_id:RV.id,scores:RV.sc,base:RV.auto});
+  if(j.ok){haptic('ok');toast('نمره ثبت شد: '+fa(j.final),'ok');closeSheet();loadResults();loadMe()}else{toast(j.message,'err');b.disabled=false}
+}
 
-        function selectGrade(gradeNum, element) {
-            document.querySelectorAll('.grade-card').forEach(c => c.classList.remove('selected'));
-            element.classList.add('selected');
-            selection.grade = gradeNum;
+/* ---------- credit ---------- */
+async function loadCredit(){
+  if(!ME)await loadMe(); if(!ME)return;
+  $('#plans').innerHTML=ME.plans.map(p=>`<button class="plan ${p.best?'best':''}" onclick="choosePlan(${p.id})">${p.best?'<span class="tag">🔥 پیشنهاد ویژه</span>':''}<span class="q">${fa(p.credits)}<small>آزمون</small></span><span class="grow"><b>${money(p.amount)} تومان</b><span class="muted">هر آزمون ${money(p.per)} تومان</span></span><span class="muted">انتخاب ‹</span></button>`).join('');
+  const h=$('#payHist');h.innerHTML=skel(1);const j=await api('my_payments');
+  const L={paid:['ok','تایید شد'],pending:['warn','در انتظار'],failed:['bad','رد شد']};
+  h.innerHTML=(j.ok&&j.payments.length)?j.payments.map(p=>{const s=L[p.status]||['mut',p.status];return `<div class="item"><span class="grow"><b>${money(p.amount)} تومان</b><span class="muted">${fa(p.credits)} آزمون</span></span><span class="pill ${s[0]}">${s[1]}</span></div>`}).join(''):'<div class="muted">پرداختی ثبت نشده است.</div>';
+}
+async function choosePlan(id){
+  const j=await api('plan_start',{plan:id});if(!j.ok)return toast(j.message,'err');PLAN=j;
+  sheet(`<h3>پرداخت پکیج ${fa(j.credits)} آزمونی</h3>
+   <p class="muted">مبلغ <b style="color:var(--ink)">${money(j.amount)} تومان</b> را کارت‌به‌کارت واریز کنید:</p>
+   <div class="cardnum" id="cn">${esc(j.card)}</div><div class="muted" style="text-align:center">به نام <b>${esc(j.owner)}</b></div>
+   <div class="sp"></div><button class="btn ghost" onclick="copyCard()">کپی شماره کارت</button>
+   <label class="f">سپس عکس فیش را اینجا بفرستید</label>
+   <label class="drop" id="drop"><input type="file" id="rc" accept="image/*,application/pdf" hidden onchange="rcPicked()"><svg class="ic" style="margin:0 auto 6px;width:30px;height:30px" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg><span id="dropT">انتخاب عکس یا PDF فیش</span></label>
+   <div class="sp"></div><button class="btn" id="rcSend" onclick="sendReceipt()" disabled>ارسال فیش برای تایید</button>
+   <p class="muted" style="text-align:center;margin-top:8px">پس از تایید مدیر، اعتبار شارژ می‌شود و در ربات به شما اطلاع می‌دهیم.</p>`);
+}
+function copyCard(){const n=PLAN.card.replace(/\D/g,'');(navigator.clipboard?navigator.clipboard.writeText(n):Promise.reject()).then(()=>toast('شماره کارت کپی شد','ok')).catch(()=>toast('شماره را انتخاب و کپی کنید'))}
+function rcPicked(){const f=$('#rc').files[0];$('#drop').classList.toggle('has',!!f);$('#dropT').textContent=f?('✓ '+f.name):'انتخاب عکس یا PDF فیش';$('#rcSend').disabled=!f}
+async function sendReceipt(){const f=$('#rc').files[0];if(!f)return;const b=$('#rcSend');b.disabled=true;b.innerHTML='<span class="loader"></span> در حال ارسال…';
+  const j=await api('upload_receipt',{},f);if(j.ok){haptic('ok');closeSheet();toast('فیش ارسال شد؛ منتظر تایید مدیر باشید','ok');loadCredit()}else{toast(j.message,'err');b.disabled=false;b.textContent='ارسال فیش برای تایید'}}
 
-            setTimeout(() => {
-                showStep('step-range');
-            }, 300);
-        }
+/* ---------- more / profile / support / admin ---------- */
+async function loadMore(){
+  if(!ME)await loadMe();if(!ME)return;
+  $('#mName').textContent=ME.teacher.name;$('#mSchool').textContent=ME.teacher.school&&ME.teacher.school!=='نامشخص'?ME.teacher.school+' · '+ME.teacher.subject:'مدرسه ثبت نشده';
+  $('#adminBox').style.display=ME.is_admin?'block':'none';
+  if(ME.is_admin){const j=await api('admin_overview');if(j.ok){$('#aUsers').textContent=fa(j.users);$('#aExams').textContent=fa(j.exams);
+    $('#aPay').innerHTML=j.pending.length?j.pending.map(p=>`<div class="card"><div class="row"><div class="grow"><b>${esc(p.full_name)}</b><div class="muted">${esc(p.school_name)} · ${money(p.amount)} تومان (${fa(p.credits)} آزمون)</div></div></div><div class="sp"></div><div class="row"><button class="btn sm ok" onclick="payAct(${p.id},1)">✅ تایید و شارژ</button><button class="btn sm bad" onclick="payAct(${p.id},0)">رد</button></div><p class="muted" style="margin-top:6px">عکس فیش در چت ربات برای شما ارسال شده است.</p></div>`).join(''):'<div class="muted">فیش در انتظاری نیست.</div>'}}
+}
+async function payAct(id,a){const j=await api('admin_payment',{id,approve:a});toast(j.message,j.ok?'ok':'err');loadMore()}
+function openProfile(){const t=ME.teacher;sheet(`<h3>اطلاعات شما</h3>
+  <label class="f" style="margin-top:0">نام و نام خانوادگی</label><input class="i" id="pN" value="${esc(t.name==='کاربر سوالینو'?'':t.name)}" placeholder="مثلاً ابراهیم اسحقی">
+  <label class="f">نام مدرسه</label><input class="i" id="pS" value="${esc(t.school==='نامشخص'?'':t.school)}" placeholder="مثلاً مدرسه‌ی حضرت مهدی">
+  <label class="f">درس</label><input class="i" id="pU" value="${esc(t.subject)}">
+  <div class="sp"></div><div class="sp"></div><button class="btn" onclick="saveProfile()">ذخیره</button>`)}
+async function saveProfile(){const j=await api('save_profile',{name:$('#pN').value,school:$('#pS').value,subject:$('#pU').value});
+  if(j.ok){ME.teacher=j.teacher;paintMe();loadMore();closeSheet();toast('ذخیره شد','ok')}else toast(j.message,'err')}
+function openSupport(){sheet(`<h3>پشتیبانی</h3><p class="muted">پیام شما مستقیم برای مدیر ارسال می‌شود و در تلگرام پاسخ می‌گیرید.</p>
+  <label class="f">پیام</label><textarea class="i" id="spT" placeholder="مشکل یا پیشنهاد خود را بنویسید…"></textarea>
+  <label class="f">عکس (اختیاری)</label><input type="file" id="spF" accept="image/*" class="i" style="padding:9px">
+  <div class="sp"></div><button class="btn" id="spB" onclick="sendSupport()">ارسال پیام</button>`)}
+async function sendSupport(){const t=$('#spT').value.trim(),f=$('#spF').files[0];if(!t&&!f)return toast('پیام را بنویسید','err');const b=$('#spB');b.disabled=true;
+  const j=await api('support_send',{text:t},f);if(j.ok){closeSheet();toast('پیام شما ارسال شد','ok')}else{toast(j.message,'err');b.disabled=false}}
+function openBroadcast(){sheet(`<h3>پیام همگانی</h3><p class="muted">برای همه‌ی اعضای ربات ارسال می‌شود. ابتدا «آزمایشی» را برای خودتان بفرستید.</p>
+  <textarea class="i" id="bcT" placeholder="متن پیام…"></textarea><div class="sp"></div>
+  <div class="row"><button class="btn ghost" onclick="sendBC(1)">ارسال آزمایشی</button><button class="btn" onclick="sendBC(0)">ارسال به همه</button></div>`)}
+async function sendBC(test){const t=$('#bcT').value.trim();if(!t)return toast('متن را بنویسید','err');
+  if(!test&&!confirm('این پیام برای همه‌ی اعضا ارسال شود؟'))return;
+  const j=await api('admin_broadcast',{text:t,test:test?1:0});
+  if(j.ok){toast(test?'پیام آزمایشی ارسال شد':'ارسال برای '+fa(j.total)+' نفر شروع شد؛ گزارش در ربات می‌آید','ok');if(!test)closeSheet()}else toast(j.message,'err')}
 
-        function prevStep() {
-            const currentStep = document.querySelector('.step.active').id;
-            if (currentStep === 'step-range') {
-                showStep('step-grade');
-            } else if (currentStep === 'step-grade') {
-                showStep('step-type');
-            }
-        }
-
-        /* ---------- بازه درسی ---------- */
-        (function buildTrack() {
-            const t = document.getElementById('track');
-            for (let i = 0; i < 24; i++) { const b = document.createElement('i'); b.style.setProperty('--i', i); t.appendChild(b); }
-        })();
-
-        function bump(id, delta) {
-            const el = document.getElementById(id);
-            let v = parseInt(el.value);
-            if (isNaN(v)) v = id === 'lessonFrom' ? 1 : 4;
-            el.value = Math.min(24, Math.max(1, v + delta));
-            renderRange();
-            if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged && tg.HapticFeedback.selectionChanged();
-        }
-
-        function renderRange() {
-            const from = parseInt(document.getElementById('lessonFrom').value);
-            const to = parseInt(document.getElementById('lessonTo').value);
-            const box = document.getElementById('rangeSummary');
-            const valid = !isNaN(from) && !isNaN(to) && from >= 1 && to <= 24 && from <= to;
-            box.classList.toggle('bad', !valid);
-            box.textContent = valid
-                ? `از درس ${fa(from)} تا درس ${fa(to)}، یعنی ${fa(to - from + 1)} درس`
-                : 'بازه نامعتبر است؛ عددها باید بین ۱ تا ۲۴ و از کوچک به بزرگ باشند';
-            // درس ۱ در سمت راست (راست‌به‌چپ) نمایش داده می‌شود
-            box.classList.remove('flash'); void box.offsetWidth; if (valid) box.classList.add('flash');
-            document.querySelectorAll('#track i').forEach((el, i) => {
-                el.classList.toggle('on', valid && i + 1 >= from && i + 1 <= to);
-            });
-        }
-        document.getElementById('lessonFrom').addEventListener('input', renderRange);
-        document.getElementById('lessonTo').addEventListener('input', renderRange);
-        renderRange();
-
-        async function submitExam() {
-            const from = parseInt(document.getElementById('lessonFrom').value);
-            const to = parseInt(document.getElementById('lessonTo').value);
-
-            if (from < 1 || to > 24 || from > to) {
-                if (tg) tg.showAlert('بازه درسی نامعتبر است. اعداد باید بین ۱ تا ۲۴ و از کوچک به بزرگ باشند.');
-                return;
-            }
-
-            const btn = document.getElementById('generateBtn');
-            btn.disabled = true;
-            btn.innerHTML = '<span class="loader"></span> در حال ساخت...';
-
-            function getInitData() {
-                const tgApp = window.Telegram && window.Telegram.WebApp;
-                if (tgApp && tgApp.initData) return tgApp.initData;
-                const h = new URLSearchParams(location.hash.slice(1));
-                return h.get('tgWebAppData') || '';
-            }
-
-            const initData = getInitData();
-            const urlParams = new URLSearchParams(window.location.search);
-            const fallbackTgId = urlParams.get('tg_id');
-
-            if (!initData && !fallbackTgId) {
-                if(tg) tg.showAlert('خطا: اطلاعات تلگرام یافت نشد. لطفا از طریق ربات وارد شوید.');
-                btn.disabled = false;
-                btn.innerHTML = BTN_HTML;
-                return;
-            }
-
-            try {
-                const res = await fetch('https://api.motadars.ir/create_draft_miniapp.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        initData: initData,
-                        tg_id: fallbackTgId,
-                        grade: selection.grade,
-                        lessonFrom: from,
-                        lessonTo: to,
-                        exam_type: selection.examType
-                    })
-                });
-
-                const data = await res.json();
-
-                if (data.ok) {
-                    burst();
-                    btn.innerHTML = '✓ آماده شد!';
-                    setTimeout(() => { window.location.href = data.edit_link; }, 650);
-                } else {
-                    if(tg) tg.showAlert(data.message || 'خطا در ساخت آزمون.');
-                    btn.disabled = false;
-                    btn.innerHTML = BTN_HTML;
-                }
-            } catch (err) {
-                if(tg) tg.showAlert('خطای شبکه در ارتباط با سرور.');
-                btn.disabled = false;
-                btn.innerHTML = BTN_HTML;
-            }
-        }
-
-        function burst() {
-            if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-            const colors = ['#3d7aa8', '#b9675a', '#e6b450', '#6fb3a0', '#9aa7e8'];
-            for (let i = 0; i < 36; i++) {
-                const c = document.createElement('span');
-                c.className = 'confetti';
-                c.style.left = Math.random() * 100 + 'vw';
-                c.style.background = colors[i % colors.length];
-                c.style.animationDuration = (1.1 + Math.random() * 1.1) + 's';
-                c.style.animationDelay = (Math.random() * .25) + 's';
-                c.style.transform = 'rotate(' + Math.random() * 180 + 'deg)';
-                document.body.appendChild(c);
-                setTimeout(() => c.remove(), 2800);
-            }
-        }
-
-        function openStudio() {
-            try {
-                const target = new URL(STUDIO_URL, window.location.href);
-                if (target.origin === window.location.origin) {
-                    window.location.href = target.href;
-                } else if (tg && typeof tg.openLink === 'function') {
-                    tg.openLink(target.href);
-                } else {
-                    window.location.href = target.href;
-                }
-            } catch (e) {
-                window.location.href = STUDIO_URL;
-            }
-        }
-    </script>
+/* ---------- boot ---------- */
+function boot(){
+  if(window.Telegram&&Telegram.WebApp){tg=Telegram.WebApp;tg.ready();try{tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();tg.setHeaderColor&&tg.setHeaderColor('#f6f9fc');tg.setBackgroundColor&&tg.setBackgroundColor('#f6f9fc')}catch(e){}}
+  else if(!initData()){$('#gate').classList.add('on');return}
+  loadMe();
+}
+let tries=0;(function w(){if(window.Telegram&&Telegram.WebApp||++tries>40)boot();else setTimeout(w,50)})();
+</script>
 </body>
 </html>
