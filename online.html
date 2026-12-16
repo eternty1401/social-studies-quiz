@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#f6f9fc">
+<title>آزمون آنلاین | سوالینو</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{--bg:#f6f9fc;--bg2:#eaeef4;--surf:#fff;--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--line2:#cdd5e0;--blue:#3d7aa8;--blue-h:#2f6590;--blue-t:#e6f0f8;--coral:#b9675a;--coral-t:#f6e9e6;--ok:#2f8f6b;--ok-t:#e3f4ec;--warn:#b98a1f;--warn-t:#fbf1d9;--bad:#b4473f;--bad-t:#f9e5e2;--ui:"Vazirmatn","Segoe UI",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.85;min-height:100dvh;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:620px;margin:0 auto;padding:16px 16px 110px}
+.brand{display:flex;align-items:center;gap:10px;padding:14px 16px;max-width:620px;margin:0 auto;color:var(--blue)}
+.brand b{font-size:18px;color:var(--ink)}.brand i{font-style:normal;color:var(--coral)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:22px;padding:18px;margin-bottom:14px}
+h1{font-size:21px;font-weight:800;line-height:1.5}h2{font-size:17px;font-weight:800}
+.muted{color:var(--ink2);font-size:13px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.tag{background:var(--blue-t);color:var(--blue-h);border-radius:99px;padding:2px 12px;font-size:12.5px;font-weight:700}
+label.f{display:block;font-weight:700;font-size:13px;margin:14px 0 5px}
+.i{width:100%;border:1.5px solid var(--line2);border-radius:14px;background:#fff;padding:12px 14px;outline:none;min-height:50px}
+.i:focus{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-t)}
+textarea.i{min-height:150px;resize:vertical;line-height:1.9}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:16px;background:var(--blue);color:#fff;font-weight:800;font-size:16px;transition:transform .12s}
+.btn:active{transform:scale(.98)}.btn[disabled]{opacity:.5;pointer-events:none}
+.btn.ghost{background:#fff;color:var(--blue-h);border:1.5px solid var(--line2)}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.rules{background:var(--warn-t);border:1px solid #ecd9a3;border-radius:16px;padding:12px 14px;margin-top:16px;font-size:13px}
+.rules li{margin:4px 18px 4px 0}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13.5px}.chk input{width:22px;height:22px;margin-top:3px;accent-color:var(--blue)}
+.err{background:var(--bad-t);color:var(--bad);border-radius:12px;padding:10px 14px;margin-top:12px;font-weight:700;font-size:13.5px;display:none}
+/* exam */
+.top{position:sticky;top:0;z-index:10;background:rgba(246,249,252,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:620px;margin:0 auto;padding:10px 16px}
+.row{display:flex;align-items:center;gap:12px}.grow{flex:1;min-width:0}
+.timer{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;color:var(--blue-h);background:var(--blue-t);border-radius:12px;padding:2px 14px;direction:ltr}
+.timer.low{background:var(--bad-t);color:var(--bad);animation:pl 1s infinite}@keyframes pl{50%{opacity:.55}}
+.bar{height:5px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
+.qno{font-size:13px;color:var(--ink2);font-weight:700}
+.qtext{font-size:17px;font-weight:700;line-height:2;white-space:pre-wrap;word-break:break-word;-webkit-user-select:none;user-select:none}
+.qimgs{display:grid;gap:10px;margin:12px 0}.qimgs img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;max-height:420px;object-fit:contain}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:1.5px solid var(--line2);background:#fff;border-radius:16px;padding:13px 14px;margin-top:10px;min-height:54px;font-weight:600}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--ink2)}
+.opt.on{border-color:var(--blue);background:var(--blue-t)}.opt.on .k{background:var(--blue);border-color:var(--blue);color:#fff}
+.tfrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.tfrow .opt{justify-content:center;margin:0;font-size:17px}
+.photo{margin-top:16px;border:1.5px dashed var(--line2);border-radius:18px;padding:14px;background:#fff}
+.photo.req{border-color:var(--coral)}
+.pbtn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;background:var(--coral-t);color:var(--coral);font-weight:800;width:100%}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.th{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}
+.th img{width:100%;height:100%;object-fit:cover}
+.th .x{position:absolute;top:4px;inset-inline-start:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font-size:15px;line-height:26px}
+.th .pr{position:absolute;inset:0;background:rgba(255,255,255,.8);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--blue-h)}
+.th.bad .pr{background:rgba(249,229,226,.92);color:var(--bad)}
+.foot{position:fixed;bottom:0;inset-inline:0;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));z-index:10}
+.foot-in{max-width:620px;margin:0 auto;display:flex;gap:10px}
+.dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dots button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--line2);background:#fff;font-weight:800;font-size:13px}
+.dots button.cur{border-color:var(--blue);background:var(--blue);color:#fff}.dots button.done{background:var(--ok-t);border-color:#b7e0cd;color:var(--ok)}
+.full{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center;gap:10px}
+.full.on{display:flex}.full .em{font-size:58px;line-height:1}
+.full.warn{background:var(--warn-t)}.full.lock{background:var(--bad-t)}
+.zoom{position:fixed;inset:0;z-index:60;background:#000;display:none;touch-action:none}.zoom.on{display:block}
+.zoom img{position:absolute;top:50%;left:50%;max-width:100%;max-height:100%;transform-origin:center;will-change:transform}
+.zoom .cl{position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px}
+.modal{position:fixed;inset:0;z-index:55;background:rgba(20,30,45,.5);display:none;align-items:center;justify-content:center;padding:24px}.modal.on{display:flex}
+.modal .box{background:#fff;border-radius:22px;padding:20px;max-width:360px;width:100%}
+.wait{display:inline-block;width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .7s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;top:72px;inset-inline:16px;max-width:420px;margin:0 auto;z-index:70;background:#233044;color:#fff;border-radius:14px;padding:11px 16px;text-align:center;font-weight:700;opacity:0;transform:translateY(-8px);transition:.25s;pointer-events:none}.toast.on{opacity:1;transform:none}
+.noselect{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+</style>
+</head>
+<body class="noselect">
+<div class="brand"><svg width="30" height="30" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="28" height="32" rx="5"/><path d="M13 14h14M13 20h14M13 26h8"/></svg><b>سوالینو</b></div>
+
+<main id="scrIntro" class="wrap"><div class="card"><div class="muted">در حال بارگذاری آزمون…</div></div></main>
+
+<div id="scrExam" style="display:none">
+  <div class="top"><div class="top-in"><div class="row"><div class="grow"><div class="qno" id="qNo"></div></div><div class="timer" id="timer">--:--</div></div><div class="bar"><i id="barI" style="width:0"></i></div></div></div>
+  <main class="wrap" id="qWrap"></main>
+  <div class="foot"><div class="foot-in" id="foot"></div></div>
+</div>
+
+<div class="full" id="scrDone"><div class="em">✅</div><h1>آزمون شما ثبت شد</h1><p class="muted" id="doneMsg" style="max-width:320px"></p></div>
+<div class="full warn" id="scrWarn"><div class="em">⚠️</div><h1>اخطار</h1><p style="max-width:320px">شما از صفحه‌ی آزمون خارج شدید. اگر <b>یک بار دیگر</b> خارج شوید، آزمون قفل و برگه‌ی شما همین‌طور ثبت می‌شود.</p><button class="btn" style="max-width:300px;margin-top:10px" onclick="$('#scrWarn').classList.remove('on')">متوجه شدم، ادامه می‌دهم</button></div>
+<div class="full lock" id="scrLock"><div class="em">🔒</div><h1>آزمون قفل شد</h1><p style="max-width:320px">به دلیل خروج مکرر از صفحه، آزمون بسته و پاسخ‌های ثبت‌شده‌ی شما برای معلم ارسال شد.</p></div>
+<div class="zoom" id="zoom"><button class="cl" onclick="closeZoom()">✕</button><img id="zimg" alt=""></div>
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="soalino-math.js"></script>
+<script>
+const API='https://api.motadars.ir/ol_student.php';
+const FA='۰۱۲۳۴۵۶۷۸۹',fa=n=>String(n).replace(/\d/g,d=>FA[d]);
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CODE=new URLSearchParams(location.search).get('c')||'';
+let INFO=null,TOKEN='',ST=null,CUR=0,SEC=0,TICK=0,ENDAT=0,ANS={},PH={},UP=0,SAVE={},away=false,picker=false,busy=false,lastRemain=0;
+
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),2800)}
+function dev(){let d='';try{d=localStorage.getItem('ol_dev')||''}catch(e){}if(!d){d=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random().toString(16).slice(2));try{localStorage.setItem('ol_dev',d)}catch(e){}}return d}
+async function fp(){try{const s=[navigator.userAgent,screen.width+'x'+screen.height,screen.colorDepth,Intl.DateTimeFormat().resolvedOptions().timeZone,navigator.language,navigator.hardwareConcurrency||'',navigator.platform].join('|');const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('').slice(0,32)}catch(e){return''}}
+async function api(action,data={},file){
+  let opt;if(file){const fd=new FormData();fd.append('action',action);Object.entries(data).forEach(([k,v])=>fd.append(k,v));fd.append('file',file,'p.jpg');opt={method:'POST',body:fd}}
+  else opt={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,action})};
+  try{const r=await fetch(API,opt);return await r.json()}catch(e){return{ok:false,net:true,message:'اتصال اینترنت برقرار نیست.'}}
+}
+
+/* ---------- intro ---------- */
+async function loadIntro(){
+  if(!CODE){return introErr('لینک آزمون نامعتبر است.')}
+  const j=await api('info',{code:CODE});
+  if(!j.ok)return introErr(j.message||'آزمون پیدا نشد.');
+  INFO=j;
+  try{TOKEN=localStorage.getItem('ol_tok_'+CODE)||''}catch(e){}
+  if(TOKEN){const s=await api('state',{token:TOKEN});if(s.ok){return enter(s)}else TOKEN=''}
+  if(!j.active)return introErr('این آزمون بسته شده است.');
+  const sc=(j.schools||[]).map(s=>`<option>${esc(s)}</option>`).join(''),gr=(j.grades||[]).map(g=>`<option value="${g}">پایه ${fa(g)}</option>`).join('');
+  $('#scrIntro').innerHTML=`<div class="card"><h1>${esc(j.title)}</h1><div class="muted" style="margin-top:4px">دبیر: ${esc(j.teacher)}</div>
+   <div class="meta"><span class="tag">${esc(j.book)}</span><span class="tag">${fa(j.n)} سؤال</span><span class="tag">${j.mode==='total'?'زمان کل':'زمان هر سؤال جدا'}: حدود ${fa(j.minutes)} دقیقه</span>${j.photo?'<span class="tag" style="background:var(--coral-t);color:var(--coral)">ارسال عکس پاسخ</span>':''}</div></div>
+   <div class="card"><h2>مشخصات شما</h2>
+   <label class="f">نام و نام خانوادگی</label><input class="i" id="fName" autocomplete="name" placeholder="مثلاً علی رضایی">
+   <label class="f">مدرسه</label><select class="i" id="fSchool"><option value="">انتخاب کنید…</option>${sc}</select>
+   <label class="f">پایه</label><select class="i" id="fGrade"><option value="">انتخاب کنید…</option>${gr}</select>
+   <div class="rules"><b>قوانین آزمون</b><ul><li>هر گوشی فقط با یک نام می‌تواند آزمون بدهد (حداکثر ${fa(j.max_attempts)} بار).</li><li>بیرون رفتن از صفحه‌ی آزمون یک بار اخطار دارد؛ <b>بار دوم آزمون قفل می‌شود</b>.</li>${j.mode==='q'?'<li>هر سؤال زمان جداگانه دارد و با تمام شدن زمان به سؤال بعد می‌روید؛ برگشت ممکن نیست.</li>':'<li>زمان کل آزمون محدود است و پس از پایان زمان پاسخ‌ها خودکار ثبت می‌شود.</li>'}${j.photo?'<li>برای سؤال‌های دارای عکس، <b>صبر کنید تا عکس کامل ارسال شود</b> و بعد ادامه دهید.</li>':''}<li>صفحه را نبندید و از گوشی دیگری وارد نشوید.</li></ul></div>
+   <label class="chk"><input type="checkbox" id="fOk"><span>قوانین را خواندم و می‌پذیرم.</span></label>
+   <div class="err" id="fErr"></div>
+   <div style="height:14px"></div><button class="btn" id="goBtn" onclick="startExam()">شروع آزمون</button></div>`;
+}
+function introErr(m){$('#scrIntro').innerHTML=`<div class="card" style="text-align:center"><div style="font-size:44px">😕</div><h2>${esc(m)}</h2><p class="muted">از معلم خود لینک درست را بخواهید.</p></div>`}
+function ferr(m){const e=$('#fErr');e.textContent=m;e.style.display=m?'block':'none'}
+async function startExam(){
+  ferr('');const name=$('#fName').value.trim(),school=$('#fSchool').value,grade=$('#fGrade').value;
+  if(name.split(/\s+/).length<2||name.length<5)return ferr('نام و نام خانوادگی را کامل بنویسید.');
+  if(!school)return ferr('مدرسه را انتخاب کنید.');if(!grade)return ferr('پایه را انتخاب کنید.');
+  if(!$('#fOk').checked)return ferr('برای شروع باید قوانین را بپذیرید.');
+  const b=$('#goBtn');b.disabled=true;b.innerHTML='<span class="wait"></span>';
+  const j=await api('start',{code:CODE,name,school,grade:+grade,device:dev(),fp:await fp()});
+  if(!j.ok){ferr(j.message||'خطا');b.disabled=false;b.textContent='شروع آزمون';return}
+  TOKEN=j.token;try{localStorage.setItem('ol_tok_'+CODE,TOKEN)}catch(e){}
+  enter(j);
+}
+
+/* ---------- exam core ---------- */
+function enter(s){
+  ST=s;ANS=s.answers||{};PH=s.photos||{};
+  if(s.status==='locked')return showEnd('lock');
+  if(s.status!=='in_progress')return showEnd('done');
+  $('#scrIntro').style.display='none';$('#scrExam').style.display='block';
+  CUR=s.cur||0;setTimer(s.remaining);render();
+  document.addEventListener('contextmenu',e=>e.preventDefault());
+  ['copy','cut','paste'].forEach(ev=>document.addEventListener(ev,e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName))e.preventDefault()}));
+  watch();
+}
+function showEnd(kind){
+  clearInterval(TICK);$('#scrExam').style.display='none';$('#scrIntro').style.display='none';
+  if(kind==='lock')$('#scrLock').classList.add('on');
+  else{$('#doneMsg').textContent='پاسخ‌های شما برای معلم ارسال شد و نمره بعد از تصحیح توسط معلم اعلام می‌شود. می‌توانید این صفحه را ببندید.';$('#scrDone').classList.add('on')}
+}
+function curQ(){return ST.mode==='total'?ST.questions[CUR]:ST.questions[0]}
+function fmt(s){s=Math.max(0,Math.floor(s));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function setTimer(rem){ENDAT=Date.now()+rem*1000;SEC=rem;clearInterval(TICK);tick();TICK=setInterval(tick,250)}
+function tick(){const r=Math.max(0,Math.ceil((ENDAT-Date.now())/1000));const t=$('#timer');t.textContent=fmt(r);t.classList.toggle('low',r<=15);
+  const tot=ST.mode==='total'?(INFO.minutes*60):(curQ()?curQ().sec:1);$('#barI').style.width=Math.min(100,(1-r/Math.max(1,tot))*100)+'%';
+  if(r<=0&&!busy)timeUp()}
+async function timeUp(){busy=true;$('#foot').innerHTML='<button class="btn" disabled><span class="wait"></span> ثبت پاسخ‌ها…</button>';
+  await flush();await waitUploads();
+  if(ST.mode==='total')await finish(true);else await next(true);busy=false}
+
+function render(){
+  const q=curQ();if(!q)return;const idx=ST.mode==='total'?CUR:ST.cur;
+  $('#qNo').textContent=`سؤال ${fa(idx+1)} از ${fa(ST.n)} · بارم ${fa(String(q.score).replace('.','/'))}`;
+  let h='<div class="card">'+`<div class="qtext">${richMath(q.text)}</div>`;
+  if(q.images&&q.images.length)h+='<div class="qimgs">'+q.images.map(u=>`<img src="${esc(u)}" alt="تصویر سؤال" onclick="openZoom(this.src)">`).join('')+'</div>';
+  if(q.type==='mcq')h+=q.options.map((o,i)=>o?`<button class="opt ${ANS[q.id]==i?'on':''}" onclick="pick('${q.id}','${i}')"><span class="k">${['الف','ب','ج','د','ه','و'][i]}</span><span>${richMath(o)}</span></button>`:'').join('');
+  else if(q.type==='tf')h+=`<div class="tfrow"><button class="opt ${ANS[q.id]==='T'?'on':''}" onclick="pick('${q.id}','T')">صحیح</button><button class="opt ${ANS[q.id]==='F'?'on':''}" onclick="pick('${q.id}','F')">غلط</button></div>`;
+  else if(q.type==='blank')h+=`<input class="i" style="margin-top:14px" id="ta" value="${esc(ANS[q.id]||'')}" placeholder="پاسخ کوتاه…" oninput="typing('${q.id}',this.value)">`;
+  else h+=`<textarea class="i" style="margin-top:14px" id="ta" placeholder="پاسخ خود را بنویسید…" oninput="typing('${q.id}',this.value)">${esc(ANS[q.id]||'')}</textarea>`;
+  if(q.photo&&q.photo!=='none')h+=`<div class="photo ${q.photo==='req'?'req':''}"><b>${q.photo==='req'?'📷 عکس برگه‌ی حل (الزامی)':'📷 عکس برگه‌ی حل (اختیاری)'}</b><div class="muted">پاسخ را روی کاغذ بنویسید و واضح عکس بگیرید. بعد از انتخاب، صبر کنید تا ✓ بیاید.</div><div style="height:8px"></div>
+    <label class="pbtn"><input type="file" id="pf" accept="image/*" multiple hidden onclick="picker=true" onchange="picked(this,'${q.id}')">＋ گرفتن/انتخاب عکس</label><div class="thumbs" id="thumbs"></div></div>`;
+  h+='</div>';
+  if(ST.mode==='total')h+='<div class="card"><div class="muted">پرش به سؤال</div><div class="dots">'+ST.questions.map((x,i)=>`<button class="${i===CUR?'cur':(ANS[x.id]||(PH[x.id]||[]).length?'done':'')}" onclick="goto(${i})">${fa(i+1)}</button>`).join('')+'</div></div>';
+  $('#qWrap').innerHTML=h;paintThumbs();paintFoot();scrollTo({top:0});
+}
+function paintFoot(){
+  const last=(ST.mode==='total'?CUR:ST.cur)>=ST.n-1;
+  if(ST.mode==='total')$('#foot').innerHTML=`<button class="btn ghost" style="flex:1" ${CUR===0?'disabled':''} onclick="goto(${CUR-1})">‹ قبلی</button>`+(last?`<button class="btn ok" style="flex:1.4" onclick="askFinish()">پایان آزمون</button>`:`<button class="btn" style="flex:1.4" onclick="goto(${CUR+1})">بعدی ›</button>`);
+  else $('#foot').innerHTML=last?`<button class="btn ok" onclick="askFinish()">ثبت و پایان آزمون</button>`:`<button class="btn" onclick="next(false)">ثبت پاسخ و سؤال بعد ›</button>`;
+}
+function pick(qid,v){ANS[qid]=v;render();save(qid)}
+function typing(qid,v){ANS[qid]=v;clearTimeout(SAVE[qid]);SAVE[qid]=setTimeout(()=>save(qid),700)}
+async function save(qid){clearTimeout(SAVE[qid]);delete SAVE[qid];const r=await api('answer',{token:TOKEN,qid,value:ANS[qid]??''});if(r&&r.closed)location.reload();return r}
+async function flush(){const k=Object.keys(SAVE);await Promise.all(k.map(save))}
+async function goto(i){if(i<0||i>=ST.n)return;await flush();CUR=i;render()}
+async function next(auto){
+  if(!auto){if(await blockUploads())return;const q=curQ();if(q.photo==='req'&&!(PH[q.id]||[]).length)return toast('ابتدا عکس برگه‌ی حل را بفرستید.')}
+  await flush();const from=ST.cur;
+  $('#foot').innerHTML='<button class="btn" disabled><span class="wait"></span></button>';
+  const j=await api('next',{token:TOKEN,from});
+  if(!j.ok){paintFoot();return toast(j.message||'خطا؛ دوباره بزنید.')}
+  if(j.status!=='in_progress')return showEnd(j.status==='locked'?'lock':'done');
+  ST=j;ANS={...ANS,...j.answers};PH=j.photos||PH;CUR=j.cur;setTimer(j.remaining);render();
+}
+function askFinish(){
+  const un=ST.questions.length&&ST.mode==='total'?ST.questions.filter(q=>!ANS[q.id]&&!(PH[q.id]||[]).length).length:0;
+  $('#modalBox').innerHTML=`<h2>پایان آزمون؟</h2><p class="muted" style="margin:8px 0 16px">${un?`<b style="color:var(--coral)">${fa(un)} سؤال بی‌پاسخ است.</b> `:''}بعد از ثبت نهایی دیگر نمی‌توانید پاسخ‌ها را تغییر دهید.</p><div class="row"><button class="btn ghost" onclick="$('#modal').classList.remove('on')">برگردم</button><button class="btn ok" onclick="finish(false)">ثبت نهایی</button></div>`;
+  $('#modal').classList.add('on');
+}
+async function finish(auto){
+  $('#modal').classList.remove('on');
+  if(!auto&&await blockUploads())return;
+  await flush();const b=$('#foot');b.innerHTML='<button class="btn" disabled><span class="wait"></span> در حال ثبت…</button>';
+  const j=await api('finish',{token:TOKEN});
+  if(!j.ok){paintFoot();return toast(j.message||'خطا؛ دوباره تلاش کنید.')}
+  showEnd(j.status==='locked'?'lock':'done');
+}
+
+/* ---------- photos ---------- */
+const QUEUE=[];  // عکس‌های در حال ارسال
+function blockUploads(){if(UP>0){toast('عکس هنوز در حال ارسال است؛ چند ثانیه صبر کنید.');return Promise.resolve(true)}return Promise.resolve(false)}
+function waitUploads(){return new Promise(res=>{const t=setInterval(()=>{if(UP<=0){clearInterval(t);res()}},300);setTimeout(()=>{clearInterval(t);res()},120000)})}
+function picked(inp,qid){setTimeout(()=>{picker=false},1500);[...inp.files].forEach(f=>addPhoto(qid,f));inp.value=''}
+async function compress(file){
+  let bmp;try{bmp=await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){bmp=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(file)})}
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,s=Math.min(1,1800/Math.max(w,h));
+  const c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bmp,0,0,c.width,c.height);
+  for(const q of [.86,.78,.7]){const b=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(b&&b.size<1.4*1024*1024)return b;if(q===.7)return b}
+}
+async function addPhoto(qid,file){
+  const item={tmp:'t'+Date.now()+Math.random(),qid,state:'up',url:URL.createObjectURL(file)};(PH[qid]=PH[qid]||[]).push(item);paintThumbs();UP++;
+  try{const blob=await compress(file);let r=null;
+    for(let t=0;t<3&&!(r&&r.ok);t++){r=await api('photo',{token:TOKEN,qid},blob);if(r&&(r.closed||r.expired))break;if(!(r&&r.ok))await new Promise(z=>setTimeout(z,1200))}
+    if(r&&r.ok){item.state='ok';item.id=r.id;item.url=r.url}else{item.state='bad';item.msg=(r&&r.message)||''}
+  }catch(e){item.state='bad'}
+  UP--;paintThumbs();if(item.state==='bad')toast(item.msg||'ارسال عکس ناموفق بود؛ حذف و دوباره بفرستید.')
+}
+function paintThumbs(){const el=$('#thumbs');if(!el)return;const q=curQ();const L=PH[q.id]||[];
+  el.innerHTML=L.map((p,i)=>`<div class="th ${p.state==='bad'?'bad':''}"><img src="${esc(p.url)}" onclick="openZoom(this.src)" alt="">${p.state==='up'?'<div class="pr">در حال ارسال…</div>':p.state==='bad'?'<div class="pr">ناموفق</div>':''}${p.state!=='up'?`<button class="x" onclick="delPhoto('${q.id}',${i})">×</button>`:''}</div>`).join('')}
+async function delPhoto(qid,i){const p=PH[qid][i];PH[qid].splice(i,1);paintThumbs();if(p.id)await api('photo_del',{token:TOKEN,id:p.id})}
+
+/* ---------- anti-cheat ---------- */
+function watch(){
+  const leave=()=>{if(away||picker||!ST||ST.status==='locked'||$('#scrExam').style.display==='none')return;away=true;
+    try{fetch(API,{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'violation',token:TOKEN})}).then(r=>r.json()).then(j=>{if(j&&j.ok){ST.violations=j.violations;ST.status=j.status}}).catch(()=>{})}catch(e){}};
+  const back=async()=>{if(!away)return;await new Promise(r=>setTimeout(r,700));away=false;
+    const j=await api('state',{token:TOKEN});if(!j.ok)return;
+    if(j.status==='locked'){showEnd('lock')}else if(j.status!=='in_progress'){showEnd('done')}else if(j.violations>(ST.shown||0)){ST.shown=j.violations;$('#scrWarn').classList.add('on')}};
+  document.addEventListener('visibilitychange',()=>document.hidden?leave():back());
+  window.addEventListener('blur',()=>setTimeout(()=>{if(!document.hasFocus()||document.hidden)leave()},250));
+  window.addEventListener('focus',back);window.addEventListener('pagehide',leave);
+}
+
+/* ---------- zoom ---------- */
+let Z={s:1,x:0,y:0};
+function openZoom(u){const z=$('#zoom'),i=$('#zimg');i.src=u;Z={s:1,x:0,y:0};applyZ();z.classList.add('on');picker=true}
+function closeZoom(){$('#zoom').classList.remove('on');setTimeout(()=>picker=false,300)}
+function applyZ(){$('#zimg').style.transform=`translate(-50%,-50%) translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+(function(){const z=$('#zoom');let st=null;
+  z.addEventListener('touchstart',e=>{if(e.touches.length===2){st={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),s:Z.s}}else st={x:e.touches[0].clientX-Z.x,y:e.touches[0].clientY-Z.y}},{passive:true});
+  z.addEventListener('touchmove',e=>{if(!st)return;if(e.touches.length===2&&st.d){Z.s=Math.max(1,Math.min(6,st.s*Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)/st.d))}else if(st.x!==undefined&&Z.s>1){Z.x=e.touches[0].clientX-st.x;Z.y=e.touches[0].clientY-st.y}applyZ();e.preventDefault()},{passive:false});
+  z.addEventListener('dblclick',()=>{Z.s=Z.s>1?1:2.5;if(Z.s===1){Z.x=Z.y=0}applyZ()});
+})();
+
+loadIntro();
+</script>
+</body>
+</html>

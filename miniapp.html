@@ -7,6 +7,7 @@
 <title>سوالینو</title>
 <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script src="soalino-math.js"></script>
 <style>
 :root{--bg:#f6f9fc;--bg2:#eaeef4;--surf:#fff;--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--line2:#cdd5e0;--blue:#3d7aa8;--blue-h:#2f6590;--blue-t:#e6f0f8;--coral:#b9675a;--coral-t:#f6e9e6;--ok:#2f8f6b;--ok-t:#e3f4ec;--warn:#b98a1f;--warn-t:#fbf1d9;--bad:#b4473f;--bad-t:#f9e5e2;--shadow:0 14px 30px -18px rgba(40,70,100,.45);--ui:"Vazirmatn","Estedad","Segoe UI",Tahoma,Arial,sans-serif;--tab:64px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -127,6 +128,15 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 .totalbar{position:sticky;bottom:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line);margin:0 -18px -18px;padding:12px 18px calc(12px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:12px}
 .totalbar .sc{font-size:22px;font-weight:800;color:var(--blue-h)}
 
+
+.crumb{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.crumb button{background:var(--bg2);border-radius:99px;padding:2px 12px;font-size:12px;font-weight:700;color:var(--ink2)}.crumb button:last-child{background:var(--blue-t);color:var(--blue-h)}
+.mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.optrow{display:flex;gap:8px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-size:13px}.optrow.sel{border-color:var(--blue);background:var(--blue-t)}.optrow.key{border-color:var(--ok);background:var(--ok-t)}.optrow.bad{border-color:var(--bad);background:var(--bad-t)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.pgrid img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.qimg{width:100%;border-radius:12px;border:1px solid var(--line);margin:6px 0;max-height:300px;object-fit:contain;background:#fff}
+.autob{display:inline-flex;gap:6px;align-items:center;font-weight:800;border-radius:99px;padding:2px 12px;font-size:12.5px}
+.tagin{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tagin span{display:inline-flex;gap:6px;align-items:center;background:var(--blue-t);color:var(--blue-h);border-radius:99px;padding:2px 6px 2px 12px;font-weight:700;font-size:13px}.tagin span button{width:22px;height:22px;border-radius:50%;background:rgba(0,0,0,.12);font-size:14px;line-height:22px}
+.zoom{position:fixed;inset:0;z-index:90;background:#000;display:none;touch-action:none}.zoom.on{display:block}.zoom img{position:absolute;top:50%;left:50%;max-width:100%;max-height:100%;will-change:transform}.zoom .cl{position:absolute;top:14px;right:14px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);color:#fff;font-size:22px}
 /* tab bar */
 .tabs{position:fixed;bottom:0;inset-inline:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--tab)}
@@ -179,7 +189,7 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
   <div class="grid2">
     <button class="tile" onclick="go('results')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h9"/></svg></span><b>تصحیح برگه‌ها</b><small id="hPend">…</small><span class="badge" id="hBadge" style="display:none"></span></button>
     <button class="tile c" onclick="go('credit')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h3"/></svg></span><b>خرید اعتبار</b><small>از ۱۲٬۰۰۰ تومان برای هر آزمون</small></button>
-    <button class="tile" onclick="go('results',1)"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>آزمون‌های آنلاین</b><small id="hAct">…</small></button>
+    <button class="tile" onclick="go('results','x')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><b>آزمون‌های من</b><small id="hAct">…</small></button>
     <button class="tile c" onclick="go('more')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/></svg></span><b>پشتیبانی</b><small>پیام به مدیر سوالینو</small></button>
   </div>
   <div class="card" id="profNudge" style="display:none;margin-top:14px;background:var(--warn-t);border-color:#ecd9a3">
@@ -191,11 +201,11 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 <section class="view" id="v-create">
   <div class="steps" id="cSteps"><i class="on"></i><i></i><i></i></div>
   <div id="c1">
-    <h2 class="t">نوع آزمون</h2><p class="s">آزمون چطور ساخته شود؟</p>
-    <button class="opt" onclick="pickType('online')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>آزمون آنلاین</b><span class="d">دانش‌آموزان با لینک آزمون می‌دهند؛ تصحیح داخل مینی‌اپ</span></span></button>
-    <button class="opt" onclick="pickType('pdf')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span><b>آزمون چاپی (PDF)</b><span class="d">برگه‌ی آماده با سربرگ، بارم و پاسخنامه</span></span></button>
-    <div class="muted" style="text-align:center;margin:6px 0">یا</div>
-    <button class="opt" onclick="openStudio()"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></span><span><b>آزمون دستی (استودیو)</b><span class="d">سؤال‌های خودتان را بنویسید یا از PDF بگیرید</span></span><span class="free">رایگان</span></button>
+    <h2 class="t">ساخت آزمون</h2><p class="s">برای هر درسی — ریاضی، علوم، عربی، زبان و …</p>
+    <button class="opt" onclick="openStudio()" style="border-color:var(--blue);background:var(--blue-t)"><span class="ico" style="background:var(--blue);color:#fff"><svg class="ic" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16z"/></svg></span><span><b>آزمون دستی / از روی PDF</b><span class="d">سؤال‌ها را بنویسید یا فایل PDF را بدهید تا خودکار استخراج شود. در پایان: <b>آنلاین با لینک</b> یا <b>چاپی</b></span></span></button>
+    <div class="muted" style="text-align:center;margin:10px 0">یا از بانک سؤال مطالعات اجتماعی</div>
+    <button class="opt" onclick="pickType('online')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></span><span><b>آزمون آنلاین (بانک سؤال)</b><span class="d">پایه هفتم تا نهم؛ سؤال‌ها خودکار انتخاب می‌شود</span></span></button>
+    <button class="opt" onclick="pickType('pdf')"><span class="ico"><svg class="ic" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><span><b>آزمون چاپی (بانک سؤال)</b><span class="d">برگه‌ی آماده با سربرگ، بارم و پاسخنامه</span></span></button>
   </div>
   <div id="c2" style="display:none">
     <h2 class="t">پایه تحصیلی</h2><p class="s">سؤال‌ها از بانک سؤال همین پایه انتخاب می‌شود.</p>
@@ -216,7 +226,7 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 
 <!-- نتایج و تصحیح -->
 <section class="view" id="v-results">
-  <div class="seg"><button id="sgR" class="on" onclick="resTab('r')">برگه‌ها</button><button id="sgE" onclick="resTab('e')">آزمون‌ها</button></div>
+  <div class="seg"><button id="sgD" class="on" onclick="resTab('d')">داشبورد</button><button id="sgX" onclick="resTab('x')">آزمون‌های من</button><button id="sgB" onclick="resTab('b')">بانک مطالعات</button></div>
   <div id="resBox"></div>
 </section>
 
@@ -234,6 +244,7 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 <section class="view" id="v-more">
   <h2 class="t">بیشتر</h2><p class="s">حساب، پشتیبانی و ابزارهای مدیریتی</p>
   <button class="item" onclick="openProfile()"><span class="av">👤</span><span class="grow"><b id="mName">…</b><span class="muted" id="mSchool"></span></span><span class="muted">ویرایش ‹</span></button>
+  <button class="item" onclick="openTeach()"><span class="av" style="background:var(--ok-t);color:var(--ok)">🏫</span><span class="grow"><b>پروفایل تدریس</b><span class="muted">مدرسه‌ها و کتاب‌هایی که تدریس می‌کنید</span></span><span class="muted">‹</span></button>
   <button class="item" onclick="openSupport()"><span class="av" style="background:var(--coral-t);color:var(--coral)">💬</span><span class="grow"><b>پشتیبانی و ارتباط با مدیر</b><span class="muted">مشکل، پیشنهاد یا انتقاد</span></span><span class="muted">‹</span></button>
   <div id="adminBox" style="display:none">
     <h2 class="t" style="margin-top:20px">پنل مدیر</h2><p class="s">فقط شما این بخش را می‌بینید.</p>
@@ -255,6 +266,7 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div class="zoom" id="zoom"><button class="cl" onclick="closeZoom()">✕</button><img id="zimg" alt=""></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -282,7 +294,7 @@ function go(v,sub){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===v));
   $('#backBtn').classList.toggle('on',v==='create'&&createStep>1);
   if(v==='create')showC(1);
-  if(v==='results'){resTab(sub?'e':'r')}
+  if(v==='results'){resTab(sub||'d')}
   if(v==='credit')loadCredit();
   if(v==='more')loadMore();
   scrollTo({top:0});haptic();
@@ -294,7 +306,7 @@ $('#topCredit').onclick=()=>go('credit');
 /* ---------- me ---------- */
 async function loadMe(){
   const j=await api('me'); if(!j.ok){if(j.code!=='AUTH')toast(j.message,'err');return}
-  ME=j; paintMe();
+  ME=j; paintMe(); loadOlPending();
 }
 function paintMe(){
   const t=ME.teacher, def=(t.name==='کاربر سوالینو'||!t.name);
@@ -302,10 +314,10 @@ function paintMe(){
   $('#hName').textContent=def?first:t.name; $('#hHi').textContent='خوش آمدید 👋';
   $('#hCredit').textContent=fa(t.credits); $('#cCredit').textContent=fa(t.credits);
   $('#topCreditN').textContent=fa(t.credits); $('#topCredit').classList.toggle('low',t.credits<1);
-  $('#hPend').textContent=ME.pending_reviews?fa(ME.pending_reviews)+' برگه منتظر تصحیح':'برگه‌ی تصحیح‌نشده‌ای نیست';
-  const b=$('#hBadge');b.style.display=ME.pending_reviews?'grid':'none';b.textContent=fa(ME.pending_reviews);
-  $('#tabDot').classList.toggle('on',ME.pending_reviews>0);
-  $('#hAct').textContent=fa(ME.active_exams)+' آزمون فعال';
+  const PN=(ME.pending_reviews||0)+OLP;$('#hPend').textContent=PN?fa(PN)+' برگه منتظر تصحیح':'برگه‌ی تصحیح‌نشده‌ای نیست';
+  const b=$('#hBadge');b.style.display=PN?'grid':'none';b.textContent=fa(PN);
+  $('#tabDot').classList.toggle('on',PN>0);
+  $('#hAct').textContent='آزمون‌های من و لینک‌ها';
   $('#profNudge').style.display=(def||t.school==='نامشخص')?'block':'none';
   $('#costNote').textContent=t.credits<1?'⚠️ اعتبار شما صفر است؛ ابتدا از بخش «اعتبار» شارژ کنید.':'با تایید نهایی آزمون، ۱ اعتبار از '+fa(t.credits)+' اعتبار شما کسر می‌شود.';
 }
@@ -316,7 +328,7 @@ function showC(n){createStep=n;['c1','c2','c3'].forEach((id,i)=>$('#'+id).style.
   document.querySelectorAll('#cSteps i').forEach((e,i)=>e.classList.toggle('on',i<n));$('#backBtn').classList.toggle('on',n>1);if(n===3)renderRange();scrollTo({top:0})}
 function pickType(t){SEL.type=t;haptic();showC(2)}
 function pickGrade(g){SEL.grade=g;haptic();showC(3)}
-function openStudio(){const u=new URL(STUDIO,location.href);u.searchParams.set('tg','1');location.href=u.href}
+function openStudio(){try{sessionStorage.setItem('soalino_init',initData())}catch(e){}const u=new URL(STUDIO,location.href);u.searchParams.set('tg','1');location.href=u.href}
 (function(){const t=$('#track');for(let i=0;i<24;i++)t.appendChild(document.createElement('i'))})();
 function bump(id,d){const e=$('#'+id);let v=parseInt(e.value);if(isNaN(v))v=1;e.value=Math.min(24,Math.max(1,v+d));renderRange();haptic()}
 function renderRange(){const f=parseInt($('#lf').value),t=parseInt($('#lt').value),ok=f>=1&&t<=24&&f<=t;const s=$('#sum');s.classList.toggle('bad',!ok);
@@ -337,7 +349,7 @@ async function submitExam(){
 }
 
 /* ---------- results / exams ---------- */
-function resTab(t){RES_TAB=t;$('#sgR').classList.toggle('on',t==='r');$('#sgE').classList.toggle('on',t==='e');t==='r'?loadResults():loadExams()}
+function resTab(t){RES_TAB=t;$('#sgD').classList.toggle('on',t==='d');$('#sgX').classList.toggle('on',t==='x');$('#sgB').classList.toggle('on',t==='b');t==='d'?loadDash():t==='x'?loadMyExams():loadResults()}
 function skel(n=3){return Array(n).fill('<div class="skel"></div>').join('')}
 function emptyBox(m){return `<div class="empty"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg>${m}</div>`}
 const stPill=s=>s==='pending_review'?'<span class="pill warn">منتظر تصحیح</span>':'<span class="pill ok">تصحیح‌شده</span>';
@@ -345,7 +357,7 @@ async function loadResults(){
   const box=$('#resBox');box.innerHTML=skel();
   const j=await api('results',{exam_id:EX_FILTER});
   if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));
-  let h='';if(EX_FILTER)h+=`<button class="btn ghost sm" style="margin-bottom:12px" onclick="EX_FILTER=0;loadResults()">✕ نمایش همه‌ی آزمون‌ها</button>`;
+  let h=`<div class="mini" style="margin:0 0 12px"><button class="btn sm ghost" onclick="loadExams()">آزمون‌های بانک</button>${EX_FILTER?'<button class="btn ghost sm" onclick="EX_FILTER=0;loadResults()">✕ همه</button>':''}</div>`;
   if(!j.results.length)return box.innerHTML=h+emptyBox('هنوز دانش‌آموزی در آزمون‌های شما شرکت نکرده است.');
   const pend=j.results.filter(r=>r.status==='pending_review').length;
   if(pend)h+=`<div class="card" style="background:var(--warn-t);border-color:#ecd9a3"><b>${fa(pend)} برگه منتظر تصحیح است</b><div class="muted">روی هر برگه بزنید و به سؤال‌ها نمره بدهید.</div></div>`;
@@ -356,10 +368,10 @@ async function loadExams(){
   const box=$('#resBox');box.innerHTML=skel();
   const j=await api('exams');if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));
   if(!j.exams.length)return box.innerHTML=emptyBox('هنوز آزمونی نساخته‌اید.');
-  box.innerHTML=j.exams.map(e=>{const on=+e.is_active===1,online=e.exam_type==='online';
+  box.innerHTML='<div class="mini" style="margin:0 0 12px"><button class="btn sm ghost" onclick="loadResults()">برگه‌های بانک</button></div>'+j.exams.map(e=>{const on=+e.is_active===1,online=e.exam_type==='online';
     return `<div class="card"><div class="row"><div class="grow"><b>${esc(e.header_subject||'آزمون')}</b><div class="muted">کد: <span class="num">${esc(e.exam_code)}</span> · ${online?'آنلاین':'چاپی'}</div></div>${online?(on?'<span class="pill ok">فعال</span>':'<span class="pill mut">غیرفعال</span>'):'<span class="pill mut">چاپی</span>'}</div>
     ${online?`<div class="muted" style="margin:8px 0">${fa(e.total)} شرکت‌کننده${+e.pending?` · <b style="color:var(--coral)">${fa(e.pending)} منتظر تصحیح</b>`:''}</div>
-    <div class="row" style="flex-wrap:wrap"><button class="btn sm ghost" onclick="EX_FILTER=${e.id};resTab('r')">نتایج</button><button class="btn sm ghost" onclick="copyLink('${esc(e.exam_code)}')">کپی لینک</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleExam(${e.id},${on?0:1})">${on?'غیرفعال کردن':'فعال کردن'}</button></div>`:''}</div>`}).join('');
+    <div class="row" style="flex-wrap:wrap"><button class="btn sm ghost" onclick="EX_FILTER=${e.id};loadResults()">نتایج</button><button class="btn sm ghost" onclick="copyLink('${esc(e.exam_code)}')">کپی لینک</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleExam(${e.id},${on?0:1})">${on?'غیرفعال کردن':'فعال کردن'}</button></div>`:''}</div>`}).join('');
 }
 function examUrl(code){return 'https://motadars.ir/exam.html?code='+code}
 function copyLink(code){const u=examUrl(code);(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('لینک کپی شد','ok')).catch(()=>{prompt('لینک آزمون:',u)})}
@@ -449,11 +461,159 @@ async function sendBC(test){const t=$('#bcT').value.trim();if(!t)return toast('�
   const j=await api('admin_broadcast',{text:t,test:test?1:0});
   if(j.ok){toast(test?'پیام آزمایشی ارسال شد':'ارسال برای '+fa(j.total)+' نفر شروع شد؛ گزارش در ربات می‌آید','ok');if(!test)closeSheet()}else toast(j.message,'err')}
 
+/* ================= آزمون آنلاین همه‌ی درس‌ها: داشبورد و تصحیح ================= */
+const OLAPI='https://api.motadars.ir/ol_api.php';
+let OLP=0, DASH={tree:null,path:[],list:[]}, GRD=null;
+async function olapi(action,data={},file){
+  let opt;
+  if(file){const fd=new FormData();fd.append('initData',initData());fd.append('action',action);Object.entries(data).forEach(([k,v])=>fd.append(k,v));fd.append('file',file);opt={method:'POST',body:fd}}
+  else opt={method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...data,action,initData:initData()})};
+  try{const r=await fetch(OLAPI,opt);const j=await r.json();if(j.code==='AUTH')$('#gate').classList.add('on');return j}
+  catch(e){return{ok:false,message:'اتصال به سرور برقرار نشد. اینترنت/VPN را بررسی کنید.'}}
+}
+async function loadOlPending(){const j=await olapi('tree');if(j.ok){DASH.tree=j;OLP=j.groups.reduce((a,g)=>a+(+g.pending||0),0);paintMe()}}
+const pend=n=>+n?`<span class="pill warn">${fa(n)} منتظر تصحیح</span>`:'';
+function agg(rows){return rows.reduce((a,r)=>({total:a.total+(+r.total),pending:a.pending+(+r.pending),locked:a.locked+(+r.locked),running:a.running+(+r.running)}),{total:0,pending:0,locked:0,running:0})}
+function openLink(u){try{tg&&tg.openLink?tg.openLink(u):window.open(u,'_blank')}catch(e){window.open(u,'_blank')}}
+
+/* ---- داشبورد: مدرسه ← کتاب ← پایه ← آزمون ← برگه‌ها ---- */
+async function loadDash(keep){
+  const box=$('#resBox');
+  if(!keep){box.innerHTML=skel();const j=await olapi('tree');if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));DASH.tree=j;OLP=j.groups.reduce((a,g)=>a+(+g.pending||0),0);paintMe()}
+  paintDash();
+}
+function dashUp(i){DASH.path=DASH.path.slice(0,i);paintDash()}
+function dashDown(k,v){DASH.path.push({k,v});paintDash()}
+async function paintDash(){
+  const box=$('#resBox'),G=DASH.tree.groups,P=DASH.path;
+  if(!G.length&&!P.length){
+    return box.innerHTML=`<div class="empty"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h4"/></svg><b style="display:block;color:var(--ink)">هنوز دانش‌آموزی آزمون نداده است</b>آزمون آنلاین بسازید و لینکش را برای دانش‌آموزان بفرستید.<div class="sp"></div><button class="btn sm" style="margin:0 auto" onclick="go('create')">ساخت آزمون</button></div>`}
+  let crumb=`<div class="crumb"><button onclick="dashUp(0)">همه‌ی مدرسه‌ها</button>`+P.map((x,i)=>`<button onclick="dashUp(${i+1})">${esc(x.k==='grade'?'پایه '+fa(x.v):x.k==='exam'?x.v.title:x.v)}</button>`).join('')+'</div>';
+  let rows=G;const sel={};P.forEach(x=>{sel[x.k]=x.v});
+  if(sel.school!==undefined)rows=rows.filter(r=>r.school===sel.school);if(sel.book!==undefined)rows=rows.filter(r=>r.book===sel.book);if(sel.grade!==undefined)rows=rows.filter(r=>+r.grade===+sel.grade);
+  let h=crumb;
+  const card=(label,sub,a,k,v)=>`<button class="item" onclick='dashDown("${k}",${JSON.stringify(v).replace(/'/g,"&#39;")})'><span class="av">${esc(String(label).trim().charAt(0))}</span><span class="grow"><b>${esc(label)}</b><span class="muted">${sub}</span></span>${pend(a.pending)||'<span class="muted">‹</span>'}</button>`;
+  const lvl=sel.exam?4:sel.grade!==undefined?3:sel.book!==undefined?2:sel.school!==undefined?1:0;
+  if(lvl===0){h+='<h2 class="t">مدرسه را انتخاب کنید</h2><p class="s">برگه‌ها به تفکیک مدرسه، کتاب و پایه دسته‌بندی شده‌اند.</p>';
+    [...new Set(rows.map(r=>r.school))].forEach(sc=>{const a=agg(rows.filter(r=>r.school===sc));h+=card(sc,fa(a.total)+' برگه',a,'school',sc)})}
+  else if(lvl===1){h+='<h2 class="t">کتاب / درس</h2><p class="s"></p>';
+    [...new Set(rows.map(r=>r.book))].forEach(b=>{const a=agg(rows.filter(r=>r.book===b));h+=card(b,fa(a.total)+' برگه',a,'book',b)})}
+  else if(lvl===2){h+='<h2 class="t">پایه</h2><p class="s"></p>';
+    [...new Set(rows.map(r=>+r.grade))].sort((a,b)=>a-b).forEach(g=>{const a=agg(rows.filter(r=>+r.grade===g));h+=card('پایه '+fa(g),fa(a.total)+' برگه',a,'grade',g)})}
+  else if(lvl===3){h+=`<div class="row" style="margin-bottom:10px"><div class="grow"><h2 class="t" style="margin:0">آزمون‌ها</h2></div><button class="btn sm ghost" onclick='openReport("group")'>📄 لیست نمرات (PDF)</button></div>`;
+    rows.forEach(r=>{h+=`<button class="item" onclick='dashDown("exam",${JSON.stringify({id:r.exam_id,title:r.title}).replace(/'/g,"&#39;")})'><span class="av">📝</span><span class="grow"><b>${esc(r.title)}</b><span class="muted">${fa(r.total)} برگه${+r.locked?' · '+fa(r.locked)+' قفل‌شده':''}${+r.running?' · '+fa(r.running)+' در حال آزمون':''}</span></span>${pend(r.pending)||'<span class="muted">‹</span>'}</button>`})}
+  else{h+=`<div class="row" style="margin-bottom:10px"><div class="grow"><h2 class="t" style="margin:0">${esc(sel.exam.title)}</h2></div><button class="btn sm ghost" onclick='openReport("exam",${sel.exam.id})'>📄 PDF</button></div><div id="attBox">${skel(3)}</div>`;
+    box.innerHTML=h;
+    const j=await olapi('attempts',{exam_id:sel.exam.id,school:sel.school,grade:sel.grade});
+    DASH.list=j.ok?j.attempts.filter(a=>a.status!=='in_progress'):[];
+    $('#attBox').innerHTML=j.ok&&j.attempts.length?j.attempts.map(a=>{
+      const st=a.status==='in_progress'?'<span class="pill mut">در حال آزمون</span>':a.status==='locked'&&!(+a.graded)?'<span class="pill bad">🔒 قفل‌شده</span> '+pend(1):!(+a.graded)?pend(1):`<span class="score">${fa(+a.final_score)}</span>`;
+      return `<button class="item" ${a.status==='in_progress'?'disabled':`onclick="openGrade(${a.id})"`}><span class="av">${esc((a.student_name||'?').charAt(0))}</span><span class="grow"><b>${esc(a.student_name)}</b><span class="muted">${a.status==='locked'?'🔒 قفل‌شده · ':''}${+a.violations?fa(a.violations)+' خروج از صفحه':''}</span></span>${st}</button>`}).join(''):emptyBox('برگه‌ای ثبت نشده است.');
+    return}
+  box.innerHTML=h;
+}
+async function openReport(scope,eid){
+  const sel={};DASH.path.forEach(x=>{sel[x.k]=x.v});
+  const j=await olapi('report_link',scope==='exam'?{scope,exam_id:eid}:{scope,school:sel.school,book:sel.book,grade:sel.grade});
+  if(j.ok){openLink(j.url);toast('گزارش در مرورگر باز شد؛ «چاپ / ذخیره PDF» را بزنید.','ok')}else toast(j.message,'err');
+}
+
+/* ---- تصحیح یک برگه ---- */
+function marksFor(max){const b=[0,.25,.5,1,1.5,2];for(let i=3;i<=Math.floor(max);i++)b.push(i);b.push(max);return [...new Set(b.filter(v=>v<=max+1e-9))].sort((a,b)=>a-b)}
+const LET=['الف','ب','ج','د','ه','و'];
+async function openGrade(id){
+  sheet(skel(2));const j=await olapi('attempt_get',{id});
+  if(!j.ok){closeSheet();return toast(j.message,'err')}
+  GRD={id,sc:{},q:j.questions,total:j.total,auto:{}};
+  j.questions.forEach(q=>{if(q.score!==null){GRD.sc[q.id]=q.score;if(q.auto)GRD.auto[q.id]=1}});
+  const body=j.questions.map((q,i)=>{
+    const imgs=(q.images||[]).map(u=>`<img class="qimg" src="${esc(u)}" onclick="openZoom(this.src)" alt="">`).join('');
+    let ans='';
+    if(q.type==='mcq')ans=q.options.map((o,k)=>o?`<div class="optrow ${String(q.answer)===String(k)?(String(q.key)===String(k)?'sel key':'sel bad'):(String(q.key)===String(k)?'key':'')}"><b>${LET[k]}</b><span>${richMath(o)}</span>${String(q.answer)===String(k)?'<span class="muted" style="margin-inline-start:auto">پاسخ دانش‌آموز</span>':''}</div>`:'').join('');
+    else if(q.type==='tf')ans=`<div class="ans">پاسخ دانش‌آموز: <b>${q.answer==='T'?'صحیح':q.answer==='F'?'غلط':'بی‌پاسخ'}</b> · کلید: <b>${q.key==='T'?'صحیح':'غلط'}</b></div>`;
+    else{ans=`<div class="muted">پاسخ دانش‌آموز</div><div class="ans ${q.answer||q.photos.length?'':'empty'}">${q.answer?esc(q.answer):(q.photos.length?'—':'پاسخی نوشته نشده است.')}</div>`;
+      if(q.photos.length)ans+=`<div class="muted">عکس برگه‌ی دانش‌آموز (برای بزرگ‌نمایی لمس کنید)</div><div class="pgrid">${q.photos.map(p=>`<img src="${esc(p.url)}" onclick="openZoom(this.src)" alt="">`).join('')}</div>`;
+      if(q.key)ans+=`<details class="key"><summary>👁 پاسخ صحیح (کلید)</summary><div>${esc(q.key)}</div></details>`}
+    const manual=!q.auto;
+    const marks=manual?`<div class="muted" style="margin:8px 0 6px">نمره (از ${fa(String(q.max).replace('.','/'))})${q.type==='blank'&&q.score!==null?' · <span style="color:var(--ok)">مطابق کلید، خودکار</span>':''}</div><div class="chips" data-q="${esc(q.id)}">${marksFor(q.max).map(m=>`<button data-v="${m}" class="${GRD.sc[q.id]===m?'on':''}" onclick="setG('${esc(q.id)}',${m},this)">${m===q.max&&m>2?'کامل · ':''}${mk(m)}</button>`).join('')}</div>`
+      :`<div style="margin-top:6px"><span class="autob" style="background:${q.score>0?'var(--ok-t);color:var(--ok)':'var(--bad-t);color:var(--bad)'}">${q.score>0?'✓ درست':'✗ نادرست'} · خودکار ${fa(String(q.score).replace('.','/'))}</span></div>`;
+    return `<div class="q-block"><div class="muted">سؤال ${fa(i+1)} · ${{mcq:'چهارگزینه‌ای',tf:'صحیح/غلط',blank:'جای خالی',essay:'تشریحی'}[q.type]} · ${fa(String(q.max).replace('.','/'))} نمره</div><div class="qt">${richMath(q.text)}</div>${imgs}${ans}${marks}</div>`}).join('');
+  const idx=DASH.list.findIndex(a=>a.id===id),nxt=DASH.list.slice(idx+1).find(a=>!(+a.graded));
+  sheet(`<h3>${esc(j.student)}</h3><div class="muted" style="margin-bottom:6px">${esc(j.school)} · پایه ${fa(j.grade)} · ${esc(j.book)}</div>
+   ${j.status==='locked'?'<div class="card" style="background:var(--bad-t);border-color:#e5b8b2;padding:10px 14px"><b>🔒 آزمون قفل شد</b><div class="muted">دانش‌آموز دو بار از صفحه خارج شد؛ پاسخ‌های ثبت‌شده تا آن لحظه نمایش داده می‌شود.</div></div>':(+j.violations?`<div class="card" style="background:var(--warn-t);border-color:#ecd9a3;padding:10px 14px"><b>⚠️ ${fa(j.violations)} بار خروج از صفحه</b></div>`:'')}
+   ${body}<textarea class="i" id="gCm" placeholder="توضیح برای دانش‌آموز (اختیاری)">${esc(j.comment||'')}</textarea>
+   <div class="totalbar"><div class="grow"><div class="muted">نمره از ${fa(String(j.total).replace('.','/'))}</div><div class="sc" id="gTot"></div></div>
+   <button class="btn sm ghost" style="min-height:48px" onclick="delAttempt(${id})" title="حذف برگه">🗑</button>
+   <button class="btn" style="width:auto;min-width:130px" id="gSave" onclick="saveGrade(${nxt?nxt.id:0})">${nxt?'ثبت و بعدی ›':'ثبت نمره'}</button></div>`);
+  gTotal();
+}
+function setG(q,v,btn){GRD.sc[q]=v;btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));haptic();gTotal()}
+function gTotal(){const s=Object.values(GRD.sc).reduce((a,b)=>a+b,0);$('#gTot').textContent=fa(String(Math.round(s*100)/100).replace('.','/'))}
+async function saveGrade(nextId){
+  const miss=GRD.q.filter(q=>!q.auto&&GRD.sc[q.id]===undefined).length;
+  if(miss&&!confirm(miss+' سؤال بدون نمره است و صفر حساب می‌شود. ثبت شود؟'))return;
+  const b=$('#gSave');b.disabled=true;
+  const j=await olapi('grade_save',{id:GRD.id,scores:GRD.sc,comment:$('#gCm').value});
+  if(!j.ok){toast(j.message,'err');b.disabled=false;return}
+  haptic('ok');toast('ثبت شد: '+fa(String(j.final).replace('.','/'))+' از '+fa(String(j.total).replace('.','/')),'ok');
+  const a=DASH.list.find(x=>x.id===GRD.id);if(a){a.graded=1;a.final_score=j.final}
+  if(nextId){openGrade(nextId)}else{closeSheet();await loadDash();loadOlPending()}
+  if(nextId){loadOlPending()}
+}
+async function delAttempt(id){if(!confirm('این برگه و عکس‌هایش حذف شود تا دانش‌آموز بتواند دوباره آزمون بدهد؟'))return;const j=await olapi('attempt_delete',{id});if(j.ok){closeSheet();toast('حذف شد','ok');paintDash();loadDash()}else toast(j.message,'err')}
+
+/* ---- آزمون‌های من: لینک، اشتراک، فعال/غیرفعال ---- */
+async function loadMyExams(){
+  const box=$('#resBox');box.innerHTML=skel();const j=await olapi('tree');if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));DASH.tree=j;
+  if(!j.exams.length)return box.innerHTML=emptyBox('هنوز آزمون آنلاینی نساخته‌اید.')+`<button class="btn" style="margin-top:10px" onclick="go('create')">ساخت آزمون</button>`;
+  box.innerHTML=j.exams.map(e=>{const on=+e.is_active===1,link=j.link_base+'?c='+e.code;
+    return `<div class="card"><div class="row"><div class="grow"><b>${esc(e.title)}</b><div class="muted">${esc(e.book)} · ${(JSON.parse(e.grades||'[]')).map(g=>'پایه '+fa(g)).join('، ')}${+e.has_photo?' · 📷 عکس':''}</div></div>${on?'<span class="pill ok">فعال</span>':'<span class="pill mut">بسته</span>'}</div>
+    <div class="muted" style="margin:6px 0">${fa(e.total)} برگه${+e.pending?` · <b style="color:var(--coral)">${fa(e.pending)} منتظر تصحیح</b>`:''}</div>
+    <div class="mini"><button class="btn sm" onclick="shareExam('${e.code}','tg')">تلگرام</button><button class="btn sm ok" onclick="shareExam('${e.code}','wa')">واتساپ</button><button class="btn sm ghost" onclick="copyText('${link}')">کپی لینک</button><button class="btn sm ghost" onclick="openReport2(${e.id})">PDF نمرات</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleOl(${e.id},${on?0:1})">${on?'بستن آزمون':'بازکردن'}</button></div></div>`}).join('');
+}
+function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('کپی شد','ok')).catch(()=>prompt('کپی کنید:',t))}
+function shareExam(code,w){const l=DASH.tree.link_base+'?c='+code,t='📝 آزمون آنلاین\nبرای شروع روی لینک بزنید:\n'+l;
+  const u=w==='tg'?'https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent('📝 آزمون آنلاین'):'https://wa.me/?text='+encodeURIComponent(t);
+  try{w==='tg'&&tg&&tg.openTelegramLink?tg.openTelegramLink(u):openLink(u)}catch(e){openLink(u)}}
+async function openReport2(id){const j=await olapi('report_link',{scope:'exam',exam_id:id});j.ok?openLink(j.url):toast(j.message,'err')}
+async function toggleOl(id,a){const j=await olapi('exam_toggle',{id,active:a});if(j.ok){toast(a?'آزمون باز شد':'آزمون بسته شد','ok');loadMyExams()}else toast(j.message,'err')}
+
+/* ---- پروفایل تدریس ---- */
+let TP={schools:[],books:[]};
+async function openTeach(){
+  sheet(skel(2));const j=await olapi('profile_get');if(!j.ok){closeSheet();return toast(j.message,'err')}
+  TP={schools:[...j.profile.schools],books:[...j.profile.books]};paintTeach();
+}
+function paintTeach(){
+  const tags=(k)=>`<div class="tagin">${TP[k].map((x,i)=>`<span>${esc(x)}<button onclick="tpDel('${k}',${i})">×</button></span>`).join('')||'<span class="muted" style="background:none">هنوز چیزی اضافه نشده</span>'}</div>`;
+  sheet(`<h3>پروفایل تدریس</h3><p class="muted" style="margin-bottom:6px">در کدام مدرسه‌ها و چه کتاب‌هایی تدریس می‌کنید؟ هنگام ساخت آزمون و در داشبورد تصحیح از همین‌ها استفاده می‌شود.</p>
+   <label class="f">مدرسه‌ها</label>${tags('schools')}<div class="row"><input class="i" id="tpS" placeholder="نام مدرسه"><button class="btn sm" onclick="tpAdd('schools','tpS')">＋</button></div>
+   <label class="f">کتاب‌ها / درس‌ها</label>${tags('books')}<div class="row"><input class="i" id="tpB" list="tpL" placeholder="مثلاً ریاضی"><datalist id="tpL">${['ریاضی','علوم تجربی','فارسی','عربی','زبان انگلیسی','مطالعات اجتماعی','هدیه‌های آسمان','قرآن','فیزیک','شیمی','زیست‌شناسی','هندسه','کار و فناوری','هنر'].map(x=>`<option value="${x}">`).join('')}</datalist><button class="btn sm" onclick="tpAdd('books','tpB')">＋</button></div>
+   <div class="sp"></div><div class="sp"></div><button class="btn" onclick="saveTeach()">ذخیره</button>`);
+}
+function tpAdd(k,id){const v=$('#'+id).value.trim();if(!v)return;if(!TP[k].includes(v))TP[k].push(v);paintTeach()}
+function tpDel(k,i){TP[k].splice(i,1);paintTeach()}
+async function saveTeach(){const j=await olapi('profile_save',TP);if(j.ok){closeSheet();toast('ذخیره شد','ok')}else toast(j.message,'err')}
+
+/* ---- نمایش بزرگ‌شونده‌ی عکس (پینچ و جابه‌جایی) ---- */
+let Z={s:1,x:0,y:0};
+function openZoom(u){$('#zimg').src=u;Z={s:1,x:0,y:0};applyZ();$('#zoom').classList.add('on')}
+function closeZoom(){$('#zoom').classList.remove('on')}
+function applyZ(){$('#zimg').style.transform=`translate(-50%,-50%) translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+(function(){const z=$('#zoom');let st=null;
+  z.addEventListener('touchstart',e=>{if(e.touches.length===2)st={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),s:Z.s};else st={x:e.touches[0].clientX-Z.x,y:e.touches[0].clientY-Z.y}},{passive:true});
+  z.addEventListener('touchmove',e=>{if(!st)return;if(e.touches.length===2&&st.d)Z.s=Math.max(1,Math.min(8,st.s*Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)/st.d));else if(st.x!==undefined&&Z.s>1){Z.x=e.touches[0].clientX-st.x;Z.y=e.touches[0].clientY-st.y}applyZ();e.preventDefault()},{passive:false});
+  z.addEventListener('dblclick',()=>{Z.s=Z.s>1?1:2.5;if(Z.s===1)Z.x=Z.y=0;applyZ()});
+  z.addEventListener('wheel',e=>{Z.s=Math.max(1,Math.min(8,Z.s*(e.deltaY<0?1.15:.87)));applyZ();e.preventDefault()},{passive:false});
+})();
+
 /* ---------- boot ---------- */
 function boot(){
   if(window.Telegram&&Telegram.WebApp){tg=Telegram.WebApp;tg.ready();try{tg.expand();tg.disableVerticalSwipes&&tg.disableVerticalSwipes();tg.setHeaderColor&&tg.setHeaderColor('#f6f9fc');tg.setBackgroundColor&&tg.setBackgroundColor('#f6f9fc')}catch(e){}}
   else if(!initData()){$('#gate').classList.add('on');return}
+  try{sessionStorage.setItem('soalino_init',initData())}catch(e){}
   loadMe();
+  if(location.hash==='#dash')go('results','d');
 }
 let tries=0;(function w(){if(window.Telegram&&Telegram.WebApp||++tries>40)boot();else setTimeout(w,50)})();
 </script>
