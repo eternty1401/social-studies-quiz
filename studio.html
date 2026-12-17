@@ -187,6 +187,7 @@ input[type=file]{display:none}
 .olm .qrow{border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin-top:8px}
 .olm .qrow b{font-size:13px}.olm .qrow .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:6px}.olm .qrow .g label{font-size:11px;color:var(--ink2,#6a7587);display:block}
 .olm .qrow textarea{min-height:48px;margin-top:6px}
+.olm .qfull{background:var(--bg2,#f4f7fa);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13.5px;line-height:1.9}.olm .qfull img{display:block;max-width:100%;max-height:220px;margin:6px auto;border-radius:6px;background:#fff}.olm .qfull .qo{padding:1px 0}.olm .qfull .qo b{color:var(--blue,#3b7aa8)}
 .olm .cost{background:rgba(61,122,168,.12);border-radius:12px;padding:9px 12px;margin-top:12px;font-weight:700;font-size:13px}
 .olm .err{background:rgba(180,71,63,.14);color:#b4473f;border-radius:10px;padding:8px 12px;margin-top:10px;font-weight:700;font-size:13px;display:none}
 .olm .acts{display:flex;gap:8px;margin-top:14px;position:sticky;bottom:-24px;background:var(--surf);padding:10px 0 4px}.olm .acts .btn{flex:1}
@@ -352,6 +353,7 @@ html,body{height:auto;overflow:visible;background:#fff}
         <p class="hint">فایل PDF را بارگذاری کنید؛ متن همه‌ی سؤال‌ها (بدون سربرگ) خودکار خوانده می‌شود، نوع هر سؤال (صحیح‌غلط، جاخالی، چهارگزینه‌ای، تشریحی) تشخیص داده می‌شود و در همین بخش قرار می‌گیرد. اگر PDF سه صفحه باشد، برگه طوری فشرده می‌شود که دو صفحه شود. اگر چیزی درست نبود، سؤال را ویرایش کنید یا با «برش دستی» دورش کادر بکشید و نوشته‌ها را روی PDF تغییر دهید.</p>
         <div id="autoBar" hidden style="margin-top:10px"><div class="hint" id="autoMsg" style="margin:0 0 8px"></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost sm" id="autoManual" type="button" style="width:auto">✂ برش / ویرایش دستی PDF</button><button class="btn ghost sm" id="autoUndo" type="button" style="width:auto" hidden>↶ لغو سؤال‌های استخراج‌شده</button></div></div>
       </div>
+      <div id="qClearBar" hidden style="margin:8px 0;display:flex;justify-content:flex-end"><button class="btn ghost sm" id="qClear" type="button" style="width:auto;color:#b3261e;border-color:#e3b4b0">🗑 حذف همه‌ی سؤال‌ها</button></div>
       <div id="qList"></div>
       <div class="add-head">افزودن سؤال تازه</div>
       <div class="tiles" id="tiles"></div>
@@ -733,6 +735,7 @@ function qBody(q){
  return o+"</div>"}
 function renderQuestions(){
  var h="";
+ try{var cb=$("#qClearBar");if(cb)cb.hidden=!S.questions.length}catch(_){}
  if(!S.questions.length)h='<div class="empty">هنوز سؤالی نیست.<br>از نوع‌های پایین یکی را انتخاب کنید یا یک PDF بارگذاری کنید.</div>';
  S.questions.forEach(function(q,i){var open=openQ===q.id,t=TYPES[q.type]||TYPES.essay;
   h+='<article class="qc'+(open?" open":"")+'" data-q="'+q.id+'"'+(open?"":' draggable="true"')+'><header class="qc-h" data-act="toggle"><span class="grip">⋮⋮</span><span class="qn">'+toNum(i+1)+'</span><span class="qt">'+t.n+'</span><span class="snip">'+esc(snippet(q))+'</span><span class="sc">'+(q.score?toNum(q.score):"")+'</span><span class="chev">‹</span></header>'+(open?qBody(q):"")+"</article>"});
@@ -1545,6 +1548,7 @@ async function autoRun(){
  }catch(e){console.error(e);autoBar("استخراج خودکار ناموفق بود؛ از «برش دستی» استفاده کنید.",false)}
  finally{AUTO.busy=false}}
 
+ $("#qClear").onclick=function(){var n=S.questions.length;if(!n)return;if(!confirm("همه‌ی "+toNum(n)+" سؤال حذف شود؟ این کار قابل بازگشت نیست."))return;S.questions=[];AUTO.ids=[];openQ=null;renderQuestions();renderPaper();save();autoBar("همه‌ی سؤال‌ها حذف شد.",false);toast("همه‌ی سؤال‌ها حذف شد")};
  $("#autoUndo").onclick=function(){var n=0;S.questions=S.questions.filter(function(q){if(AUTO.ids.indexOf(q.id)>-1){n++;return false}return true});AUTO.ids=[];openQ=null;renderQuestions();renderPaper();save();autoBar("استخراج لغو شد ("+toNum(n)+" سؤال حذف شد).",false);toast("سؤال‌های استخراج‌شده حذف شد")};
  $("#autoManual").onclick=async function(){
   try{await loadPdfJs();if(!AUTO.buf){toast("ابتدا PDF را بارگذاری کنید");return}
@@ -1571,6 +1575,7 @@ window.__S=function(){return S};
 })();
 </script>
 <div class="modal" id="olModal"><div class="olm" id="olBox"></div></div>
+<script src="soalino-math.js"></script>
 <script>
 (function(){
 var API="https://api.motadars.ir/ol_api.php";
@@ -1589,6 +1594,12 @@ async function api(action,data,file){
 }
 function box(h){$("#olBox").innerHTML=h;$("#olModal").classList.add("open")}
 function close(){if(BUSY)return;$("#olModal").classList.remove("open")}
+function qFull(x){
+  var t=String(x.text||"").replace(/⟦[^⟧]*⟧/g,"").trim(),h='<div class="qfull">';
+  if(t)h+='<div class="qtx">'+(window.richMath?richMath(t):esc(t)).replace(/\n/g,"<br>")+'</div>';
+  (x.images||[]).slice(0,6).forEach(function(u){h+='<img src="'+esc(u)+'" alt="">'});
+  if(x.type==="mcq"){var L=["الف","ب","ج","د"];(x.options||[]).forEach(function(o,k){if(o)h+='<div class="qo"><b>'+L[k]+')</b> '+(window.richMath?richMath(o):esc(o))+'</div>'})}
+  return h+'</div>'}
 function snippet(q){var t=String(q.text||"").replace(/⟦[^⟧]*⟧/g,"").replace(/\s+/g," ").trim();return t.slice(0,60)||(q.images&&q.images.length?"(سؤال تصویری)":"(بدون متن)")}
 
 // سؤال‌های استودیو → سؤال‌های قابل آنلاین‌شدن (سؤال گروهی به چند سؤال تبدیل می‌شود)
@@ -1625,10 +1636,10 @@ function form(S){
   var gr="";for(var g=1;g<=12;g++)gr+='<button type="button" class="chip'+(GR[g]?" on":"")+'" data-g="'+g+'">'+faN(g)+'</button>';
   var rows=ITEMS.map(function(x,i){
     var isK=x.type==="mcq"||x.type==="tf";
-    var ansSel=x.type==="mcq"?'<label>پاسخ صحیح</label><select data-i="'+i+'" data-k="key"><option value="">؟</option>'+[0,1,2,3].map(function(k){return x.options[k]?'<option value="'+k+'"'+(String(x.key)===String(k)?" selected":"")+'>'+["الف","ب","ج","د"][k]+'</option>':""}).join("")+'</select>'
-      :x.type==="tf"?'<label>پاسخ صحیح</label><select data-i="'+i+'" data-k="key"><option value="">؟</option><option value="T"'+(x.key==="T"?" selected":"")+'>صحیح</option><option value="F"'+(x.key==="F"?" selected":"")+'>غلط</option></select>'
+    var ansSel=x.type==="mcq"?'<label>پاسخ صحیح (اختیاری)</label><select data-i="'+i+'" data-k="key"><option value="">— بدون کلید —</option>'+[0,1,2,3].map(function(k){return x.options[k]?'<option value="'+k+'"'+(String(x.key)===String(k)?" selected":"")+'>'+["الف","ب","ج","د"][k]+'</option>':""}).join("")+'</select>'
+      :x.type==="tf"?'<label>پاسخ صحیح (اختیاری)</label><select data-i="'+i+'" data-k="key"><option value="">— بدون کلید —</option><option value="T"'+(x.key==="T"?" selected":"")+'>صحیح</option><option value="F"'+(x.key==="F"?" selected":"")+'>غلط</option></select>'
       :'<label>عکس پاسخ</label><select data-i="'+i+'" data-k="photo"><option value="none">ندارد</option><option value="opt"'+(x.photo==="opt"?" selected":"")+'>اختیاری</option><option value="req"'+(x.photo==="req"?" selected":"")+'>الزامی</option></select>';
-    return '<div class="qrow"><b>'+faN(i+1)+'. '+TN[x.type]+' — '+esc(snippet(x))+'</b><div class="g">'
+    return '<div class="qrow"><b>'+faN(i+1)+'. '+TN[x.type]+'</b>'+qFull(x)+'<div class="g">'
       +'<div><label>زمان (دقیقه)</label><input type="number" step="0.5" min="0.25" data-i="'+i+'" data-k="min" value="'+(x.sec/60)+'"></div>'
       +'<div><label>بارم</label><input type="number" step="0.25" min="0" data-i="'+i+'" data-k="score" value="'+(x.score||"")+'" placeholder="خودکار"></div>'
       +'<div>'+ansSel+'</div></div>'
@@ -1642,7 +1653,7 @@ function form(S){
     +'<label class="f">پایه‌ها</label><div class="chips" id="olGr">'+gr+'</div>'
     +'<label class="f">نحوه‌ی زمان‌بندی</label><div class="seg"><button type="button" data-m="q" class="'+(MODE==="q"?"on":"")+'">زمان جدا برای هر سؤال</button><button type="button" data-m="total" class="'+(MODE==="total"?"on":"")+'">زمان کل آزمون</button></div>'
     +'<div id="olTotal" style="display:'+(MODE==="total"?"block":"none")+'"><label class="f">زمان کل (دقیقه)</label><input type="number" id="olTotalMin" min="1" value="'+Math.max(5,Math.ceil(ITEMS.reduce(function(a,x){return a+x.sec},0)/60))+'"></div>'
-    +'<div id="olRows"><p class="sub" style="margin-top:12px">زمان، بارم و تنظیمات هر سؤال:</p>'+rows+'</div>'
+    +'<div id="olRows"><p class="sub" style="margin-top:12px">متن کامل هر سؤال را ببینید و زمان و بارمش را تعیین کنید. پاسخ صحیح اختیاری است؛ اگر نگذارید، خودتان تصحیح می‌کنید.</p>'+rows+'</div>'
     +'<div class="cost" id="olCost"></div><div class="err" id="olErr"></div>'
     +'<div class="acts"><button class="btn ghost" id="olCancel" type="button">انصراف</button><button class="btn" id="olGo" type="button">انتشار و دریافت لینک</button></div>');
   paintSch();$("#olCancel").onclick=close;cc();
@@ -1664,7 +1675,7 @@ async function publish(){
   if(BUSY)return;err("");
   var schools=Object.keys(SCH).filter(function(s){return SCH[s]}),grades=Object.keys(GR).filter(function(g){return GR[g]}).map(Number),book=$("#olBook").value.trim();
   if(!book)return err("نام کتاب/درس را بنویسید.");if(!schools.length)return err("حداقل یک مدرسه انتخاب کنید.");if(!grades.length)return err("حداقل یک پایه انتخاب کنید.");
-  for(var i=0;i<ITEMS.length;i++){var x=ITEMS[i];if((x.type==="mcq"||x.type==="tf")&&x.key==="")return err("پاسخ صحیح سؤال "+faN(i+1)+" را مشخص کنید.");if(!String(x.text).trim()&&!x.images.length)return err("سؤال "+faN(i+1)+" متن یا تصویر ندارد.")}
+  for(var i=0;i<ITEMS.length;i++){var x=ITEMS[i];if(!String(x.text).trim()&&!x.images.length)return err("سؤال "+faN(i+1)+" متن یا تصویر ندارد.")}
   var c=cost();if(P.credits<c.n)return err("اعتبار کافی نیست. در مینی‌اپ بخش «اعتبار» را شارژ کنید.");
   BUSY=true;var go=$("#olGo");go.disabled=true;
   var qs=[];
