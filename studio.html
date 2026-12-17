@@ -1106,10 +1106,24 @@ function bbox(ctx,sx,sy,sw,sh){
  if(x1<0)return null;
  return{x:sx+x0,y:sy+y0,w:x1-x0+1,h:y1-y0+1}}
 function pxRect(f){var cv=$("#pdfCanvas"),W=cv.width,H=cv.height,sx=Math.max(0,Math.round(f.x*W)),sy=Math.max(0,Math.round(f.y*H));return{x:sx,y:sy,w:Math.max(1,Math.min(W-sx,Math.round(f.w*W))),h:Math.max(1,Math.min(H-sy,Math.round(f.h*H)))}}
-function cutOut(x,y,w,h){
+function cleanCanvas(c){
+ var W=c.width,H=c.height,cx=c.getContext("2d"),d=cx.getImageData(0,0,W,H).data;
+ function dk(x,y){var i=(y*W+x)*4;return d[i]+d[i+1]+d[i+2]<500}
+ function rd(y){var n=0;for(var x=0;x<W;x++)if(dk(x,y))n++;return n/W}
+ function cd(x,t,b){var n=0;for(var y=t;y<=b;y++)if(dk(x,y))n++;return n/(b-t+1)}
+ var t=0,b=H-1,l=0,r=W-1,f;
+ while(t<b&&((f=rd(t))>.5||f<.002))t++;
+ while(b>t&&((f=rd(b))>.5||f<.002))b--;
+ while(l<r&&((f=cd(l,t,b))>.5||f<.002))l++;
+ while(r>l&&((f=cd(r,t,b))>.5||f<.002))r--;
+ if(r-l<30||b-t<12)return c;
+ var p=10,o=document.createElement("canvas");o.width=r-l+1+2*p;o.height=b-t+1+2*p;
+ var ox=o.getContext("2d");ox.fillStyle="#fff";ox.fillRect(0,0,o.width,o.height);ox.drawImage(c,l,t,r-l+1,b-t+1,p,p,r-l+1,b-t+1);return o}
+function cutOut(x,y,w,h,clean){
  var cv=$("#pdfCanvas"),c=document.createElement("canvas");c.width=w;c.height=h;
  var x2=c.getContext("2d");x2.fillStyle="#fff";x2.fillRect(0,0,w,h);x2.drawImage(cv,x,y,w,h,0,0,w,h);
- return{url:c.toDataURL("image/jpeg",.9),wFrac:w/cv.width,box:{x:x/cv.width,y:y/cv.height,w:w/cv.width,h:h/cv.height}}}
+ var o=clean?cleanCanvas(c):c;
+ return{url:o.toDataURL("image/jpeg",.9),wFrac:o.width/cv.width,box:{x:x/cv.width,y:y/cv.height,w:w/cv.width,h:h/cv.height}}}
 function addCrop(c){
  var q=newQ("pdfq");q.images=[c.url];q.imgCols=1;q.imgLine="no";q.imageAlign="center";q.imagePos="below";
  q.imageWidth=Math.max(60,Math.min(628,Math.round(c.wFrac*794)));q.noNum=$("#pdfNoNum").checked;
@@ -1121,12 +1135,12 @@ function pdfAddRect(){
  PI.sel=null;
  if(!b){pdfAfter(0);return}
  var p=8,y0=Math.max(r.y,b.y-p),y1=Math.min(r.y+r.h,b.y+b.h+p);
- addCrop(cutOut(r.x,y0,r.w,y1-y0));pdfAfter(1)}
+ addCrop(cutOut(r.x,y0,r.w,y1-y0,1));pdfAfter(1)}
 function pdfAddPage(){
  var cv=$("#pdfCanvas"),b=bbox(cv.getContext("2d"),0,0,cv.width,cv.height);
  if(!b){pdfAfter(0);return}
  var p=10,x0=Math.max(0,b.x-p),y0=Math.max(0,b.y-p),x1=Math.min(cv.width,b.x+b.w+p),y1=Math.min(cv.height,b.y+b.h+p);
- addCrop(cutOut(x0,y0,x1-x0,y1-y0));PI.sel=null;PI.lines=[];pdfAfter(1)}
+ addCrop(cutOut(x0,y0,x1-x0,y1-y0,1));PI.sel=null;PI.lines=[];pdfAfter(1)}
 function pdfAddLines(){
  var ys=PI.lines.slice().sort(function(a,b){return a-b});
  if(ys.length<2){toast("حداقل دو خط جداکننده لازم است");return}
@@ -1136,7 +1150,7 @@ function pdfAddLines(){
  var ux0,ux1,p=8;
  if(PI.sel){ux0=parts[0].r.x;ux1=parts[0].r.x+parts[0].r.w}
  else{ux0=Math.min.apply(null,parts.map(function(t){return t.b.x}))-p;ux1=Math.max.apply(null,parts.map(function(t){return t.b.x+t.b.w}))+p;ux0=Math.max(0,ux0);ux1=Math.min(cv.width,ux1)}
- parts.forEach(function(t){var y0=Math.max(t.r.y,t.b.y-p),y1=Math.min(t.r.y+t.r.h,t.b.y+t.b.h+p);addCrop(cutOut(ux0,y0,ux1-ux0,y1-y0))});
+ parts.forEach(function(t){var y0=Math.max(t.r.y,t.b.y-p),y1=Math.min(t.r.y+t.r.h,t.b.y+t.b.h+p);addCrop(cutOut(ux0,y0,ux1-ux0,y1-y0,1))});
  PI.lines=[];PI.sel=null;pdfAfter(parts.length)}
 function pdfUndo(){
  var a=PI.added.pop();if(!a){toast("برشی برای لغو نیست");return}

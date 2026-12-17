@@ -39,7 +39,7 @@ textarea.i{min-height:150px;resize:vertical;line-height:1.9}
 .bar{height:5px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .qno{font-size:13px;color:var(--ink2);font-weight:700}
 .qtext{font-size:17px;font-weight:700;line-height:2;white-space:pre-wrap;word-break:break-word;-webkit-user-select:none;user-select:none}
-.qimgs{display:grid;gap:10px;margin:12px 0}.qimgs img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff;display:block}.mt{margin-top:12px}.mrow{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.mrow .ml{font-weight:700;margin-bottom:6px}.mrow select{width:100%}.mleg{background:var(--soft,#f3f7fa);border-radius:12px;padding:8px 12px;margin:8px 0;line-height:2}.tscroll{overflow-x:auto;margin-top:12px}.tbl{border-collapse:collapse;width:100%;min-width:260px}.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-size:14px}.tbl td input{width:100%;min-width:70px;border:1.5px dashed #9bb3c7;border-radius:8px;padding:6px;font:inherit;text-align:center;background:#fffef6}.vrow{margin-bottom:10px}.vrow b{display:block;margin-bottom:4px}
+.qimgs{display:grid;gap:10px;margin:12px 0}.qimgs img{width:100%;height:auto;border:0;border-radius:0;background:#fff;display:block}.zbtn{display:block;width:100%;margin:6px 0 0;padding:9px;border:1.5px solid var(--line);border-radius:12px;background:#f4f8fb;color:var(--blue,#3b7aa8);font:inherit;font-weight:700;cursor:pointer}.zoom .rt{position:absolute;top:14px;left:14px;z-index:2;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.2);color:#fff;font-size:22px;border:0}.mt{margin-top:12px}.mrow{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.mrow .ml{font-weight:700;margin-bottom:6px}.mrow select{width:100%}.mleg{background:var(--soft,#f3f7fa);border-radius:12px;padding:8px 12px;margin:8px 0;line-height:2}.tscroll{overflow-x:auto;margin-top:12px}.tbl{border-collapse:collapse;width:100%;min-width:260px}.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-size:14px}.tbl td input{width:100%;min-width:70px;border:1.5px dashed #9bb3c7;border-radius:8px;padding:6px;font:inherit;text-align:center;background:#fffef6}.vrow{margin-bottom:10px}.vrow b{display:block;margin-bottom:4px}
 .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:1.5px solid var(--line2);background:#fff;border-radius:16px;padding:13px 14px;margin-top:10px;min-height:54px;font-weight:600}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--ink2)}
 .opt.on{border-color:var(--blue);background:var(--blue-t)}.opt.on .k{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -85,7 +85,7 @@ textarea.i{min-height:150px;resize:vertical;line-height:1.9}
 <div class="full" id="scrDone"><div class="em">✅</div><h1>آزمون شما ثبت شد</h1><p class="muted" id="doneMsg" style="max-width:320px"></p></div>
 <div class="full warn" id="scrWarn"><div class="em">⚠️</div><h1>اخطار</h1><p style="max-width:320px">شما از صفحه‌ی آزمون خارج شدید. اگر <b>یک بار دیگر</b> خارج شوید، آزمون قفل و برگه‌ی شما همین‌طور ثبت می‌شود.</p><button class="btn" style="max-width:300px;margin-top:10px" onclick="$('#scrWarn').classList.remove('on')">متوجه شدم، ادامه می‌دهم</button></div>
 <div class="full lock" id="scrLock"><div class="em">🔒</div><h1>آزمون قفل شد</h1><p style="max-width:320px">به دلیل خروج مکرر از صفحه، آزمون بسته و پاسخ‌های ثبت‌شده‌ی شما برای معلم ارسال شد.</p></div>
-<div class="zoom" id="zoom"><button class="cl" onclick="closeZoom()">✕</button><img id="zimg" alt=""></div>
+<div class="zoom" id="zoom"><button class="cl" onclick="closeZoom()">✕</button><button class="rt" onclick="rotZ()" aria-label="چرخش">↻</button><img id="zimg" alt=""></div>
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -171,7 +171,7 @@ function render(){
   const q=curQ();if(!q)return;const idx=ST.mode==='total'?CUR:ST.cur;
   $('#qNo').textContent=`سؤال ${fa(idx+1)} از ${fa(ST.n)} · بارم ${fa(String(q.score).replace('.','/'))}`;
   let h='<div class="card">'+`<div class="qtext">${richMath(q.text)}</div>`;
-  if(q.images&&q.images.length)h+='<div class="qimgs">'+q.images.map(u=>`<img src="${esc(u)}" alt="تصویر سؤال" onclick="openZoom(this.src)">`).join('')+'</div>';
+  if(q.images&&q.images.length)h+='<div class="qimgs">'+q.images.map(u=>`<img src="${esc(u)}" alt="تصویر سؤال" onclick="openZoom(this.src)" onload="wideHint(this)">`).join('')+'</div>';
   if(q.type==='mcq')h+=q.options.map((o,i)=>o?`<button class="opt ${ANS[q.id]==i?'on':''}" onclick="pick('${q.id}','${i}')"><span class="k">${['الف','ب','ج','د','ه','و'][i]}</span><span>${richMath(o)}</span></button>`:'').join('');
   else if(q.type==='tf')h+=`<div class="tfrow"><button class="opt ${ANS[q.id]==='T'?'on':''}" onclick="pick('${q.id}','T')">صحیح</button><button class="opt ${ANS[q.id]==='F'?'on':''}" onclick="pick('${q.id}','F')">غلط</button></div>`;
   else if(q.type==='blank')h+=`<input class="i" style="margin-top:14px" id="ta" value="${esc(ANS[q.id]||'')}" placeholder="پاسخ کوتاه…" oninput="typing('${q.id}',this.value)">`;
@@ -270,9 +270,11 @@ function watch(){
 
 /* ---------- zoom ---------- */
 let Z={s:1,x:0,y:0};
-function openZoom(u){const z=$('#zoom'),i=$('#zimg');i.src=u;Z={s:1,x:0,y:0};applyZ();z.classList.add('on');picker=true}
+function openZoom(u){const z=$('#zoom'),i=$('#zimg');Z={s:1,x:0,y:0,r:0};i.onload=()=>{if(i.naturalWidth/i.naturalHeight>2.2&&innerHeight>innerWidth*1.2){Z.r=90;applyZ()}};i.src=u;applyZ();z.classList.add('on');picker=true}
+function rotZ(){Z.r=Z.r?0:90;Z.s=1;Z.x=Z.y=0;applyZ()}
+function wideHint(img){if(img.naturalWidth/img.naturalHeight>2.2&&!img.nextElementSibling){const b=document.createElement('button');b.className='zbtn';b.type='button';b.textContent='🔍 بزرگ‌نمایی (برای خواندن راحت‌تر بزنید)';b.onclick=()=>openZoom(img.src);img.after(b)}}
 function closeZoom(){$('#zoom').classList.remove('on');setTimeout(()=>picker=false,300)}
-function applyZ(){$('#zimg').style.transform=`translate(-50%,-50%) translate(${Z.x}px,${Z.y}px) scale(${Z.s})`}
+function applyZ(){const i=$('#zimg');if(Z.r){i.style.maxWidth=(innerHeight*.96)+'px';i.style.maxHeight=(innerWidth*.96)+'px'}else{i.style.maxWidth='100%';i.style.maxHeight='100%'}i.style.transform=`translate(-50%,-50%) translate(${Z.x}px,${Z.y}px) rotate(${Z.r||0}deg) scale(${Z.s})`}
 (function(){const z=$('#zoom');let st=null;
   z.addEventListener('touchstart',e=>{if(e.touches.length===2){st={d:Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY),s:Z.s}}else st={x:e.touches[0].clientX-Z.x,y:e.touches[0].clientY-Z.y}},{passive:true});
   z.addEventListener('touchmove',e=>{if(!st)return;if(e.touches.length===2&&st.d){Z.s=Math.max(1,Math.min(6,st.s*Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY)/st.d))}else if(st.x!==undefined&&Z.s>1){Z.x=e.touches[0].clientX-st.x;Z.y=e.touches[0].clientY-st.y}applyZ();e.preventDefault()},{passive:false});
