@@ -428,7 +428,9 @@ async function choosePlan(id){
 }
 function copyCard(){const n=PLAN.card.replace(/\D/g,'');(navigator.clipboard?navigator.clipboard.writeText(n):Promise.reject()).then(()=>toast('شماره کارت کپی شد','ok')).catch(()=>toast('شماره را انتخاب و کپی کنید'))}
 function rcPicked(){const f=$('#rc').files[0];$('#drop').classList.toggle('has',!!f);$('#dropT').textContent=f?('✓ '+f.name):'انتخاب عکس یا PDF فیش';$('#rcSend').disabled=!f}
-async function sendReceipt(){const f=$('#rc').files[0];if(!f)return;const b=$('#rcSend');b.disabled=true;b.innerHTML='<span class="loader"></span> در حال ارسال…';
+function shrinkImg(f,max=1600,q=.82){return new Promise(res=>{if(!f.type||f.type.indexOf('image/')!==0)return res(f);const im=new Image(),u=URL.createObjectURL(f);im.onload=()=>{try{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);res(b?new File([b],'receipt.jpg',{type:'image/jpeg'}):f)},'image/jpeg',q)}catch(e){res(f)}};im.onerror=()=>{URL.revokeObjectURL(u);res(f)};im.src=u})}
+async function sendReceipt(){const f0=$('#rc').files[0];if(!f0)return;const b=$('#rcSend');b.disabled=true;b.innerHTML='<span class="loader"></span> در حال ارسال…';
+  const f=await shrinkImg(f0);
   const j=await api('upload_receipt',{},f);if(j.ok){haptic('ok');closeSheet();toast('فیش ارسال شد؛ منتظر تایید مدیر باشید','ok');loadCredit()}else{toast(j.message,'err');b.disabled=false;b.textContent='ارسال فیش برای تایید'}}
 
 /* ---------- more / profile / support / admin ---------- */
