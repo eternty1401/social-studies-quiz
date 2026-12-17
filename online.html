@@ -39,7 +39,7 @@ textarea.i{min-height:150px;resize:vertical;line-height:1.9}
 .bar{height:5px;border-radius:5px;background:var(--line);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue);transition:width .3s}
 .qno{font-size:13px;color:var(--ink2);font-weight:700}
 .qtext{font-size:17px;font-weight:700;line-height:2;white-space:pre-wrap;word-break:break-word;-webkit-user-select:none;user-select:none}
-.qimgs{display:grid;gap:10px;margin:12px 0}.qimgs img{width:100%;border-radius:14px;border:1px solid var(--line);background:#fff;max-height:420px;object-fit:contain}
+.qimgs{display:grid;gap:10px;margin:12px 0}.qimgs img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);background:#fff;display:block}.mt{margin-top:12px}.mrow{border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#fff}.mrow .ml{font-weight:700;margin-bottom:6px}.mrow select{width:100%}.mleg{background:var(--soft,#f3f7fa);border-radius:12px;padding:8px 12px;margin:8px 0;line-height:2}.tscroll{overflow-x:auto;margin-top:12px}.tbl{border-collapse:collapse;width:100%;min-width:260px}.tbl td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-size:14px}.tbl td input{width:100%;min-width:70px;border:1.5px dashed #9bb3c7;border-radius:8px;padding:6px;font:inherit;text-align:center;background:#fffef6}.vrow{margin-bottom:10px}.vrow b{display:block;margin-bottom:4px}
 .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:start;border:1.5px solid var(--line2);background:#fff;border-radius:16px;padding:13px 14px;margin-top:10px;min-height:54px;font-weight:600}
 .opt .k{flex:none;width:30px;height:30px;border-radius:50%;border:2px solid var(--line2);display:grid;place-items:center;font-size:13px;font-weight:800;color:var(--ink2)}
 .opt.on{border-color:var(--blue);background:var(--blue-t)}.opt.on .k{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -175,6 +175,9 @@ function render(){
   if(q.type==='mcq')h+=q.options.map((o,i)=>o?`<button class="opt ${ANS[q.id]==i?'on':''}" onclick="pick('${q.id}','${i}')"><span class="k">${['الف','ب','ج','د','ه','و'][i]}</span><span>${richMath(o)}</span></button>`:'').join('');
   else if(q.type==='tf')h+=`<div class="tfrow"><button class="opt ${ANS[q.id]==='T'?'on':''}" onclick="pick('${q.id}','T')">صحیح</button><button class="opt ${ANS[q.id]==='F'?'on':''}" onclick="pick('${q.id}','F')">غلط</button></div>`;
   else if(q.type==='blank')h+=`<input class="i" style="margin-top:14px" id="ta" value="${esc(ANS[q.id]||'')}" placeholder="پاسخ کوتاه…" oninput="typing('${q.id}',this.value)">`;
+  else if(q.type==='match')h+=matchHTML(q);
+  else if(q.type==='table')h+=tableHTML(q);
+  else if(q.type==='vocab')h+=vocabHTML(q);
   else h+=`<textarea class="i" style="margin-top:14px" id="ta" placeholder="پاسخ خود را بنویسید…" oninput="typing('${q.id}',this.value)">${esc(ANS[q.id]||'')}</textarea>`;
   if(q.photo&&q.photo!=='none')h+=`<div class="photo ${q.photo==='req'?'req':''}"><b>${q.photo==='req'?'📷 عکس برگه‌ی حل (الزامی)':'📷 عکس برگه‌ی حل (اختیاری)'}</b><div class="muted">پاسخ را روی کاغذ بنویسید و واضح عکس بگیرید. بعد از انتخاب، صبر کنید تا ✓ بیاید.</div><div style="height:8px"></div>
     <label class="pbtn"><input type="file" id="pf" accept="image/*" multiple hidden onclick="picker=true" onchange="picked(this,'${q.id}')">＋ گرفتن/انتخاب عکس</label><div class="thumbs" id="thumbs"></div></div>`;
@@ -182,6 +185,21 @@ function render(){
   if(ST.mode==='total')h+='<div class="card"><div class="muted">پرش به سؤال</div><div class="dots">'+ST.questions.map((x,i)=>`<button class="${i===CUR?'cur':(ANS[x.id]||(PH[x.id]||[]).length?'done':'')}" onclick="goto(${i})">${fa(i+1)}</button>`).join('')+'</div></div>';
   $('#qWrap').innerHTML=h;paintThumbs();paintFoot();scrollTo({top:0});
 }
+function jget(qid){try{const v=JSON.parse(ANS[qid]||'null');return v&&typeof v==='object'?v:null}catch(e){return null}}
+function jput(qid,o){typing(qid,JSON.stringify(o))}
+const LET=['الف','ب','ج','د','ه','و','ز','ح','ط','ی','ک','ل'];
+function plain(t){return String(t==null?'':t).replace(/⟨([^⟩\/]*)\/([^⟩]*)⟩/g,'($1/$2)').replace(/[⟦⟧]/g,'')}
+function matchHTML(q){const g=jget(q.id)||[];
+  return '<div class="mt"><div class="muted" style="margin-bottom:6px">برای هر مورد، گزینه‌ی مرتبط را از فهرست انتخاب کنید.</div>'+
+    '<div class="mleg">'+q.right.map((r,j)=>`<div><b>${LET[j]})</b> ${richMath(r)}</div>`).join('')+'</div>'+
+    q.left.map((l,i)=>`<div class="mrow"><div class="ml">${fa(i+1)}. ${richMath(l)}</div><select class="i" onchange="mset('${q.id}',${i},this.value)"><option value="">— انتخاب کنید —</option>${q.right.map((r,j)=>`<option value="${j}" ${String(g[i])===String(j)&&g[i]!==''&&g[i]!=null?'selected':''}>${LET[j]}) ${esc(plain(r).slice(0,60))}</option>`).join('')}</select></div>`).join('')+'</div>'}
+function mset(qid,i,v){const q=ST.questions.find(x=>x.id===qid);const g=jget(qid)||[];while(g.length<q.left.length)g.push('');g[i]=v===''?'':Number(v);jput(qid,g)}
+function tableHTML(q){const g=jget(q.id)||{},bl=new Set(q.blank);
+  return '<div class="tscroll"><table class="tbl">'+q.cells.map((row,r)=>'<tr>'+row.map((c,k)=>bl.has(r+','+k)?`<td><input value="${esc(g[r+','+k]||'')}" placeholder="…" oninput="tset('${q.id}','${r},${k}',this.value)"></td>`:`<td>${richMath(c)}</td>`).join('')+'</tr>').join('')+'</table></div>'}
+function tset(qid,pos,v){const g=jget(qid)||{};g[pos]=v;jput(qid,g)}
+function vocabHTML(q){const g=jget(q.id)||[];
+  return '<div class="mt">'+q.words.map((w,i)=>`<div class="vrow"><b>${richMath(w)}:</b><input class="i" value="${esc(g[i]||'')}" placeholder="معنی / تعریف…" oninput="vset('${q.id}',${i},this.value)"></div>`).join('')+'</div>'}
+function vset(qid,i,v){const q=ST.questions.find(x=>x.id===qid);const g=jget(qid)||[];while(g.length<q.words.length)g.push('');g[i]=v;jput(qid,g)}
 function paintFoot(){
   const last=(ST.mode==='total'?CUR:ST.cur)>=ST.n-1;
   if(ST.mode==='total')$('#foot').innerHTML=`<button class="btn ghost" style="flex:1" ${CUR===0?'disabled':''} onclick="goto(${CUR-1})">‹ قبلی</button>`+(last?`<button class="btn ok" style="flex:1.4" onclick="askFinish()">پایان آزمون</button>`:`<button class="btn" style="flex:1.4" onclick="goto(${CUR+1})">بعدی ›</button>`);
