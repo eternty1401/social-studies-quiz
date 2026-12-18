@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PDF بزرگ و خوانا — سوالینو</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style id="pageStyle">@page{size:A4 portrait;margin:10mm}</style>
+<style>
+@font-face{font-family:BNazanin;src:local("B Nazanin"),local("B Nazanin Regular")}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f5f7fa;--surf:#fff;--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--line2:#cdd5e0;--blue:#3d7aa8;--blue-h:#2f6590;--blue-t:#e6f0f8;--coral:#b9675a;--coral-t:#f6e9e6;--ok:#2e7d5b;--ok-t:#e4f3ec;--warn:#a8741a;--warn-t:#fbf1dc;
+--ui:"Vazirmatn","Estedad","IRANSansX","Segoe UI",Tahoma,Arial,sans-serif}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.8 var(--ui);-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:900px;margin:0 auto;padding:14px 14px 90px}
+h1{font-size:19px;margin:6px 0 2px}
+.sub{color:var(--ink2);margin:0 0 14px;font-size:13px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{font-size:15px;margin:0 0 8px}
+.btn{border:0;background:var(--blue);color:#fff;border-radius:11px;padding:10px 16px;cursor:pointer;font-weight:700;min-height:44px}
+.btn:hover{background:var(--blue-h)}
+.btn.ghost{background:var(--blue-t);color:var(--blue)}
+.btn.sm{padding:6px 12px;min-height:36px;font-size:13px}
+.btn[disabled]{opacity:.5;pointer-events:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--ink2)}
+label.f input,label.f select{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
+.chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}
+.chk input{width:18px;height:18px}
+.drop{border:2px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--ink2);cursor:pointer;background:#fbfcfe}
+.drop b{color:var(--blue)}
+#prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
+#prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
+.msg{font-size:13px;color:var(--ink2);margin-top:6px}
+.rc{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:10px}
+.rc.off{opacity:.55}
+.rh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.rh b{font-size:14px}
+.bd{font-size:11.5px;padding:1px 8px;border-radius:20px;background:var(--blue-t);color:var(--blue)}
+.bd.w{background:var(--warn-t);color:var(--warn)}
+.bd.o{background:var(--ok-t);color:var(--ok)}
+.rh .sp{flex:1}
+.rh input[type=text]{width:64px;border:1px solid var(--line2);border-radius:8px;padding:4px 6px;text-align:center}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:5px 12px;cursor:pointer;font-size:12.5px}
+.seg button.on{background:var(--blue);color:#fff}
+.rb{display:grid;grid-template-columns:1fr;gap:8px}
+.rb textarea{width:100%;min-height:96px;border:1px solid var(--line2);border-radius:10px;padding:8px 10px;font-size:15px;line-height:1.9;resize:vertical;direction:rtl}
+.thumb{max-width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;display:block}
+.thumb.s{width:auto;height:auto;max-height:90px;margin-inline-start:0}
+.lbl{font-size:11.5px;color:var(--ink2);margin:2px 0}
+.bar{position:sticky;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:18px 0 10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center;z-index:5}
+/* ---- برگه ---- */
+#pv{margin-top:14px;overflow:hidden}
+.sheet{width:210mm;padding:10mm;background:#fff;color:#000;margin:0 auto;box-shadow:0 2px 14px rgba(0,0,0,.18);direction:rtl;line-height:1.95;transform-origin:top center}
+.sheet .tt{text-align:center;font-weight:bold;font-size:1.25em;margin:0 0 4px}
+.sheet .nm{display:flex;justify-content:space-between;gap:20px;border-bottom:1.5px solid #000;padding:2px 0 6px;margin-bottom:10px}
+.sheet .nm span{flex:1;white-space:nowrap}
+.q{border:1.2px solid #222;border-radius:7px;margin:0 0 9px;break-inside:avoid;page-break-inside:avoid;overflow:hidden}
+.qh{display:flex;justify-content:space-between;align-items:center;background:#eceff3;border-bottom:1px solid #222;padding:1px 10px;font-weight:bold;font-size:.85em;line-height:1.7}
+.qb{padding:6px 10px}
+.qb p{margin:0 0 .25em;text-align:right}
+.qb img{display:block;margin:2px 0 2px auto;max-width:100%;height:auto}
+.opts{display:grid;gap:2px 8px;margin:.1em 0 .2em}
+.opts.c4{grid-template-columns:repeat(4,1fr)}.opts.c2{grid-template-columns:repeat(2,1fr)}.opts.c1{grid-template-columns:1fr}
+.tf{white-space:nowrap;margin-inline-start:14px;display:inline-block}
+.cb{display:inline-block;width:.8em;height:.8em;border:1.3px solid #000;vertical-align:-.08em;margin:0 .25em}
+@media(max-width:600px){h1{font-size:17px}}
+@media print{
+ body{background:#fff}
+ .wrap>*:not(#pv){display:none!important}
+ .wrap{max-width:none;padding:0;margin:0}
+ #pv{margin:0;overflow:visible}
+ .sheet{width:auto;padding:0;box-shadow:none;margin:0;zoom:1!important;transform:none!important}
+ .bar{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <h1>📄 ساخت PDF بزرگ و خوانا</h1>
+ <p class="sub">PDF آزمون معلم را بدهید؛ سؤال‌ها به ترتیب خوانده می‌شوند و در یک PDF جدید با فونت درشت و عرض کامل چیده می‌شوند. سؤال‌های تصویری، ریاضی و شکل‌دار به‌صورت تصویر بزرگ می‌آیند.</p>
+
+ <div class="card">
+  <label class="drop" id="drop"><input type="file" id="fileIn" accept="application/pdf" hidden><div>📎 <b>PDF آزمون را انتخاب کنید</b><br><span style="font-size:12.5px">هر تعداد صفحه؛ همه‌ی سؤال‌ها به ترتیب استخراج می‌شود</span></div></label>
+  <div id="prog" hidden><i></i></div><div class="msg" id="msg"></div>
+ </div>
+
+ <div class="card" id="setCard">
+  <h2>تنظیمات خروجی</h2>
+  <div class="grid2">
+   <label class="f"><span>عنوان بالای برگه</span><input id="sTitle" type="text" placeholder="مثلاً: آزمون نوبت اول — مطالعات هشتم"></label>
+   <label class="f"><span>فونت</span><select id="sFont"><option value="B Nazanin">B Nazanin</option><option value="B Titr">B Titr</option><option value="Vazirmatn">Vazirmatn</option><option value="Noto Naskh Arabic">Naskh</option><option value="Tahoma">Tahoma</option></select></label>
+   <label class="f"><span>اندازه‌ی متن: <b id="fsv">16</b> پوینت</span><input id="sFs" type="range" min="12" max="26" step="1" value="16"></label>
+   <label class="f"><span>فاصله‌ی خطوط: <b id="lhv">1.9</b></span><input id="sLh" type="range" min="1.4" max="2.6" step="0.1" value="1.9"></label>
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
+   <label class="chk"><input type="checkbox" id="sName" checked> خط نام و نام خانوادگی</label>
+   <label class="chk"><input type="checkbox" id="sNum" checked> شماره‌ی سؤال</label>
+   <label class="chk"><input type="checkbox" id="sScore" checked> بارم</label>
+   <label class="chk"><input type="checkbox" id="sBox" checked> کادر دور هر سؤال</label>
+   <label class="chk"><input type="checkbox" id="sFa" checked> ارقام فارسی</label>
+  </div>
+  <div style="margin-top:10px"><label class="btn ghost sm" style="display:inline-block">🔤 بارگذاری فونت (مثلاً B Nazanin)<input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2" hidden></label></div>
+ </div>
+
+ <div id="rows"></div>
+
+ <div id="pv" hidden><div class="sheet" id="sheet"></div></div>
+
+ <div class="bar" id="bar" hidden>
+  <button class="btn" id="bPrint">🖨 ذخیره / چاپ به‌صورت PDF</button>
+  <button class="btn ghost" id="bAll">انتخاب همه / هیچ</button>
+ </div>
+</div>
+
+<script>
+var PDFJS_URL='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+var PDFJS_WORKER='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+var $=function(s){return document.querySelector(s)};
+function nD(s){return String(s).replace(/[۰-۹]/g,function(c){return "۰۱۲۳۴۵۶۷۸۹".indexOf(c)}).replace(/[٠-٩]/g,function(c){return "٠١٢٣٤٥٦٧٨٩".indexOf(c)})}
+function cleanTxt(s){
+ s=String(s).normalize("NFKC").replace(/[‎‏‪-‮⁦-⁩؜]/g,"").replace(/ي/g,"ی").replace(/ك/g,"ک").replace(/[□☐▢◻❏□☐-]/g," ");
+ return s.replace(/[ \t ]+/g," ").trim()}
+/* اگر متن PDF برعکس ذخیره شده باشد، برمی‌گردانیم */
+function fixBrackets(lines){
+ var all=lines.map(function(l){return l.t}).join(" ");
+ var bad=(all.match(/[\u0600-\u06FF]\s?\(/g)||[]).length+(all.match(/\)\s?[\u0600-\u06FF]/g)||[]).length,ok=(all.match(/[\u0600-\u06FF]\)/g)||[]).length+(all.match(/\(\s?[\u0600-\u06FF]/g)||[]).length;
+ var mk1=(all.match(/(الف|ب|ج|د)\s*\(/g)||[]).length,mk2=(all.match(/(الف|ب|ج|د)\s*\)/g)||[]).length;
+ if(mk1+mk2>=2?mk1>mk2:bad>ok*1.5&&bad>=2){
+  var M={"(":")",")":"(","«":"»","»":"«","[":"]","]":"["};
+  lines.forEach(function(l){l.t=l.t.replace(/[\(\)«»\[\]]/g,function(c){return M[c]})})}}
+function fixReversed(lines){fixBrackets(lines);
+ var all=lines.map(function(l){return l.t}).join(" ");
+ var ok=(all.match(/(^|\s)(که|را|از|در|به|است|این|با)(?=\s|$)/g)||[]).length,bad=(all.match(/(^|\s)(هک|ار|زا|رد|هب|تسا|نیا|اب)(?=\s|$)/g)||[]).length;
+ if(bad>=3&&bad>ok*1.5)lines.forEach(function(l){l.t=l.t.split("").reverse().join("").replace(/[0-9۰-۹]+/g,function(m){return m.split("").reverse().join("")})})}
+var OPL=["الف","ب","ج","د"];
+/* جدا کردن گزینه‌ها: «الف) … ب) … ج) … د) …» */
+function splitOpts(s){
+ var re=/(^|\s)(الف|ب|ج|د)\s*[\)\-](?=\s|\S)/g,m,ms=[],want=0;
+ while((m=re.exec(s))){var li=OPL.indexOf(m[2]);if(li===want||!ms.length){ms.push({li:li,at:m.index+m[1].length,end:m.index+m[0].length});want=li+1;if(want>3)break}else if(li===0&&ms.length){ms=[{li:0,at:m.index+m[1].length,end:m.index+m[0].length}];want=1}}
+ if(ms.length<2)return null;
+ var opts=["","","",""];
+ ms.forEach(function(k,i){opts[k.li]=s.slice(k.end,i+1<ms.length?ms[i+1].at:s.length).trim()});
+ return{stem:s.slice(0,ms[0].at).trim(),opts:opts,first:ms[0].li}}
+function b64u(u){var s="";for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function unb64u(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function toFa(s){return String(s).replace(/[0-9]/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}).replace(/\./g,"٫")}
+var ROWS=[],UF=[];
+function loadPdfJs(){return new Promise(function(res,rej){
+ if(window.pdfjsLib){res();return}
+ var s=document.createElement("script");s.src=PDFJS_URL;
+ s.onload=function(){try{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS_WORKER}catch(e){}res()};
+ s.onerror=function(){rej(new Error("pdfjs"))};document.head.appendChild(s)})}
+
+/* ===== تشخیص خطوط جدول ===== */
+function runs(arr,n,get,minLen){ /* طولانی‌ترین دنباله‌ی تیره با تحمل شکاف ۲ پیکسل */
+ var best=0,bs=0,be=0,cur=0,cs=0,gap=0;
+ for(var i=0;i<n;i++){
+  if(get(i)){if(!cur)cs=i;cur+=1+gap;gap=0;if(cur>best){best=cur;bs=cs;be=i}}
+  else if(cur){gap++;if(gap>2){cur=0;gap=0}}}
+ return{len:be-bs+1,s:bs,e:be,ok:best>=minLen}}
+function gridOf(g,W,H){
+ var hs=[],y,x;
+ for(y=0;y<H;y++){var r=runs(g,W,function(i){return g[y*W+i]},W*.5);if(r.ok)hs.push({y:y,x0:r.s,x1:r.e})}
+ var lines=[];hs.forEach(function(h){var l=lines[lines.length-1];
+  if(l&&h.y-l.y1<=3){l.y1=h.y;l.x0=Math.min(l.x0,h.x0);l.x1=Math.max(l.x1,h.x1)}else lines.push({y0:h.y,y1:h.y,x0:h.x0,x1:h.x1})});
+ var bands=[];
+ for(var i=0;i<lines.length-1;i++){
+  var a=lines[i],b=lines[i+1],top=a.y1+1,bot=b.y0-1;if(bot-top<H*.012)continue;
+  var tx0=Math.min(a.x0,b.x0),tx1=Math.max(a.x1,b.x1),need=(bot-top-8)*.8,vs=[];
+  for(x=tx0;x<=tx1;x++){var r=runs(g,bot-top-7,function(j){return g[(top+4+j)*W+x]},need);if(r.ok)vs.push(x)}
+  var vl=[];vs.forEach(function(v){var l=vl[vl.length-1];if(l&&v-l.e<=3){l.e=v}else vl.push({s:v,e:v})});
+  var bd=[tx0];vl.forEach(function(v){var c=(v.s+v.e)/2;if(c-bd[bd.length-1]>8)bd.push(c)});
+  if(tx1-bd[bd.length-1]>8)bd.push(tx1);else bd[bd.length-1]=tx1;
+  var gaps=[];for(var k=0;k<bd.length-1;k++)gaps.push({x0:bd[k],x1:bd[k+1],w:bd[k+1]-bd[k]});
+  var ci=0;gaps.forEach(function(q,k){if(q.w>gaps[ci].w)ci=k});
+  var sc=null;if(ci>0){var pq=gaps[ci-1];if(pq.w>=10&&pq.w<W*.25)sc=pq}
+  bands.push({top:top,bot:bot,cx0:gaps[ci].x0,cx1:gaps[ci].x1,sc:sc,tx0:tx0,tx1:tx1})}
+ return bands}
+
+/* ===== متن داخل یک کادر (مختصات پیکسلی) ===== */
+function linesIn(items,box){
+ var its=[];
+ items.forEach(function(it){
+  var cx=it.x+it.w/2,cy=it.y-it.h*.3;
+  if(cx<box.x||cx>box.x+box.w||cy<box.y||cy>box.y+box.h)return;
+  its.push({s:it.s,x:it.x,y:it.y,w:it.w,h:it.h})});
+ its.sort(function(a,b){return a.y-b.y});
+ var rows=[],out=[];
+ its.forEach(function(it){var r=rows[rows.length-1];
+  if(r&&Math.abs(r.y-it.y)<=Math.max(5,r.h*.5)){r.items.push(it);r.y=(r.y*(r.items.length-1)+it.y)/r.items.length;r.h=Math.max(r.h,it.h)}
+  else rows.push({y:it.y,h:it.h,items:[it]})});
+ rows.forEach(function(r){
+  var it=r.items,rtl=0,ltr=0;
+  it.forEach(function(i){var m=i.s.match(/[؀-ۿ]/g);rtl+=m?m.length:0;var l=i.s.match(/[A-Za-z]/g);ltr+=l?l.length:0});
+  var isR=rtl>=ltr;it.sort(function(a,b){return isR?b.x-a.x:a.x-b.x});
+  var txt="",prev=null;
+  it.forEach(function(i){
+   if(prev){var gap=isR?(prev.x-(i.x+i.w)):(i.x-(prev.x+prev.w));
+    if(gap>r.h*.18&&!/\s$/.test(txt)&&!/^\s/.test(i.s))txt+=" ";if(gap>r.h*3)txt+=" "}
+   txt+=i.s;prev=i});
+  var t=cleanTxt(txt);if(t)out.push({t:t,y:r.y,raw:txt})});
+ return out}
+function isGarbled(raws,txt){
+ var all=raws.join(" "),ar=(all.match(/[؀-ۿﭐ-﷿ﹰ-ﻼ]/g)||[]).length;
+ if(ar<8)return false;
+ var pf=(all.match(/[ﭐ-﷿ﹰ-ﻼ]/g)||[]).length;
+ var toks=txt.split(/\s+/).filter(function(t){return /[؀-ۿ]/.test(t)}),one=toks.filter(function(t){return t.replace(/[ً-ٰٟ]/g,"").length<=1}).length;
+ return(pf/ar>.35)||(toks.length>=6&&one/toks.length>.4)}
+function looksMath(t){return /[A-Za-z]{1,}\s*[0-9=+\-×÷^]|[0-9]\s*[=+×÷]\s*[0-9A-Za-z]|[√∠≤≥π°∞∈∉⊂∪∩]/.test(t)||(t.match(/[A-Za-z]+/g)||[]).length>=3&&/[0-9=]/.test(t)}
+function paras(lines){
+ var P=[];
+ lines.forEach(function(l){
+  var t=l.t,mk=/^[\(\[]?\s*(?:[0-9۰-۹]{1,3}\s*[\)\-–—\.ـ]|(?:الف|ب|ج|د|ه|هـ)\s*[\)\-])/.test(t);
+  if(!P.length||mk||/[\.:؟\?]\s*$/.test(P[P.length-1]))P.push(t);else P[P.length-1]+=" "+t});
+ return P}
+function scoreTok(tk){
+ var k=nD(tk).replace(/٫/g,".").replace(/\//g,".");if(!/^[0-9]+(\.[0-9]+)?$/.test(k))return null;
+ var m=k.split(".");if(m.length===1){var n=parseFloat(k);return n<=20?n:null}
+ var a=m[0],b=m[1],ok=function(v){return v<=20&&[0,.25,.5,.75].indexOf(v%1)>=0},v1=parseFloat(a+"."+b),v2=parseFloat(b+"."+a);
+ if(b==="0")return a==="0"?0:(ok(v2)?v2:null);
+ if(ok(v1))return v1;if(ok(v2))return v2;return null}
+
+/* ===== پردازش PDF ===== */
+function setProg(f,m){var p=$("#prog");p.hidden=false;p.firstElementChild.style.width=Math.round(f*100)+"%";if(m!=null)$("#msg").textContent=m}
+async function processPdf(file){
+ ROWS=[];$("#rows").innerHTML="";$("#pv").hidden=true;$("#bar").hidden=true;
+ setProg(0,"در حال بارگذاری موتور خواندن PDF…");
+ await loadPdfJs();
+ var keyMode=false,buf=await file.arrayBuffer(),doc=await pdfjsLib.getDocument({data:buf,disableFontFace:true}).promise,N=doc.numPages,rid=0,hdrSeen=false;
+ for(var p=1;p<=N;p++){
+  setProg((p-1)/N,"خواندن صفحه‌ی "+toFa(p)+" از "+toFa(N)+"…");
+  await new Promise(function(r){setTimeout(r,20)});
+  var page=await doc.getPage(p),v1=page.getViewport({scale:1}),S=Math.max(2,Math.min(3,2400/v1.width)),vp=page.getViewport({scale:S});
+  var cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+  var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+  await page.render({canvasContext:ctx,viewport:vp,intent:"display"}).promise;
+  var W=cv.width,H=cv.height,d=ctx.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);
+  for(var i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)<150?1:0;
+  var tc=await page.getTextContent(),items=[];
+  tc.items.forEach(function(it){
+   if(!it.str||!it.str.trim())return;var t=it.transform,a=Math.hypot(t[0],t[1])||1;
+   if(Math.abs(t[1])>.25*a)return;
+   var h=Math.abs(t[3])||it.height||10;
+   items.push({s:it.str,x:t[4]*S,y:(v1.height-t[5])*S,w:(it.width||0)*S,h:Math.max(4*S,Math.min(40*S,h*S))})});
+  var bands=gridOf(g,W,H);
+  for(var bi=0;bi<bands.length;bi++){
+   var b=bands[bi],ins=5,box={x:b.cx0+ins,y:b.top+ins,w:b.cx1-b.cx0-2*ins,h:b.bot-b.top-2*ins};
+   if(box.w<30||box.h<10)continue;
+   var all=linesIn(items,{x:b.tx0,y:b.top,w:b.tx1-b.tx0,h:b.bot-b.top}),allT=all.map(function(l){return nD(l.t)}).join(" ");
+   var isHdr=/(س[وؤ]ا[ال]{2,4}ت|سؤال)/.test(allT)&&allT.length<60;
+   var isInfo=/(باسمه\s*تعالی|اداره\s*کل|مدیریت\s*آموزش|نام\s*خانوادگی|محل\s*مهر|مهر\s*آموزشگاه|نام\s*آموزشگاه|تاریخ\s*امتحان|مدت\s*زمان|تعداد\s*صفحات|نام\s*درس|طراح\s*سوال|زمان\s*آزمون|با\s*حروف|با\s*عدد|نمره\s*نهایی|عزیزانم|با\s*آرامش\s*و\s*توکل|به\s*نام\s*خدا)/.test(allT);
+   var isEnd=/(موفق|پیروز|سربلند).{0,20}باشید|پایان/.test(allT)&&allT.length<80;
+   if(isHdr)hdrSeen=true;
+   if(/(راهنمای\s*تصحیح|پاسخ\s*نامه|پاسخنامه|بارم\s*بندی\s*پاسخ)/.test(allT))keyMode=true;
+   /* ناحیه‌ی محتوا */
+   var ls=linesIn(items,box);
+   /* ناحیه‌ی بارم */
+   var score=0;
+   if(b.sc){var sl=linesIn(items,{x:b.sc.x0,y:b.top,w:b.sc.w,h:b.bot-b.top});
+    sl.forEach(function(l){l.t.split(/\s+/).forEach(function(tk){var v=scoreTok(tk);if(v)score+=v})})}
+   /* آیا شکل/نماد غیرمتنی دارد؟ */
+   var bw=Math.round(box.w),bh=Math.round(box.h),mask=new Uint8Array(bw*bh),bx=Math.round(box.x),by=Math.round(box.y);
+   items.forEach(function(it){
+    var x0=Math.max(0,Math.floor(it.x-bx-4)),x1=Math.min(bw,Math.ceil(it.x+it.w-bx+4)),y0=Math.max(0,Math.floor(it.y-it.h*1.1-by)),y1=Math.min(bh,Math.ceil(it.y+it.h*.4-by));
+    for(var yy=y0;yy<y1;yy++)for(var xx=x0;xx<x1;xx++)mask[yy*bw+xx]=1});
+   var non=0,minx=1e9,maxx=-1,miny=1e9,maxy=-1;
+   for(var yy=0;yy<bh;yy++)for(var xx=0;xx<bw;xx++){
+    var gi=(by+yy)*W+(bx+xx);
+    if(g[gi]){if(!mask[yy*bw+xx])non++;if(xx<minx)minx=xx;if(xx>maxx)maxx=xx;if(yy<miny)miny=yy;if(yy>maxy)maxy=yy}}
+   if(maxx<0&&!ls.length)continue; /* ردیف خالی */
+   var fig=non>Math.max(90,bw*bh*.003);
+   /* تصویر برش‌خورده (کادر فشرده) */
+   var pad=8,cx0=Math.max(0,minx-pad),cy0=Math.max(0,miny-pad),cx1=Math.min(bw,maxx+pad+1),cy1=Math.min(bh,maxy+pad+1);
+   if(maxx<0){cx0=0;cy0=0;cx1=bw;cy1=bh}
+   var cw=cx1-cx0,ch=cy1-cy0,cc=document.createElement("canvas");cc.width=cw;cc.height=ch;
+   var c2=cc.getContext("2d");c2.fillStyle="#fff";c2.fillRect(0,0,cw,ch);c2.drawImage(cv,bx+cx0,by+cy0,cw,ch,0,0,cw,ch);
+   var url=cc.toDataURL("image/jpeg",.9),wFrac=Math.min(1,cw/bw);
+   fixReversed(ls);
+   var P=paras(ls),text=P.join("\n"),garb=isGarbled(ls.map(function(l){return l.raw}),text),mathy=looksMath(text);
+   var info=keyMode||isHdr||isInfo||isEnd||(!hdrSeen&&p===1&&/(نام|پایه|تاریخ|مهر)/.test(allT)&&!/[0-9۰-۹]\s*[\)\-–]/.test(allT));
+   var mode=(fig||garb||mathy||text.replace(/\s/g,"").length<4)?"img":"txt";
+   ROWS.push({id:++rid,page:p,inc:!info,mode:mode,text:text,score:score?String(score):"",img:url,wFrac:wFrac,fig:fig,garb:garb,mathy:mathy,info:info,key:keyMode});
+   await new Promise(function(r){setTimeout(r,0)})}
+  cv.width=cv.height=1}
+
+ var seq=[],badLZ=0;
+ ROWS.forEach(function(r){
+  (r.text.match(/(?:^|\n)\s*([0-9]{1,2})\s*[-ـ–]/g)||[]).forEach(function(m){seq.push(+m.replace(/\D/g,""))});
+  badLZ+=(r.text.match(/(?:^|\s)(?:0[0-9]{1,3}|[0-9]{1,3}\/0)(?=\s|$)/g)||[]).length});
+ var bad=0;for(var q=1;q<seq.length;q++){if(!(seq[q]===seq[q-1]+1||seq[q]===1||seq[q]===seq[q-1]))bad++}
+ var docBad=(seq.length>=4&&bad/(seq.length-1)>.3)||badLZ>=2;
+ if(docBad)ROWS.forEach(function(r){if(/[0-9]/.test(r.text)){r.dig=true;if(r.mode==="txt")r.mode="img"}});
+ setProg(1,(docBad?"⚠ ارقام و کسرهای متنِ این PDF قابل‌اعتماد نیستند؛ ردیف‌های دارای رقم به‌صورت تصویر آمدند. ":"")+"✓ "+toFa(ROWS.length)+" ردیف خوانده شد. هر ردیف را بررسی کنید؛ هشدارها را ببینید و در صورت نیاز حالت «متن/تصویر» را عوض کنید.");
+ drawRows();renderSheet();$("#bar").hidden=false}
+
+/* ===== کارت‌های بررسی ===== */
+function drawRows(){
+ var h="";
+ ROWS.forEach(function(r,k){
+  h+='<div class="rc'+(r.inc?"":" off")+'" data-i="'+k+'"><div class="rh"><label class="chk"><input type="checkbox" data-a="inc"'+(r.inc?" checked":"")+'> <b>ردیف '+toFa(k+1)+'</b></label><span class="bd">صفحه '+toFa(r.page)+'</span>';
+  if(r.key)h+='<span class="bd w">پاسخنامه (حذف شد)</span>';else if(r.info)h+='<span class="bd w">سربرگ/اطلاعات (حذف شد)</span>';
+  if(r.dig)h+='<span class="bd w">ارقام متن نامطمئن</span>';
+  if(r.fig)h+='<span class="bd w">شکل/کسر/نماد</span>';
+  if(r.mathy)h+='<span class="bd w">ریاضی</span>';
+  if(r.garb)h+='<span class="bd w">متن PDF خراب است</span>';
+  h+='<span class="sp"></span><span style="font-size:12px;color:var(--ink2)">بارم</span><input type="text" data-a="score" value="'+esc(r.score?toFa(r.score):"")+'" inputmode="decimal"><span class="seg"><button data-a="mode" data-m="txt" class="'+(r.mode==="txt"?"on":"")+'">متن</button><button data-a="mode" data-m="img" class="'+(r.mode==="img"?"on":"")+'">تصویر</button></span></div><div class="rb">';
+  if(r.mode==="txt"){h+='<textarea data-a="text" spellcheck="false">'+esc(r.text)+'</textarea><div class="lbl">اصل ردیف (برای مقایسه):</div><img class="thumb s" src="'+r.img+'">'}
+  else h+='<img class="thumb" src="'+r.img+'">';
+  h+='</div></div>'});
+ $("#rows").innerHTML=h}
+$("#rows").addEventListener("click",function(e){
+ var el=e.target.closest("[data-a]");if(!el)return;var c=el.closest(".rc"),r=ROWS[+c.dataset.i];
+ if(el.dataset.a==="mode"){r.mode=el.dataset.m;var sy=window.scrollY;drawRows();window.scrollTo(0,sy);renderSheet()}});
+$("#rows").addEventListener("change",function(e){
+ var el=e.target.closest("[data-a]");if(!el)return;var c=el.closest(".rc"),r=ROWS[+c.dataset.i];
+ if(el.dataset.a==="inc"){r.inc=el.checked;c.classList.toggle("off",!r.inc);renderSheet()}});
+$("#rows").addEventListener("input",function(e){
+ var el=e.target.closest("[data-a]");if(!el)return;var c=el.closest(".rc"),r=ROWS[+c.dataset.i];
+ if(el.dataset.a==="text"){r.text=el.value;lazy()}
+ if(el.dataset.a==="score"){r.score=nD(el.value).replace(/٫/g,".");lazy()}});
+var tmr=null;function lazy(){clearTimeout(tmr);tmr=setTimeout(renderSheet,250)}
+
+/* ===== ساخت برگه ===== */
+function fa(s){return $("#sFa").checked?String(s).replace(/[0-9]/g,function(d){return"۰۱۲۳۴۵۶۷۸۹"[d]}):s}
+function paraHtml(t){t=fa(t);
+ var so=splitOpts(t);
+ if(so){
+  var os=so.opts.map(function(o,i){return o?'<span>'+OPL[i]+") "+esc(o)+"</span>":""}).filter(Boolean),long=so.opts.some(function(o){return o.length>26}),mid=so.opts.some(function(o){return o.length>13});
+  return(so.stem?"<p>"+esc(so.stem)+"</p>":"")+'<div class="opts '+(long?"c1":mid?"c2":"c4")+'">'+os.join("")+"</div>"}
+ var m=t.match(/^(.*?)\s+(درست|صحیح)\s+(نادرست|غلط)\s*$/);
+ if(m)return"<p>"+esc(m[1])+' <span class="tf"><i class="cb"></i>'+m[2]+' <i class="cb"></i>'+m[3]+"</span></p>";
+ return"<p>"+esc(t)+"</p>"}
+function renderSheet(){
+ var fs=+$("#sFs").value,lh=$("#sLh").value,font=$("#sFont").value,sh=$("#sheet");
+ $("#fsv").textContent=toFa(fs);$("#lhv").textContent=toFa(lh);
+ sh.style.fontFamily='"'+font+'","B Nazanin","Vazirmatn","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
+ sh.style.fontSize=fs+"pt";sh.style.lineHeight=lh;
+ var h="",t=$("#sTitle").value.trim(),n=0,box=$("#sBox").checked;
+ if(t)h+='<div class="tt">'+esc(t)+"</div>";
+ if($("#sName").checked)h+='<div class="nm"><span>نام و نام خانوادگی:</span><span>کلاس:</span><span>تاریخ:</span></div>';
+ ROWS.forEach(function(r){
+  if(!r.inc)return;n++;
+  var body;
+  if(r.mode==="img")body='<img src="'+r.img+'" style="width:'+Math.max(40,Math.round(r.wFrac*100))+'%">';
+  else body=(r.text||"").split("\n").filter(function(x){return x.trim()}).map(paraHtml).join("");
+  var sc=r.score&&$("#sScore").checked?"بارم: "+toFa(r.score):"",num=$("#sNum").checked?"سؤال "+toFa(n):"";
+  h+='<section class="q"'+(box?"":' style="border:0;border-bottom:1px solid #999;border-radius:0"')+">"+((num||sc)?'<div class="qh"><span>'+num+"</span><span>"+sc+"</span></div>":"")+'<div class="qb">'+body+"</div></section>"});
+ sh.innerHTML=h||'<p style="text-align:center;color:#888">چیزی برای نمایش نیست</p>';
+ $("#pv").hidden=false;fitSheet()}
+function fitSheet(){
+ var sh=$("#sheet"),pv=$("#pv"),avail=pv.clientWidth||innerWidth-28,w=sh.offsetWidth||794,k=Math.min(1,avail/w);
+ sh.style.zoom=k<1?k:"";}
+addEventListener("resize",fitSheet);
+["sTitle","sFont","sFs","sLh","sName","sNum","sScore","sBox","sFa"].forEach(function(id){$("#"+id).addEventListener("input",renderSheet);$("#"+id).addEventListener("change",renderSheet)});
+$("#bPrint").onclick=function(){renderSheet();setTimeout(function(){if(window.AndroidBridge&&typeof window.AndroidBridge.printExam==="function")window.AndroidBridge.printExam();else window.print()},120)};
+$("#bAll").onclick=function(){var any=ROWS.some(function(r){return r.inc});ROWS.forEach(function(r){r.inc=!any});drawRows();renderSheet()};
+$("#fileIn").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
+ processPdf(f).catch(function(err){console.error(err);setProg(0,"❌ خواندن PDF ناموفق بود. اتصال اینترنت را بررسی کنید (موتور خواندن PDF از اینترنت بارگذاری می‌شود).")})});
+/* فونت دلخواه (همان فونت‌های ذخیره‌شده‌ی استودیو هم لود می‌شود) */
+function addFontOpt(name,label){var o=document.createElement("option");o.value=name;o.textContent=label;$("#sFont").appendChild(o);$("#sFont").value=name}
+$("#fontFile").addEventListener("change",async function(e){
+ var f=e.target.files[0];e.target.value="";if(!f)return;
+ if(f.size>4*1024*1024){alert("حجم فونت حداکثر ۴ مگابایت");return}
+ try{var buf=await f.arrayBuffer(),name="UFb"+Date.now()%100000,face=new FontFace(name,buf);await face.load();document.fonts.add(face);
+  var label=f.name.replace(/\.[^.]+$/,"");addFontOpt(name,label);
+  try{var all=JSON.parse(localStorage.getItem("studio_fonts")||"[]");all.push({label:label,b64:b64u(new Uint8Array(buf))});localStorage.setItem("studio_fonts",JSON.stringify(all))}catch(_){}
+  renderSheet()}catch(err){alert("این فایل فونت خوانده نشد")}});
+(async function(){try{var all=JSON.parse(localStorage.getItem("studio_fonts")||"[]");for(var i=0;i<all.length;i++){var name="UFs"+i,face=new FontFace(name,unb64u(all[i].b64));await face.load();document.fonts.add(face);addFontOpt(name,all[i].label)}$("#sFont").value="B Nazanin"}catch(_){}})();
+try{if(window.Telegram&&Telegram.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}}catch(_){}
+</script>
+</body>
+</html>
