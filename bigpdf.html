@@ -11,6 +11,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--bg:#f5f7fa;--surf:#fff;--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--line2:#cdd5e0;--blue:#3d7aa8;--blue-h:#2f6590;--blue-t:#e6f0f8;--coral:#b9675a;--coral-t:#f6e9e6;--ok:#2e7d5b;--ok-t:#e4f3ec;--warn:#a8741a;--warn-t:#fbf1dc;
 --ui:"Vazirmatn","Estedad","IRANSansX","Segoe UI",Tahoma,Arial,sans-serif}
+[hidden]{display:none!important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:14px/1.8 var(--ui);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -30,7 +31,7 @@ label.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--
 label.f input,label.f select{border:1px solid var(--line2);border-radius:9px;padding:8px 10px;background:#fff;color:var(--ink);min-height:40px}
 .chk{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}
 .chk input{width:18px;height:18px}
-.drop{border:2px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--ink2);cursor:pointer;background:#fbfcfe}
+.drop{display:block;border:2px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--ink2);cursor:pointer;background:#fbfcfe}
 .drop b{color:var(--blue)}
 #prog{height:8px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:10px}
 #prog i{display:block;height:100%;width:0;background:var(--blue);transition:width .2s}
@@ -77,6 +78,18 @@ label.f input,label.f select{border:1px solid var(--line2);border-radius:9px;pad
  .sheet{width:auto;padding:0;box-shadow:none;margin:0;zoom:1!important;transform:none!important}
  .bar{display:none}
 }
+.ctb{display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:#fff;padding:6px 0;z-index:4;border-bottom:1px solid var(--line);margin-bottom:6px}
+#cropWrap{overflow:auto;max-height:70vh;border:1px solid var(--line2);border-radius:10px;background:#dfe4ea}
+#cropStage{position:relative;width:100%}
+#cropCv{display:block;width:100%;height:auto}
+#cropOv{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.mk{position:absolute;border:2.5px solid #d6453d;background:rgba(214,69,61,.12);pointer-events:none}
+.mk b{position:absolute;top:-1px;right:-1px;background:#d6453d;color:#fff;font-size:11px;padding:0 6px;border-radius:0 0 0 6px}
+.mk.tmp{border-style:dashed;border-color:var(--blue);background:rgba(61,122,168,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--blue-t);color:var(--blue);border-radius:20px;padding:2px 10px;font-size:12.5px;cursor:pointer}
+.szr{display:flex;align-items:center;gap:8px;margin:2px 0 8px;font-size:12.5px;color:var(--ink2)}
+.szr input{flex:1}
 </style>
 </head>
 <body>
@@ -85,16 +98,32 @@ label.f input,label.f select{border:1px solid var(--line2);border-radius:9px;pad
  <p class="sub">PDF آزمون معلم را بدهید؛ سؤال‌ها به ترتیب خوانده می‌شوند و در یک PDF جدید با فونت درشت و عرض کامل چیده می‌شوند. سؤال‌های تصویری، ریاضی و شکل‌دار به‌صورت تصویر بزرگ می‌آیند.</p>
 
  <div class="card">
-  <label class="drop" id="drop"><input type="file" id="fileIn" accept="application/pdf" hidden><div>📎 <b>PDF آزمون را انتخاب کنید</b><br><span style="font-size:12.5px">هر تعداد صفحه؛ همه‌ی سؤال‌ها به ترتیب استخراج می‌شود</span></div></label>
+  <label class="drop" id="drop"><input type="file" id="fileIn" accept="application/pdf" hidden><div>📎 <b>PDF آزمون را انتخاب کنید</b><br><span style="font-size:12.5px">هر تعداد صفحه؛ بعد از انتخاب، سؤال‌ها را برش می‌زنید</span></div></label>
   <div id="prog" hidden><i></i></div><div class="msg" id="msg"></div>
  </div>
 
- <div class="card" id="setCard">
+ <div class="card" id="cropView" hidden>
+  <h2>۱) دور هر سؤال کادر بکشید</h2>
+  <p class="msg" style="margin:0 0 8px">با انگشت یا ماوس دور هر سؤال (به ترتیب) یک کادر بکشید. برای حرکت در صفحه، «حالت پیمایش» را بزنید. کادرها را فقط به اندازه‌ی خود سؤال بکشید؛ اندازه‌ی نمایش را در مرحله‌ی بعد بزرگ می‌کنید.</p>
+  <div class="ctb">
+   <button class="btn ghost sm" id="cPrev">▶ قبلی</button><b id="cpNum" style="min-width:60px;text-align:center"></b><button class="btn ghost sm" id="cNext">بعدی ◀</button>
+   <button class="btn ghost sm" id="cMode">✏ حالت برش (روشن)</button>
+   <button class="btn ghost sm" id="cZin">🔍＋</button><button class="btn ghost sm" id="cZout">🔍－</button>
+   <button class="btn ghost sm" id="cUndo">↶ لغو آخرین</button>
+  </div>
+  <div id="cropWrap"><div id="cropStage"><canvas id="cropCv"></canvas><div id="cropOv"></div></div></div>
+  <div class="msg">سؤال‌های برش‌خورده: <b id="cNum">۰</b> <span style="font-size:12px">(روی شماره بزنید تا حذف شود)</span></div>
+  <div id="cList" class="chips"></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="cDone">✅ پایان برش و ادامه</button><button class="btn ghost" id="cAuto">⚡ تشخیص خودکار همه‌ی ردیف‌های جدول</button></div>
+ </div>
+
+ <div class="card" id="setCard" hidden>
   <h2>تنظیمات خروجی</h2>
   <div class="grid2">
    <label class="f"><span>عنوان بالای برگه</span><input id="sTitle" type="text" placeholder="مثلاً: آزمون نوبت اول — مطالعات هشتم"></label>
    <label class="f"><span>فونت</span><select id="sFont"><option value="B Nazanin">B Nazanin</option><option value="B Titr">B Titr</option><option value="Vazirmatn">Vazirmatn</option><option value="Noto Naskh Arabic">Naskh</option><option value="Tahoma">Tahoma</option></select></label>
    <label class="f"><span>اندازه‌ی متن: <b id="fsv">16</b> پوینت</span><input id="sFs" type="range" min="12" max="26" step="1" value="16"></label>
+   <label class="f"><span>حاشیه‌ی صفحه: <b id="marv">8</b> میلی‌متر (کمتر = کادر بزرگ‌تر)</span><input id="sMar" type="range" min="2" max="15" step="1" value="8"></label>
    <label class="f"><span>فاصله‌ی خطوط: <b id="lhv">1.9</b></span><input id="sLh" type="range" min="1.4" max="2.6" step="0.1" value="1.9"></label>
   </div>
   <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:10px">
@@ -113,6 +142,7 @@ label.f input,label.f select{border:1px solid var(--line2);border-radius:9px;pad
 
  <div class="bar" id="bar" hidden>
   <button class="btn" id="bPrint">🖨 ذخیره / چاپ به‌صورت PDF</button>
+  <button class="btn ghost" id="bRe">✂ برش دوباره</button>
   <button class="btn ghost" id="bAll">انتخاب همه / هیچ</button>
  </div>
 </div>
@@ -146,6 +176,12 @@ function splitOpts(s){
  var opts=["","","",""];
  ms.forEach(function(k,i){opts[k.li]=s.slice(k.end,i+1<ms.length?ms[i+1].at:s.length).trim()});
  return{stem:s.slice(0,ms[0].at).trim(),opts:opts,first:ms[0].li}}
+var SCORE_END=/[\(\[]?\s*([۰-۹0-9]+(?:\s*[\/٫.]\s*[۰-۹0-9]+)?)\s*نمره\s*[\)\]]?\s*$/;
+var SCORE_END2=/(?:^|\s)([۰0]\s*[\/٫.]\s*[۲۵۷]{1,2}|[۱-۵1-5]\s*[\/٫.]\s*[۵۲۷]{1,2})\s*$/;
+function takeScore(t){
+ var m=t.match(SCORE_END);if(m)return{t:t.replace(SCORE_END,"").trim(),s:nD(m[1]).replace(/\s+/g,"").replace(/[\/٫]/g,".")};
+ m=t.match(SCORE_END2);if(m)return{t:t.replace(SCORE_END2,"").trim(),s:nD(m[1]).replace(/\s+/g,"").replace(/[\/٫]/g,".")};
+ return{t:t,s:""}}
 function b64u(u){var s="";for(var i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function unb64u(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
 function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
@@ -228,67 +264,53 @@ function scoreTok(tk){
 
 /* ===== پردازش PDF ===== */
 function setProg(f,m){var p=$("#prog");p.hidden=false;p.firstElementChild.style.width=Math.round(f*100)+"%";if(m!=null)$("#msg").textContent=m}
-async function processPdf(file){
- ROWS=[];$("#rows").innerHTML="";$("#pv").hidden=true;$("#bar").hidden=true;
- setProg(0,"در حال بارگذاری موتور خواندن PDF…");
- await loadPdfJs();
- var keyMode=false,buf=await file.arrayBuffer(),doc=await pdfjsLib.getDocument({data:buf,disableFontFace:true}).promise,N=doc.numPages,rid=0,hdrSeen=false;
- for(var p=1;p<=N;p++){
-  setProg((p-1)/N,"خواندن صفحه‌ی "+toFa(p)+" از "+toFa(N)+"…");
-  await new Promise(function(r){setTimeout(r,20)});
-  var page=await doc.getPage(p),v1=page.getViewport({scale:1}),S=Math.max(2,Math.min(3,2400/v1.width)),vp=page.getViewport({scale:S});
-  var cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
-  var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
-  await page.render({canvasContext:ctx,viewport:vp,intent:"display"}).promise;
-  var W=cv.width,H=cv.height,d=ctx.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);
-  for(var i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)<150?1:0;
-  var tc=await page.getTextContent(),items=[];
-  tc.items.forEach(function(it){
-   if(!it.str||!it.str.trim())return;var t=it.transform,a=Math.hypot(t[0],t[1])||1;
-   if(Math.abs(t[1])>.25*a)return;
-   var h=Math.abs(t[3])||it.height||10;
-   items.push({s:it.str,x:t[4]*S,y:(v1.height-t[5])*S,w:(it.width||0)*S,h:Math.max(4*S,Math.min(40*S,h*S))})});
-  var bands=gridOf(g,W,H);
-  for(var bi=0;bi<bands.length;bi++){
-   var b=bands[bi],ins=5,box={x:b.cx0+ins,y:b.top+ins,w:b.cx1-b.cx0-2*ins,h:b.bot-b.top-2*ins};
-   if(box.w<30||box.h<10)continue;
-   var all=linesIn(items,{x:b.tx0,y:b.top,w:b.tx1-b.tx0,h:b.bot-b.top}),allT=all.map(function(l){return nD(l.t)}).join(" ");
-   var isHdr=/(س[وؤ]ا[ال]{2,4}ت|سؤال)/.test(allT)&&allT.length<60;
-   var isInfo=/(باسمه\s*تعالی|اداره\s*کل|مدیریت\s*آموزش|نام\s*خانوادگی|محل\s*مهر|مهر\s*آموزشگاه|نام\s*آموزشگاه|تاریخ\s*امتحان|مدت\s*زمان|تعداد\s*صفحات|نام\s*درس|طراح\s*سوال|زمان\s*آزمون|با\s*حروف|با\s*عدد|نمره\s*نهایی|عزیزانم|با\s*آرامش\s*و\s*توکل|به\s*نام\s*خدا)/.test(allT);
-   var isEnd=/(موفق|پیروز|سربلند).{0,20}باشید|پایان/.test(allT)&&allT.length<80;
-   if(isHdr)hdrSeen=true;
-   if(/(راهنمای\s*تصحیح|پاسخ\s*نامه|پاسخنامه|بارم\s*بندی\s*پاسخ)/.test(allT))keyMode=true;
-   /* ناحیه‌ی محتوا */
-   var ls=linesIn(items,box);
-   /* ناحیه‌ی بارم */
-   var score=0;
-   if(b.sc){var sl=linesIn(items,{x:b.sc.x0,y:b.top,w:b.sc.w,h:b.bot-b.top});
-    sl.forEach(function(l){l.t.split(/\s+/).forEach(function(tk){var v=scoreTok(tk);if(v)score+=v})})}
-   /* آیا شکل/نماد غیرمتنی دارد؟ */
-   var bw=Math.round(box.w),bh=Math.round(box.h),mask=new Uint8Array(bw*bh),bx=Math.round(box.x),by=Math.round(box.y);
-   items.forEach(function(it){
-    var x0=Math.max(0,Math.floor(it.x-bx-4)),x1=Math.min(bw,Math.ceil(it.x+it.w-bx+4)),y0=Math.max(0,Math.floor(it.y-it.h*1.1-by)),y1=Math.min(bh,Math.ceil(it.y+it.h*.4-by));
-    for(var yy=y0;yy<y1;yy++)for(var xx=x0;xx<x1;xx++)mask[yy*bw+xx]=1});
-   var non=0,minx=1e9,maxx=-1,miny=1e9,maxy=-1;
-   for(var yy=0;yy<bh;yy++)for(var xx=0;xx<bw;xx++){
-    var gi=(by+yy)*W+(bx+xx);
-    if(g[gi]){if(!mask[yy*bw+xx])non++;if(xx<minx)minx=xx;if(xx>maxx)maxx=xx;if(yy<miny)miny=yy;if(yy>maxy)maxy=yy}}
-   if(maxx<0&&!ls.length)continue; /* ردیف خالی */
-   var fig=non>Math.max(90,bw*bh*.003);
-   /* تصویر برش‌خورده (کادر فشرده) */
-   var pad=8,cx0=Math.max(0,minx-pad),cy0=Math.max(0,miny-pad),cx1=Math.min(bw,maxx+pad+1),cy1=Math.min(bh,maxy+pad+1);
-   if(maxx<0){cx0=0;cy0=0;cx1=bw;cy1=bh}
-   var cw=cx1-cx0,ch=cy1-cy0,cc=document.createElement("canvas");cc.width=cw;cc.height=ch;
-   var c2=cc.getContext("2d");c2.fillStyle="#fff";c2.fillRect(0,0,cw,ch);c2.drawImage(cv,bx+cx0,by+cy0,cw,ch,0,0,cw,ch);
-   var url=cc.toDataURL("image/jpeg",.9),wFrac=Math.min(1,cw/bw);
-   fixReversed(ls);
-   var P=paras(ls),text=P.join("\n"),garb=isGarbled(ls.map(function(l){return l.raw}),text),mathy=looksMath(text);
-   var info=keyMode||isHdr||isInfo||isEnd||(!hdrSeen&&p===1&&/(نام|پایه|تاریخ|مهر)/.test(allT)&&!/[0-9۰-۹]\s*[\)\-–]/.test(allT));
-   var mode=(fig||garb||mathy||text.replace(/\s/g,"").length<4)?"img":"txt";
-   ROWS.push({id:++rid,page:p,inc:!info,mode:mode,text:text,score:score?String(score):"",img:url,wFrac:wFrac,fig:fig,garb:garb,mathy:mathy,info:info,key:keyMode});
-   await new Promise(function(r){setTimeout(r,0)})}
-  cv.width=cv.height=1}
-
+var DOC=null,CROPS=[],CP=1,ZOOM=1,DRAWM=true,RTOK=0,SKIPWAIT=function(){return new Promise(function(r){setTimeout(r,0)})};
+async function pageData(p,S){
+ var page=await DOC.getPage(p),v1=page.getViewport({scale:1});
+ S=S||Math.max(2,Math.min(3,2400/v1.width));
+ var vp=page.getViewport({scale:S}),cv=document.createElement("canvas");cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+ var ctx=cv.getContext("2d",{willReadFrequently:true});ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+ await page.render({canvasContext:ctx,viewport:vp,intent:"display"}).promise;
+ var W=cv.width,H=cv.height,d=ctx.getImageData(0,0,W,H).data,g=new Uint8Array(W*H);
+ for(var i=0,j=0;i<d.length;i+=4,j++)g[j]=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)<150?1:0;
+ var tc=await page.getTextContent(),items=[];
+ tc.items.forEach(function(it){
+  if(!it.str||!it.str.trim())return;var t=it.transform,a=Math.hypot(t[0],t[1])||1;
+  if(Math.abs(t[1])>.25*a)return;
+  var h=Math.abs(t[3])||it.height||10;
+  items.push({s:it.str,x:t[4]*S,y:(v1.height-t[5])*S,w:(it.width||0)*S,h:Math.max(4*S,Math.min(40*S,h*S))})});
+ return{cv:cv,g:g,items:items,W:W,H:H,S:S}}
+/* ساخت یک ردیف از روی کادر (پیکسل). clean=true: خطوط بلند جدول پاک می‌شود */
+function rowFrom(pd,box,clean){
+ var W=pd.W,g=pd.g,bx=Math.max(0,Math.round(box.x)),by=Math.max(0,Math.round(box.y)),bw=Math.min(W-bx,Math.round(box.w)),bh=Math.min(pd.H-by,Math.round(box.h));
+ var lg=new Uint8Array(bw*bh),xx,yy;
+ for(yy=0;yy<bh;yy++)for(xx=0;xx<bw;xx++)lg[yy*bw+xx]=g[(by+yy)*W+bx+xx];
+ var rowsC=[],colsC=[];
+ if(clean){
+  var mh=Math.max(90,bw*.3),mv=Math.max(70,bh*.3);
+  for(yy=0;yy<bh;yy++){var r=runs(lg,bw,function(i){return lg[yy*bw+i]},mh);if(r.ok)rowsC.push(yy)}
+  for(xx=0;xx<bw;xx++){var c=runs(lg,bh,function(j){return lg[j*bw+xx]},mv);if(c.ok)colsC.push(xx)}
+  rowsC.forEach(function(y){for(var dy=-1;dy<=1;dy++){var y2=y+dy;if(y2>=0&&y2<bh)for(var x=0;x<bw;x++)lg[y2*bw+x]=0}});
+  colsC.forEach(function(x){for(var dx=-1;dx<=1;dx++){var x2=x+dx;if(x2>=0&&x2<bw)for(var y=0;y<bh;y++)lg[y*bw+x2]=0}})}
+ var ls=linesIn(pd.items,{x:bx,y:by,w:bw,h:bh}),mask=new Uint8Array(bw*bh);
+ pd.items.forEach(function(it){
+  var x0=Math.max(0,Math.floor(it.x-bx-4)),x1=Math.min(bw,Math.ceil(it.x+it.w-bx+4)),y0=Math.max(0,Math.floor(it.y-it.h*1.1-by)),y1=Math.min(bh,Math.ceil(it.y+it.h*.4-by));
+  for(var y=y0;y<y1;y++)for(var x=x0;x<x1;x++)mask[y*bw+x]=1});
+ var non=0,minx=1e9,maxx=-1,miny=1e9,maxy=-1;
+ for(yy=0;yy<bh;yy++)for(xx=0;xx<bw;xx++){if(lg[yy*bw+xx]){if(!mask[yy*bw+xx])non++;if(xx<minx)minx=xx;if(xx>maxx)maxx=xx;if(yy<miny)miny=yy;if(yy>maxy)maxy=yy}}
+ if(maxx<0&&!ls.length)return null;
+ var pad=10,cx0=Math.max(0,minx-pad),cy0=Math.max(0,miny-pad),cx1=Math.min(bw,maxx+pad+1),cy1=Math.min(bh,maxy+pad+1);
+ if(maxx<0){cx0=0;cy0=0;cx1=bw;cy1=bh}
+ var cw=cx1-cx0,ch=cy1-cy0,cc=document.createElement("canvas");cc.width=cw;cc.height=ch;
+ var c2=cc.getContext("2d");c2.fillStyle="#fff";c2.fillRect(0,0,cw,ch);c2.drawImage(pd.cv,bx+cx0,by+cy0,cw,ch,0,0,cw,ch);
+ c2.fillStyle="#fff";
+ rowsC.forEach(function(y){c2.fillRect(0,y-cy0-1,cw,3)});colsC.forEach(function(x){c2.fillRect(x-cx0-1,0,3,ch)});
+ var url=cc.toDataURL("image/jpeg",.92),fig=non>Math.max(90,bw*bh*.003);
+ fixReversed(ls);
+ var P=paras(ls),text=P.join("\n"),garb=isGarbled(ls.map(function(l){return l.raw}),text),mathy=looksMath(text);
+ return{ls:ls,text:text,img:url,wFrac:Math.min(1,cw/bw),fig:fig,garb:garb,mathy:mathy,
+  mode:(fig||garb||mathy||text.replace(/\s/g,"").length<4)?"img":"txt"}}
+function digitCheck(){
  var seq=[],badLZ=0;
  ROWS.forEach(function(r){
   (r.text.match(/(?:^|\n)\s*([0-9]{1,2})\s*[-ـ–]/g)||[]).forEach(function(m){seq.push(+m.replace(/\D/g,""))});
@@ -296,9 +318,87 @@ async function processPdf(file){
  var bad=0;for(var q=1;q<seq.length;q++){if(!(seq[q]===seq[q-1]+1||seq[q]===1||seq[q]===seq[q-1]))bad++}
  var docBad=(seq.length>=4&&bad/(seq.length-1)>.3)||badLZ>=2;
  if(docBad)ROWS.forEach(function(r){if(/[0-9]/.test(r.text)){r.dig=true;if(r.mode==="txt")r.mode="img"}});
- setProg(1,(docBad?"⚠ ارقام و کسرهای متنِ این PDF قابل‌اعتماد نیستند؛ ردیف‌های دارای رقم به‌صورت تصویر آمدند. ":"")+"✓ "+toFa(ROWS.length)+" ردیف خوانده شد. هر ردیف را بررسی کنید؛ هشدارها را ببینید و در صورت نیاز حالت «متن/تصویر» را عوض کنید.");
- drawRows();renderSheet();$("#bar").hidden=false}
-
+ return docBad}
+function finishRows(note){
+ var docBad=digitCheck();
+ setProg(1,(docBad?"⚠ ارقام و کسرهای متنِ این PDF قابل‌اعتماد نیستند؛ ردیف‌های دارای رقم به‌صورت تصویر آمدند. ":"")+"✓ "+toFa(ROWS.length)+" سؤال آماده شد. اندازه‌ی هر سؤال را با لغزنده‌ی «اندازه» تغییر دهید و حالت «متن/تصویر» را بررسی کنید.");
+ $("#cropView").hidden=true;$("#setCard").hidden=false;$("#rows").hidden=false;
+ drawRows();renderSheet();$("#bar").hidden=false;window.scrollTo(0,0)}
+/* --- تشخیص خودکار ردیف‌های جدول --- */
+async function autoRun(){
+ var tok=++RTOK;ROWS=[];$("#rows").innerHTML="";
+ $("#cropView").hidden=true;$("#setCard").hidden=false;
+ var N=DOC.numPages,rid=0,hdrSeen=false,keyMode=false;
+ for(var p=1;p<=N;p++){
+  setProg((p-1)/N,"خواندن صفحه‌ی "+toFa(p)+" از "+toFa(N)+"…");await SKIPWAIT();
+  var pd=await pageData(p),bands=gridOf(pd.g,pd.W,pd.H);
+  for(var bi=0;bi<bands.length;bi++){
+   var b=bands[bi],ins=5,box={x:b.cx0+ins,y:b.top+ins,w:b.cx1-b.cx0-2*ins,h:b.bot-b.top-2*ins};
+   if(box.w<30||box.h<10)continue;
+   var all=linesIn(pd.items,{x:b.tx0,y:b.top,w:b.tx1-b.tx0,h:b.bot-b.top}),allT=all.map(function(l){return nD(l.t)}).join(" ");
+   var isHdr=/(س[وؤ]ا[ال]{2,4}ت|سؤال)/.test(allT)&&allT.length<60;
+   var isInfo=/(باسمه\s*تعالی|اداره\s*کل|مدیریت\s*آموزش|نام\s*خانوادگی|محل\s*مهر|مهر\s*آموزشگاه|نام\s*آموزشگاه|تاریخ\s*امتحان|مدت\s*زمان|تعداد\s*صفحات|نام\s*درس|طراح\s*سوال|زمان\s*آزمون|با\s*حروف|با\s*عدد|نمره\s*نهایی|عزیزانم|با\s*آرامش\s*و\s*توکل|به\s*نام\s*خدا)/.test(allT);
+   var isEnd=/(موفق|پیروز|سربلند).{0,20}باشید|پایان/.test(allT)&&allT.length<80;
+   if(isHdr)hdrSeen=true;
+   if(/(راهنمای\s*تصحیح|پاسخ\s*نامه|پاسخنامه|بارم\s*بندی\s*پاسخ)/.test(allT))keyMode=true;
+   var rf=rowFrom(pd,box,false);if(!rf)continue;
+   var score=0;
+   if(b.sc){linesIn(pd.items,{x:b.sc.x0,y:b.top,w:b.sc.w,h:b.bot-b.top}).forEach(function(l){l.t.split(/\s+/).forEach(function(tk){var v=scoreTok(tk);if(v)score+=v})})}
+   var info=keyMode||isHdr||isInfo||isEnd||(!hdrSeen&&p===1&&/(نام|پایه|تاریخ|مهر)/.test(allT)&&!/[0-9۰-۹]\s*[\)\-–]/.test(allT));
+   ROWS.push({id:++rid,page:p,inc:!info,mode:rf.mode,text:rf.text,score:score?String(score):"",img:rf.img,wFrac:rf.wFrac,w:Math.max(40,Math.round(rf.wFrac*100)),fz:100,fig:rf.fig,garb:rf.garb,mathy:rf.mathy,info:info,key:keyMode});
+   await SKIPWAIT()}
+  pd.cv.width=pd.cv.height=1}
+ finishRows()}
+/* --- برش دستی --- */
+async function openDocFile(file){
+ ROWS=[];CROPS=[];$("#rows").innerHTML="";$("#pv").hidden=true;$("#bar").hidden=true;$("#setCard").hidden=true;
+ setProg(0,"در حال بارگذاری موتور خواندن PDF…");await loadPdfJs();
+ var buf=await file.arrayBuffer();
+ if(DOC){try{await DOC.destroy()}catch(_){}}
+ DOC=await pdfjsLib.getDocument({data:buf,disableFontFace:true}).promise;
+ $("#prog").hidden=true;$("#msg").textContent="✓ "+toFa(DOC.numPages)+" صفحه بارگذاری شد.";
+ $("#cropView").hidden=false;CP=1;ZOOM=1;await showCrop(1)}
+async function showCrop(p){
+ var tok=++RTOK;CP=p;
+ var page=await DOC.getPage(p),b=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(2.2,1600/b.width)}),cv=$("#cropCv");
+ cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);
+ var ctx=cv.getContext("2d");ctx.fillStyle="#fff";ctx.fillRect(0,0,cv.width,cv.height);
+ $("#cpNum").textContent=toFa(p)+" / "+toFa(DOC.numPages);drawMarks();
+ await page.render({canvasContext:ctx,viewport:vp,intent:"display"}).promise;
+ if(tok!==RTOK)return}
+function drawMarks(tmp){
+ var h="";CROPS.forEach(function(c,i){if(c.p!==CP)return;h+='<div class="mk" style="left:'+c.x*100+'%;top:'+c.y*100+'%;width:'+c.w*100+'%;height:'+c.h*100+'%"><b>'+toFa(i+1)+'</b></div>'});
+ if(tmp)h+='<div class="mk tmp" style="left:'+tmp.x*100+'%;top:'+tmp.y*100+'%;width:'+tmp.w*100+'%;height:'+tmp.h*100+'%"></div>';
+ $("#cropOv").innerHTML=h;
+ $("#cNum").textContent=toFa(CROPS.length);
+ $("#cList").innerHTML=CROPS.map(function(c,i){return'<span class="chip" data-i="'+i+'">'+toFa(i+1)+' (ص'+toFa(c.p)+') ✕</span>'}).join("")}
+(function(){
+ var ov=$("#cropOv"),st=null;
+ function pt(e){var r=ov.getBoundingClientRect();return{x:Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),y:Math.max(0,Math.min(1,(e.clientY-r.top)/r.height))}}
+ ov.addEventListener("pointerdown",function(e){if(!DRAWM)return;st=pt(e);try{ov.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+ ov.addEventListener("pointermove",function(e){if(!st)return;var q=pt(e);drawMarks({x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)})});
+ function end(e){if(!st)return;var q=pt(e),r={p:CP,x:Math.min(st.x,q.x),y:Math.min(st.y,q.y),w:Math.abs(q.x-st.x),h:Math.abs(q.y-st.y)};st=null;
+  if(r.w>.04&&r.h>.008)CROPS.push(r);drawMarks()}
+ ov.addEventListener("pointerup",end);ov.addEventListener("pointercancel",function(){st=null;drawMarks()});
+})();
+function setZoom(z){ZOOM=Math.max(1,Math.min(3,z));$("#cropStage").style.width=(ZOOM*100)+"%"}
+function setDraw(on){DRAWM=on;$("#cMode").textContent=on?"✏ حالت برش (روشن)":"✋ حالت پیمایش";$("#cropOv").style.touchAction=on?"none":"auto";$("#cropOv").style.pointerEvents=on?"auto":"none"}
+async function buildFromCrops(){
+ if(!CROPS.length){alert("هنوز هیچ سؤالی برش نزده‌اید. دور هر سؤال یک کادر بکشید.");return}
+ $("#cropView").hidden=true;ROWS=[];$("#rows").innerHTML="";
+ var by={};CROPS.forEach(function(c,i){(by[c.p]=by[c.p]||[]).push(i)});
+ var pages=Object.keys(by).map(Number).sort(function(a,b){return a-b}),out=new Array(CROPS.length),done=0;
+ for(var k=0;k<pages.length;k++){
+  var p=pages[k];setProg(done/CROPS.length,"پردازش صفحه‌ی "+toFa(p)+"…");await SKIPWAIT();
+  var pd=await pageData(p);
+  for(var q=0;q<by[p].length;q++){
+   var i=by[p][q],c=CROPS[i],rf=rowFrom(pd,{x:c.x*pd.W,y:c.y*pd.H,w:c.w*pd.W,h:c.h*pd.H},true);
+   if(rf){var tk=takeScore(rf.text.split("\n").pop()||""),score=tk.s;
+    if(score){var parts=rf.text.split("\n");parts[parts.length-1]=tk.t;rf.text=parts.join("\n")}
+    out[i]={id:i+1,page:p,inc:true,mode:rf.mode,text:rf.text,score:score,img:rf.img,wFrac:rf.wFrac,w:100,fz:100,fig:rf.fig,garb:rf.garb,mathy:rf.mathy,info:false,key:false}}
+   done++;await SKIPWAIT()}
+  pd.cv.width=pd.cv.height=1}
+ ROWS=out.filter(Boolean);finishRows()}
 /* ===== کارت‌های بررسی ===== */
 function drawRows(){
  var h="";
@@ -310,6 +410,7 @@ function drawRows(){
   if(r.mathy)h+='<span class="bd w">ریاضی</span>';
   if(r.garb)h+='<span class="bd w">متن PDF خراب است</span>';
   h+='<span class="sp"></span><span style="font-size:12px;color:var(--ink2)">بارم</span><input type="text" data-a="score" value="'+esc(r.score?toFa(r.score):"")+'" inputmode="decimal"><span class="seg"><button data-a="mode" data-m="txt" class="'+(r.mode==="txt"?"on":"")+'">متن</button><button data-a="mode" data-m="img" class="'+(r.mode==="img"?"on":"")+'">تصویر</button></span></div><div class="rb">';
+  h+='<div class="szr"><span>اندازه</span><input type="range" data-a="size" min="'+(r.mode==="img"?30:70)+'" max="'+(r.mode==="img"?100:220)+'" value="'+(r.mode==="img"?(r.w||100):(r.fz||100))+'"><b>'+toFa(r.mode==="img"?(r.w||100):(r.fz||100))+'٪</b></div>';
   if(r.mode==="txt"){h+='<textarea data-a="text" spellcheck="false">'+esc(r.text)+'</textarea><div class="lbl">اصل ردیف (برای مقایسه):</div><img class="thumb s" src="'+r.img+'">'}
   else h+='<img class="thumb" src="'+r.img+'">';
   h+='</div></div>'});
@@ -323,6 +424,7 @@ $("#rows").addEventListener("change",function(e){
 $("#rows").addEventListener("input",function(e){
  var el=e.target.closest("[data-a]");if(!el)return;var c=el.closest(".rc"),r=ROWS[+c.dataset.i];
  if(el.dataset.a==="text"){r.text=el.value;lazy()}
+ if(el.dataset.a==="size"){var v=+el.value;if(r.mode==="img")r.w=v;else r.fz=v;el.nextElementSibling.textContent=toFa(v)+"٪";lazy()}
  if(el.dataset.a==="score"){r.score=nD(el.value).replace(/٫/g,".");lazy()}});
 var tmr=null;function lazy(){clearTimeout(tmr);tmr=setTimeout(renderSheet,250)}
 
@@ -341,14 +443,15 @@ function renderSheet(){
  $("#fsv").textContent=toFa(fs);$("#lhv").textContent=toFa(lh);
  sh.style.fontFamily='"'+font+'","B Nazanin","Vazirmatn","Noto Naskh Arabic",Tahoma,Arial,sans-serif';
  sh.style.fontSize=fs+"pt";sh.style.lineHeight=lh;
+ var mar=+$("#sMar").value;$("#marv").textContent=toFa(mar);sh.style.padding=mar+"mm";$("#pageStyle").textContent="@page{size:A4 portrait;margin:"+mar+"mm}";
  var h="",t=$("#sTitle").value.trim(),n=0,box=$("#sBox").checked;
  if(t)h+='<div class="tt">'+esc(t)+"</div>";
  if($("#sName").checked)h+='<div class="nm"><span>نام و نام خانوادگی:</span><span>کلاس:</span><span>تاریخ:</span></div>';
  ROWS.forEach(function(r){
   if(!r.inc)return;n++;
   var body;
-  if(r.mode==="img")body='<img src="'+r.img+'" style="width:'+Math.max(40,Math.round(r.wFrac*100))+'%">';
-  else body=(r.text||"").split("\n").filter(function(x){return x.trim()}).map(paraHtml).join("");
+  if(r.mode==="img")body='<img src="'+r.img+'" style="width:'+(r.w||100)+'%">';
+  else body='<div style="font-size:'+(r.fz||100)+'%">'+(r.text||"").split("\n").filter(function(x){return x.trim()}).map(paraHtml).join("")+"</div>";
   var sc=r.score&&$("#sScore").checked?"بارم: "+toFa(r.score):"",num=$("#sNum").checked?"سؤال "+toFa(n):"";
   h+='<section class="q"'+(box?"":' style="border:0;border-bottom:1px solid #999;border-radius:0"')+">"+((num||sc)?'<div class="qh"><span>'+num+"</span><span>"+sc+"</span></div>":"")+'<div class="qb">'+body+"</div></section>"});
  sh.innerHTML=h||'<p style="text-align:center;color:#888">چیزی برای نمایش نیست</p>';
@@ -357,11 +460,21 @@ function fitSheet(){
  var sh=$("#sheet"),pv=$("#pv"),avail=pv.clientWidth||innerWidth-28,w=sh.offsetWidth||794,k=Math.min(1,avail/w);
  sh.style.zoom=k<1?k:"";}
 addEventListener("resize",fitSheet);
-["sTitle","sFont","sFs","sLh","sName","sNum","sScore","sBox","sFa"].forEach(function(id){$("#"+id).addEventListener("input",renderSheet);$("#"+id).addEventListener("change",renderSheet)});
+["sTitle","sFont","sFs","sLh","sMar","sName","sNum","sScore","sBox","sFa"].forEach(function(id){$("#"+id).addEventListener("input",renderSheet);$("#"+id).addEventListener("change",renderSheet)});
 $("#bPrint").onclick=function(){renderSheet();setTimeout(function(){if(window.AndroidBridge&&typeof window.AndroidBridge.printExam==="function")window.AndroidBridge.printExam();else window.print()},120)};
 $("#bAll").onclick=function(){var any=ROWS.some(function(r){return r.inc});ROWS.forEach(function(r){r.inc=!any});drawRows();renderSheet()};
 $("#fileIn").addEventListener("change",function(e){var f=e.target.files[0];e.target.value="";if(!f)return;
- processPdf(f).catch(function(err){console.error(err);setProg(0,"❌ خواندن PDF ناموفق بود. اتصال اینترنت را بررسی کنید (موتور خواندن PDF از اینترنت بارگذاری می‌شود).")})});
+ openDocFile(f).catch(function(err){console.error(err);setProg(0,"❌ خواندن PDF ناموفق بود. اتصال اینترنت را بررسی کنید (موتور خواندن PDF از اینترنت بارگذاری می‌شود).")})});
+$("#cPrev").onclick=function(){if(CP>1)showCrop(CP-1)};
+$("#cNext").onclick=function(){if(DOC&&CP<DOC.numPages)showCrop(CP+1)};
+$("#cMode").onclick=function(){setDraw(!DRAWM)};
+$("#cZin").onclick=function(){setZoom(ZOOM+.5)};$("#cZout").onclick=function(){setZoom(ZOOM-.5)};
+$("#cUndo").onclick=function(){CROPS.pop();drawMarks()};
+$("#cList").addEventListener("click",function(e){var c=e.target.closest(".chip");if(!c)return;CROPS.splice(+c.dataset.i,1);drawMarks()});
+$("#cDone").onclick=function(){buildFromCrops().catch(function(err){console.error(err);alert("خطا در پردازش برش‌ها")})};
+$("#cAuto").onclick=function(){autoRun().catch(function(err){console.error(err);alert("خطا در تشخیص خودکار")})};
+$("#bRe").onclick=function(){$("#cropView").hidden=false;$("#cropView").scrollIntoView();showCrop(CP)};
+setDraw(true);
 /* فونت دلخواه (همان فونت‌های ذخیره‌شده‌ی استودیو هم لود می‌شود) */
 function addFontOpt(name,label){var o=document.createElement("option");o.value=name;o.textContent=label;$("#sFont").appendChild(o);$("#sFont").value=name}
 $("#fontFile").addEventListener("change",async function(e){
