@@ -482,7 +482,7 @@ function openLink(u){try{tg&&tg.openLink?tg.openLink(u):window.open(u,'_blank')}
 /* ---- داشبورد: مدرسه ← کتاب ← پایه ← آزمون ← برگه‌ها ---- */
 async function loadDash(keep){
   const box=$('#resBox');
-  if(!keep){box.innerHTML=skel();const j=await olapi('tree');if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));DASH.tree=j;OLP=j.groups.reduce((a,g)=>a+(+g.pending||0),0);paintMe()}
+  if(!keep){box.innerHTML=skel();const [j,bt]=await Promise.all([olapi('tree'),api('bank_tree')]);if(!j.ok)return box.innerHTML=emptyBox(esc(j.message));if(bt&&bt.ok)j.groups=j.groups.concat(bt.groups);DASH.tree=j;OLP=j.groups.reduce((a,g)=>a+(+g.pending||0),0);paintMe()}
   paintDash();
 }
 function dashUp(i){DASH.path=DASH.path.slice(0,i);paintDash()}
@@ -504,9 +504,13 @@ async function paintDash(){
   else if(lvl===2){h+='<h2 class="t">پایه</h2><p class="s"></p>';
     [...new Set(rows.map(r=>+r.grade))].sort((a,b)=>a-b).forEach(g=>{const a=agg(rows.filter(r=>+r.grade===g));h+=card('پایه '+fa(g),fa(a.total)+' برگه',a,'grade',g)})}
   else if(lvl===3){h+=`<div class="row" style="margin-bottom:10px"><div class="grow"><h2 class="t" style="margin:0">آزمون‌ها</h2></div><button class="btn sm ghost" onclick='openReport("group")'>📄 لیست نمرات (PDF)</button></div>`;
-    rows.forEach(r=>{h+=`<button class="item" onclick='dashDown("exam",${JSON.stringify({id:r.exam_id,title:r.title}).replace(/'/g,"&#39;")})'><span class="av">📝</span><span class="grow"><b>${esc(r.title)}</b><span class="muted">${fa(r.total)} برگه${+r.locked?' · '+fa(r.locked)+' قفل‌شده':''}${+r.running?' · '+fa(r.running)+' در حال آزمون':''}</span></span>${pend(r.pending)||'<span class="muted">‹</span>'}</button>`})}
+    rows.forEach(r=>{h+=`<button class="item" onclick='dashDown("exam",${JSON.stringify({id:r.exam_id,title:r.title,src:r.src||''}).replace(/'/g,"&#39;")})'><span class="av">📝</span><span class="grow"><b>${esc(r.title)}</b><span class="muted">${fa(r.total)} برگه${+r.locked?' · '+fa(r.locked)+' قفل‌شده':''}${+r.running?' · '+fa(r.running)+' در حال آزمون':''}</span></span>${pend(r.pending)||'<span class="muted">‹</span>'}</button>`})}
   else{h+=`<div class="row" style="margin-bottom:10px"><div class="grow"><h2 class="t" style="margin:0">${esc(sel.exam.title)}</h2></div><button class="btn sm ghost" onclick='openReport("exam",${sel.exam.id})'>📄 PDF</button></div><div id="attBox">${skel(3)}</div>`;
     box.innerHTML=h;
+    if(sel.exam.src==='bank'){
+      const br=await api('results',{exam_id:sel.exam.id});
+      $('#attBox').innerHTML=br.ok&&br.results.length?br.results.map(r=>`<button class="item" onclick="openReview(${r.id})"><span class="av">${esc((r.student_name||'?').trim().charAt(0))}</span><span class="grow"><b>${esc(r.student_name)}</b><span class="muted">${esc(r.header_subject||'')}</span></span>${r.status==='pending_review'?stPill(r.status):`<span class="score">${fa(r.score)}</span>`}</button>`).join(''):emptyBox('برگه‌ای ثبت نشده است.');
+      return}
     const j=await olapi('attempts',{exam_id:sel.exam.id,school:sel.school,grade:sel.grade});
     DASH.list=j.ok?j.attempts.filter(a=>a.status!=='in_progress'):[];
     $('#attBox').innerHTML=j.ok&&j.attempts.length?j.attempts.map(a=>{
@@ -517,7 +521,12 @@ async function paintDash(){
 }
 async function openReport(scope,eid){
   const sel={};DASH.path.forEach(x=>{sel[x.k]=x.v});
-  const j=await olapi('report_link',scope==='exam'?{scope,exam_id:eid}:{scope,school:sel.school,book:sel.book,grade:sel.grade});
+  const isBank=sel.exam?sel.exam.src==='bank':/بانک سؤال/.test(sel.book||'');
+  let q;
+  if(scope==='exam')q={scope:isBank?'bank_exam':'exam',exam_id:eid};
+  else if(isBank){const g=DASH.tree.groups.find(x=>x.src==='bank'&&x.school===sel.school);q={scope:'bank_group',school:g?g.raw_school:sel.school,book:sel.book,grade:sel.grade}}
+  else q={scope,school:sel.school,book:sel.book,grade:sel.grade};
+  const j=await olapi('report_link',q);
   if(j.ok){openLink(j.url);toast('گزارش در مرورگر باز شد؛ «چاپ / ذخیره PDF» را بزنید.','ok')}else toast(j.message,'err');
 }
 

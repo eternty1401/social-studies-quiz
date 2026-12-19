@@ -94,12 +94,12 @@
         <div class="card">
             <div class="card-title">🏢 اطلاعات سربرگ</div>
             <div class="form-row">
-                <div class="form-group"><label>اداره آموزش و پرورش</label><input type="text" id="head-admin" class="form-control"></div>
-                <div class="form-group"><label>نام مدرسه</label><input type="text" id="head-school" class="form-control"></div>
+                <div class="form-group"><label>اداره آموزش و پرورش <b style="color:#d6453d">*</b></label><input type="text" id="head-admin" class="form-control" required></div>
+                <div class="form-group"><label>نام مدرسه <b style="color:#d6453d">*</b></label><input type="text" id="head-school" class="form-control" required></div>
             </div>
             <div class="form-row">
-                <div class="form-group"><label>نام دبیر</label><input type="text" id="head-teacher" class="form-control"></div>
-                <div class="form-group"><label>تاریخ امتحان</label><input type="text" id="head-date" class="form-control"></div>
+                <div class="form-group"><label>نام دبیر <b style="color:#d6453d">*</b></label><input type="text" id="head-teacher" class="form-control" required></div>
+                <div class="form-group"><label>تاریخ امتحان <b style="color:#d6453d">*</b></label><input type="text" id="head-date" class="form-control" required></div>
             </div>
             <div class="form-group" style="width: 50%;"><label>مدت زمان (دقیقه)</label><input type="number" id="head-duration" class="form-control"></div>
         </div>
@@ -187,10 +187,11 @@
                 btnConfirm.innerHTML = '✅ تایید نهایی، کسر ۱ اعتبار و دریافت فایل PDF';
             }
 
-            document.getElementById('head-admin').value = examData.header_admin || '';
-            document.getElementById('head-school').value = examData.header_school || '';
+            const _nz = v => (!v || v === 'نامشخص') ? '' : v;
+            document.getElementById('head-admin').value = _nz(examData.header_admin);
+            document.getElementById('head-school').value = _nz(examData.header_school);
             document.getElementById('head-teacher').value = examData.header_teacher_name || '';
-            document.getElementById('head-date').value = examData.exam_date || '';
+            document.getElementById('head-date').value = _nz(examData.exam_date);
             document.getElementById('head-duration').value = examData.duration || 60;
 
             const container = document.getElementById('questions-container');
@@ -243,6 +244,17 @@
         function chooseKey(withKey) { closeKeyModal(); submitChanges(withKey); }
 
         async function submitChanges(withKey = true) {
+            // سربرگ اجباری است: مدرسه، اداره، دبیر و تاریخ (برای دسته‌بندی دانش‌آموزان بر اساس مدرسه و پایه)
+            const need = [['head-admin','اداره آموزش و پرورش'],['head-school','نام مدرسه'],['head-teacher','نام دبیر'],['head-date','تاریخ امتحان']];
+            for (const [id, label] of need) {
+                const el = document.getElementById(id), v = (el.value || '').trim();
+                if (!v || v === 'نامشخص') {
+                    alert('لطفاً «' + label + '» را در اطلاعات سربرگ پر کنید.');
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.focus();
+                    el.style.borderColor = '#d6453d';
+                    return;
+                }
+            }
             const btn = document.getElementById('btn-confirm');
             const originalLabel = btn.innerHTML;
             const reset = () => { btn.disabled = false; btn.innerHTML = originalLabel; };
@@ -252,10 +264,10 @@
 
             // جمع‌آوری اطلاعات
             const headerData = {
-                admin: document.getElementById('head-admin').value || 'نامشخص',
-                school: document.getElementById('head-school').value || 'نامشخص',
-                teacher: document.getElementById('head-teacher').value || 'نامشخص',
-                date: document.getElementById('head-date').value || 'نامشخص',
+                admin: document.getElementById('head-admin').value.trim(),
+                school: document.getElementById('head-school').value.trim(),
+                teacher: document.getElementById('head-teacher').value.trim(),
+                date: document.getElementById('head-date').value.trim(),
                 duration: parseInt(document.getElementById('head-duration').value) || 60,
                 type: examData.exam_type // اینجا نوع آزمون به بک‌اند ارسال می‌شود
             };
