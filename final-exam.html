@@ -102,6 +102,7 @@ textarea.field{min-height:150px;resize:vertical}
   <button class="btn pri" id="warnOk" style="width:100%">متوجه شدم، ادامه</button>
 </div></div>
 
+<script src="exam-guard.js"></script>
 <script src="questions-grade7.js"></script>
 <script src="questions-grade8.js"></script>
 <script src="questions-grade9.js"></script>
@@ -238,6 +239,13 @@ var Q = [], idx = 0, timer = null, left = 0, startedAt = 0, finished = false, vi
 function start() {
   Q = buildExam();
   if (Q.length < 12) { $('startMsg').innerHTML = '<div class="notice">بانک سؤال این بخش کافی نیست.</div>'; return; }
+  $('startBtn').disabled = true;
+  examGuard('final-' + GRADE + '-' + TERM, student, function (ok, msg) {
+    if (!ok) { $('startMsg').innerHTML = '<div class="notice">⛔ ' + String(msg).replace(/</g, '&lt;') + '</div>'; return; }
+    $('startBtn').disabled = false; begin();
+  });
+}
+function begin() {
   violations = ls(KEY_PEN) === '1' ? 1 : 0; ls(KEY_PEN, null);
   ls(KEY_ACTIVE, String(Date.now()));
   $('start').classList.add('hide'); $('exam').classList.remove('hide');

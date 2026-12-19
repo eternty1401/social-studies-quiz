@@ -90,6 +90,7 @@
 </div>
 
 <script src="telegram.js"></script>
+<script src="exam-guard.js"></script>
 
 <script>
     let currentQuestions = [];
@@ -209,11 +210,14 @@
                 return;
             }
 
-            loadingEl.style.display = 'none';
-            document.getElementById('exam-section').style.display = 'block';
-            document.getElementById('exam-title').innerText = `آزمون دروس ${fromLesson} تا ${toLesson}`;
-            
-            renderQuestion();
+            // قفل: حداکثر ۲ بار برای هر دانش‌آموز، و هر گوشی فقط یک دانش‌آموز
+            examGuard(`dyn-${grade}-${fromLesson}-${toLesson}`, studentName, (ok, msg) => {
+                if (!ok) { loadingEl.style.display = 'block'; loadingEl.innerHTML = examGuardBlockHtml(msg); return; }
+                loadingEl.style.display = 'none';
+                document.getElementById('exam-section').style.display = 'block';
+                document.getElementById('exam-title').innerText = `آزمون دروس ${fromLesson} تا ${toLesson}`;
+                renderQuestion();
+            });
         };
         script.onerror = () => {
             loadingEl.innerText = "فایل سوالات پیدا نشد. با پشتیبانی تماس بگیرید.";

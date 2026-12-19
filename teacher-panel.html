@@ -759,21 +759,55 @@
             downloadCSV(csvContent, `حضور_غیاب_${gradeNum}_${schoolName}`);
         }
 
+        // تشخیص پایهٔ هر برگه از روی نام دانش‌آموز (فقط برای نمایش؛ هیچ داده‌ای تغییر نمی‌کند)
+        function subGrade(sub) {
+            try {
+                if (typeof schoolData !== 'undefined') {
+                    const nm = String(sub.student_name || '').trim(), sc = String(sub.school_name || '');
+                    let keys = Object.keys(schoolData).filter(k => (sc.includes('حسن') && k === 'hasan_bin_ali') || (sc.includes('مهدی') && k === 'hazrat_mahdi'));
+                    keys = keys.concat(Object.keys(schoolData).filter(k => keys.indexOf(k) < 0));
+                    for (const k of keys) for (const g in schoolData[k].grades) if (schoolData[k].grades[g].includes(nm)) return String(g);
+                }
+            } catch (e) {}
+            const m = String(sub.exam_name || '').match(/پایه\s*(هفتم|هشتم|نهم|[789])/);
+            if (m) return { 'هفتم': '7', 'هشتم': '8', 'نهم': '9' }[m[1]] || m[1];
+            return '?';
+        }
+        let essayTab = null;
+        function renderEssayTabs(box, groups) {
+            const names = { '7': 'پایه هفتم', '8': 'پایه هشتم', '9': 'پایه نهم', '?': 'پایه نامشخص' };
+            const fa = n => String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
+            const order = ['7', '8', '9', '?'].filter(g => g !== '?' || groups['?'].length);
+            if (!essayTab || order.indexOf(essayTab) < 0) essayTab = order.find(g => groups[g].length) || '7';
+            const total = ['7', '8', '9', '?'].reduce((a, g) => a + groups[g].length, 0);
+            let h = `<div style="color:white;text-align:center;font-weight:bold;margin-bottom:10px">مجموع برگه‌های در انتظار تصحیح: ${fa(total)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">`;
+            order.forEach(g => { h += `<button type="button" onclick="essayTab='${g}';showEssayTab()" data-et="${g}" style="flex:1;min-width:90px;padding:12px 8px;border:0;border-radius:12px;font-family:inherit;font-weight:900;cursor:pointer;background:${g === essayTab ? '#fff' : 'rgba(255,255,255,.25)'};color:${g === essayTab ? '#4338ca' : '#fff'}">${names[g]}<br><span style="font-size:1.2rem">${fa(groups[g].length)}</span> برگه</button>`; });
+            h += '</div>';
+            order.forEach(g => { h += `<div class="et-pane" data-ep="${g}">` + (groups[g].length ? groups[g].join('') : `<p style="color:white;text-align:center">برگه‌ای برای ${names[g]} در انتظار تصحیح نیست. ✅</p>`) + '</div>'; });
+            box.innerHTML = h; showEssayTab();
+        }
+        // جابه‌جایی بین پایه‌ها فقط نمایش را عوض می‌کند (نمره‌های انتخاب‌شده از بین نمی‌روند)
+        function showEssayTab() {
+            document.querySelectorAll('.et-pane').forEach(d => d.style.display = d.dataset.ep === essayTab ? '' : 'none');
+            document.querySelectorAll('[data-et]').forEach(b => { const on = b.dataset.et === essayTab; b.style.background = on ? '#fff' : 'rgba(255,255,255,.25)'; b.style.color = on ? '#4338ca' : '#fff'; });
+        }
+
         async function renderEssays() {
             const box = document.getElementById('essayBox'); box.innerHTML = '<p style="color:white; text-align:center;">در حال دریافت...</p>'; manualScores = {};
             try {
                 const res = await fetch('https://api.motadars.ir/get_essay_submissions.php'); const result = await res.json();
                 if(result.status === 'success') {
                     if(result.data.length === 0) { box.innerHTML = '<p style="color:white; text-align:center;">پاسخی نیست.</p>'; return; }
-                    box.innerHTML = '';
+                    box.innerHTML = ''; const groups = { '7': [], '8': [], '9': [], '?': [] };
                     result.data.forEach(sub => {
                         const answers = JSON.parse(sub.answers_data); let questionsHtml = ''; manualScores[sub.id] = {};
                         answers.forEach((item, index) => {
                             let buttonsHtml = `<div class="score-buttons-container" id="score-btns-${sub.id}-${index}"><span class="score-label">نمره:</span><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 0, this)">۰</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 0.5, this)">۰.۵</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 1, this)">۱</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 1.5, this)">۱.۵</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 2, this)">۲</button></div>`;
                             questionsHtml += `<div class="q-item"><div class="q-text">${index+1}. ${item.question}</div><div class="a-text">پاسخ: ${item.answer || '[بدون پاسخ]'}</div><span class="key-text">کلید: ${item.correct}</span>${buttonsHtml}</div>`;
                         });
-                        box.innerHTML += `<div class="submission-card" id="sub-${sub.id}"><div class="sub-header"><h3>👤 ${sub.student_name}</h3><span>${sub.exam_name}</span></div><div style="font-size:0.85rem; color:#64748b; margin-bottom:15px;">${sub.school_name} | ${sub.submitted_at}</div>${questionsHtml}<div class="grading-box"><div class="total-score-display">نمره: <span id="total-score-${sub.id}">0</span> / 20</div><button class="btn-submit-grade" onclick="submitEssayGrade(${sub.id}, '${sub.student_name}', '${sub.school_name}', '${sub.exam_name}', ${answers.length})">ثبت نمره</button></div></div>`;
+                        groups[subGrade(sub)].push(`<div class="submission-card" id="sub-${sub.id}"><div class="sub-header"><h3>👤 ${sub.student_name}</h3><span>${sub.exam_name}</span></div><div style="font-size:0.85rem; color:#64748b; margin-bottom:15px;">${sub.school_name} | ${sub.submitted_at}</div>${questionsHtml}<div class="grading-box"><div class="total-score-display">نمره: <span id="total-score-${sub.id}">0</span> / 20</div><button class="btn-submit-grade" onclick="submitEssayGrade(${sub.id}, '${sub.student_name}', '${sub.school_name}', '${sub.exam_name}', ${answers.length})">ثبت نمره</button></div></div>`);
                     });
+                    renderEssayTabs(box, groups);
                 }
             } catch (e) {}
         }
