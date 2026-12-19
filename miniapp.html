@@ -161,6 +161,10 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:10px}
 .gate.on{display:flex}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.grp{margin-bottom:14px}.grp>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--blue-t);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:10px}
+.grp>summary::-webkit-details-marker{display:none}.grp>summary::after{content:'▾';color:var(--ink2);margin-inline-start:6px}.grp:not([open])>summary::after{content:'◂'}
+.grp .gt{font-weight:800}.grp .gc{color:var(--ink2);font-size:12.5px;margin-inline-start:auto}.grp .gc b{color:var(--ok,#2e7d5b)}
+.xc.off{opacity:.72;background:#f4f6f9}
 </style>
 </head>
 <body>
@@ -580,14 +584,22 @@ async function saveGrade(nextId){
 async function delAttempt(id){if(!confirm('این برگه و عکس‌هایش حذف شود تا دانش‌آموز بتواند دوباره آزمون بدهد؟'))return;const j=await olapi('attempt_delete',{id});if(j.ok){closeSheet();toast('حذف شد','ok');paintDash();loadDash()}else toast(j.message,'err')}
 
 /* ---- آزمون‌های من: لینک، اشتراک، فعال/غیرفعال ---- */
+const GN={7:'هفتم',8:'هشتم',9:'نهم'};const gname=g=>+g?('پایه '+(GN[+g]||fa(g))):'پایه‌ی نامشخص';
+function stat(e){return `${fa(e.total)} برگه${+e.pending?` · <b style="color:var(--coral)">${fa(e.pending)} منتظر تصحیح</b>`:''}`}
 function bankCard(e){const on=+e.is_active===1,link=e.exam_link&&/^https?:/.test(e.exam_link)?e.exam_link:examUrl(e.exam_code)+'&type=online';
-  const sub=(+e.grade?'پایه '+fa(e.grade):'')+(+e.lesson_from?(+e.grade?' · ':'')+'درس '+fa(e.lesson_from)+' تا '+fa(e.lesson_to):'');
-  return `<div class="card"><div class="row"><div class="grow"><b>${esc(e.header_subject||'آزمون')}${sub?' · '+sub:''}</b><div class="muted">بانک سؤال · کد <span class="num">${esc(e.exam_code)}</span></div></div>${on?'<span class="pill ok">فعال</span>':'<span class="pill mut">بسته</span>'}</div>
-    <div class="muted" style="margin:6px 0">${fa(e.total)} برگه${+e.pending?` · <b style="color:var(--coral)">${fa(e.pending)} منتظر تصحیح</b>`:''}</div>
+  const t=+e.lesson_from?'درس '+fa(e.lesson_from)+' تا '+fa(e.lesson_to):(e.header_subject||'آزمون');
+  return `<div class="card xc${on?'':' off'}"><div class="row"><div class="grow"><b>${esc(t)}</b><div class="muted">بانک سؤال · کد <span class="num">${esc(e.exam_code)}</span></div></div>${on?'<span class="pill ok">فعال</span>':'<span class="pill mut">بسته</span>'}</div>
+    <div class="muted" style="margin:6px 0">${stat(e)}</div>
     <div class="mini"><button class="btn sm" onclick="shareLink('${esc(link)}','tg')">تلگرام</button><button class="btn sm ok" onclick="shareLink('${esc(link)}','wa')">واتساپ</button><button class="btn sm ghost" onclick="copyText('${esc(link)}')">کپی لینک</button><button class="btn sm ghost" onclick="EX_FILTER=${e.id};resTab('b')">نتایج</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleExam(${e.id},${on?0:1})">${on?'بستن آزمون':'بازکردن'}</button></div></div>`}
+function olCard(e,base){const on=+e.is_active===1,link=base+'?c='+e.code;
+  return `<div class="card xc${on?'':' off'}"><div class="row"><div class="grow"><b>${esc(e.title)}</b><div class="muted">${esc(e.book)}${+e.has_photo?' · 📷 عکس':''}</div></div>${on?'<span class="pill ok">فعال</span>':'<span class="pill mut">بسته</span>'}</div>
+    <div class="muted" style="margin:6px 0">${stat(e)}</div>
+    <div class="mini"><button class="btn sm" onclick="shareExam('${e.code}','tg')">تلگرام</button><button class="btn sm ok" onclick="shareExam('${e.code}','wa')">واتساپ</button><button class="btn sm ghost" onclick="copyText('${link}')">کپی لینک</button><button class="btn sm ghost" onclick="openReport2(${e.id})">PDF نمرات</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleOl(${e.id},${on?0:1})">${on?'بستن آزمون':'بازکردن'}</button></div></div>`}
 function shareLink(l,w){const t='📝 آزمون آنلاین\nبرای شروع روی لینک بزنید:\n'+l;
   const u=w==='tg'?'https://t.me/share/url?url='+encodeURIComponent(l)+'&text='+encodeURIComponent('📝 آزمون آنلاین'):'https://wa.me/?text='+encodeURIComponent(t);
   try{w==='tg'&&tg&&tg.openTelegramLink?tg.openTelegramLink(u):openLink(u)}catch(e){openLink(u)}}
+let XOPEN={};
+function xToggle(el){XOPEN[el.dataset.k]=el.open}
 async function loadMyExams(){
   const box=$('#resBox');box.innerHTML=skel();
   const [j,b]=await Promise.all([olapi('tree'),api('exams')]);
@@ -595,11 +607,15 @@ async function loadMyExams(){
   const bank=(b&&b.ok?b.exams:[]).filter(e=>e.exam_type==='online');
   const bankErr=(!b||!b.ok)?`<div class="card" style="background:var(--warn-t);border-color:#ecd9a3"><b>آزمون‌های بانک سؤال بارگذاری نشد</b><div class="muted">${esc((b&&b.message)||'پاسخ سرور نامعتبر است')}</div></div>`:'';
   if(!j.exams.length&&!bank.length)return box.innerHTML=bankErr+emptyBox('هنوز آزمون آنلاینی نساخته‌اید.')+`<button class="btn" style="margin-top:10px" onclick="go('create')">ساخت آزمون</button>`;
-  const bankH=bank.length?`<div class="muted" style="margin:4px 0 8px"><b>آزمون‌های بانک سؤال</b></div>`+bank.map(bankCard).join('')+(j.exams.length?`<div class="muted" style="margin:14px 0 8px"><b>آزمون‌های ساخته‌شده در استودیو</b></div>`:''):'';
-  box.innerHTML=bankErr+bankH+j.exams.map(e=>{const on=+e.is_active===1,link=j.link_base+'?c='+e.code;
-    return `<div class="card"><div class="row"><div class="grow"><b>${esc(e.title)}</b><div class="muted">${esc(e.book)} · ${(JSON.parse(e.grades||'[]')).map(g=>'پایه '+fa(g)).join('، ')}${+e.has_photo?' · 📷 عکس':''}</div></div>${on?'<span class="pill ok">فعال</span>':'<span class="pill mut">بسته</span>'}</div>
-    <div class="muted" style="margin:6px 0">${fa(e.total)} برگه${+e.pending?` · <b style="color:var(--coral)">${fa(e.pending)} منتظر تصحیح</b>`:''}</div>
-    <div class="mini"><button class="btn sm" onclick="shareExam('${e.code}','tg')">تلگرام</button><button class="btn sm ok" onclick="shareExam('${e.code}','wa')">واتساپ</button><button class="btn sm ghost" onclick="copyText('${link}')">کپی لینک</button><button class="btn sm ghost" onclick="openReport2(${e.id})">PDF نمرات</button><button class="btn sm ${on?'bad':'ok'}" onclick="toggleOl(${e.id},${on?0:1})">${on?'بستن آزمون':'بازکردن'}</button></div></div>`}).join('');
+  /* گروه‌بندی بر اساس درس/کتاب و پایه */
+  const G={};const add=(book,grade,item)=>{const k=book+'|'+grade;(G[k]=G[k]||{book,grade:+grade,items:[]}).items.push(item)};
+  bank.forEach(e=>add(e.header_subject||'مطالعات اجتماعی',+e.grade||0,{on:+e.is_active===1,id:+e.id,html:bankCard(e)}));
+  j.exams.forEach(e=>{let gs=[];try{gs=JSON.parse(e.grades||'[]')}catch(_){}if(!gs.length)gs=[0];gs.forEach(g=>add(e.book||'درس',+g,{on:+e.is_active===1,id:+e.id,html:olCard(e,j.link_base)}))});
+  const groups=Object.values(G).sort((a,b)=>a.book.localeCompare(b.book,'fa')||a.grade-b.grade);
+  box.innerHTML=bankErr+groups.map(g=>{
+    g.items.sort((a,b)=>(b.on-a.on)||(b.id-a.id));
+    const act=g.items.filter(x=>x.on).length,k=g.book+'|'+g.grade,open=XOPEN[k]!==undefined?XOPEN[k]:act>0;
+    return `<details class="grp" data-k="${esc(k)}" ${open?'open':''} ontoggle="xToggle(this)"><summary><span class="gt">${esc(g.book)} · ${gname(g.grade)}</span><span class="gc">${fa(g.items.length)} آزمون${act?` · <b>${fa(act)} فعال</b>`:''}</span></summary>${g.items.map(x=>x.html).join('')}</details>`}).join('');
 }
 function copyText(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('کپی شد','ok')).catch(()=>prompt('کپی کنید:',t))}
 function shareExam(code,w){const l=DASH.tree.link_base+'?c='+code,t='📝 آزمون آنلاین\nبرای شروع روی لینک بزنید:\n'+l;
