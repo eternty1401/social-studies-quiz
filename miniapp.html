@@ -465,8 +465,15 @@ function openBroadcast(){sheet(`<h3>پیام همگانی</h3><p class="muted">�
   <div class="row"><button class="btn ghost" onclick="sendBC(1)">ارسال آزمایشی</button><button class="btn" onclick="sendBC(0)">ارسال به همه</button></div>`)}
 async function sendBC(test){const t=$('#bcT').value.trim();if(!t)return toast('متن را بنویسید','err');
   if(!test&&!confirm('این پیام برای همه‌ی اعضا ارسال شود؟'))return;
-  const j=await api('admin_broadcast',{text:t,test:test?1:0});
-  if(j.ok){toast(test?'پیام آزمایشی ارسال شد':'ارسال برای '+fa(j.total)+' نفر شروع شد؛ گزارش در ربات می‌آید','ok');if(!test)closeSheet()}else toast(j.message,'err')}
+  if(test){const j=await api('admin_broadcast',{text:t,test:1});return j.ok?toast('پیام آزمایشی در ربات برای شما ارسال شد','ok'):toast(j.message,'err')}
+  let off=0,okT=0,failT=0,total=0;const btns=document.querySelectorAll('#sheetBody button');btns.forEach(b=>b.disabled=true);
+  for(let k=0;k<2000;k++){
+    const j=await api('admin_broadcast',{text:t,test:0,offset:off,ok_total:okT,fail_total:failT});
+    if(!j.ok){toast((j.message||'خطا')+' — ارسال تا نفر '+fa(off)+' انجام شد','err');btns.forEach(b=>b.disabled=false);return}
+    total=j.total;okT+=j.sent_ok;failT+=j.sent_fail;off=j.next;
+    toast('در حال ارسال… '+fa(Math.min(off,total))+' از '+fa(total),'ok');
+    if(j.done)break}
+  toast('تمام شد: '+fa(okT)+' موفق، '+fa(failT)+' ناموفق','ok');closeSheet()}
 
 /* ================= آزمون آنلاین همه‌ی درس‌ها: داشبورد و تصحیح ================= */
 const OLAPI='https://api.motadars.ir/ol_api.php';
