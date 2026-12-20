@@ -1688,7 +1688,7 @@ function form(S){
   var books=(P.profile.books||[]).map(function(b){return'<option value="'+esc(b)+'">'}).join("");
   var schools=Object.keys(SCH);
   var gr="";for(var g=1;g<=12;g++)gr+='<button type="button" class="chip'+(GR[g]?" on":"")+'" data-g="'+g+'">'+faN(g)+'</button>';
-  var rows=ITEMS.map(function(x,i){
+  function rowsHtml(){return ITEMS.map(function(x,i){
     var isK=x.type==="mcq"||x.type==="tf";
     var ansSel=x.type==="mcq"?'<label>پاسخ صحیح (اختیاری)</label><select data-i="'+i+'" data-k="key"><option value="">— بدون کلید —</option>'+[0,1,2,3].map(function(k){return x.options[k]?'<option value="'+k+'"'+(String(x.key)===String(k)?" selected":"")+'>'+["الف","ب","ج","د"][k]+'</option>':""}).join("")+'</select>'
       :x.type==="tf"?'<label>پاسخ صحیح (اختیاری)</label><select data-i="'+i+'" data-k="key"><option value="">— بدون کلید —</option><option value="T"'+(x.key==="T"?" selected":"")+'>صحیح</option><option value="F"'+(x.key==="F"?" selected":"")+'>غلط</option></select>'
@@ -1700,7 +1700,8 @@ function form(S){
       +'<div>'+ansSel+'</div></div>'
       +keyEd(x,i)
       +((isK||x.type==="match"||x.type==="table"||x.type==="vocab")?"":'<textarea data-i="'+i+'" data-k="key" placeholder="کلید پاسخ (برای مقایسه‌ی خودکار جای خالی و راهنمای تصحیح؛ چند پاسخ را با | جدا کنید)">'+esc(x.key)+'</textarea>')+'</div>';
-  }).join("");
+  }).join("")}
+  var rows=rowsHtml();
   box('<h3>🌐 ساخت آزمون آنلاین</h3><p class="sub">لینک آزمون را برای دانش‌آموزان در تلگرام یا واتساپ بفرستید.</p>'
     +'<label class="f">عنوان آزمون</label><input type="text" id="olTitle" value="'+esc(S.settings&&S.settings.title?S.settings.title:"")+'" placeholder="مثلاً آزمون میان‌ترم ریاضی">'
     +'<label class="f">کتاب / درس</label><input type="text" id="olBook" list="olBooks" placeholder="مثلاً ریاضی، عربی، زبان انگلیسی"><datalist id="olBooks">'+books+'</datalist>'
@@ -1709,7 +1710,9 @@ function form(S){
     +'<label class="f">پایه‌ها</label><div class="chips" id="olGr">'+gr+'</div>'
     +'<label class="f">نحوه‌ی زمان‌بندی</label><div class="seg"><button type="button" data-m="q" class="'+(MODE==="q"?"on":"")+'">زمان جدا برای هر سؤال</button><button type="button" data-m="total" class="'+(MODE==="total"?"on":"")+'">زمان کل آزمون</button></div>'
     +'<div id="olTotal" style="display:'+(MODE==="total"?"block":"none")+'"><label class="f">زمان کل (دقیقه)</label><input type="number" id="olTotalMin" min="1" value="'+Math.max(5,Math.ceil(ITEMS.reduce(function(a,x){return a+x.sec},0)/60))+'"></div>'
+    +'<button type="button" class="btn ghost" id="olBankBtn" style="margin-top:14px">📚 افزودن سؤال از بانک من</button>'
     +'<div id="olRows"><p class="sub" style="margin-top:12px">متن کامل هر سؤال را ببینید و زمان و بارمش را تعیین کنید. پاسخ صحیح اختیاری است؛ اگر نگذارید، خودتان تصحیح می‌کنید.</p>'+rows+'</div>'
+    +'<label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-size:13px"><input type="checkbox" id="olSaveBank" checked style="width:auto"> سؤال‌های این آزمون در «بانک سؤال من» ذخیره شود (برای آزمون‌های بعدی)</label>'
     +'<div class="cost" id="olCost"></div><div class="err" id="olErr"></div>'
     +'<div class="acts"><button class="btn ghost" id="olCancel" type="button">انصراف</button><button class="btn" id="olGo" type="button">انتشار و دریافت لینک</button></div>');
   paintSch();$("#olCancel").onclick=close;cc();
@@ -1720,6 +1723,51 @@ function form(S){
   $("#olRows").addEventListener("input",edit);
   $("#olRows").addEventListener("click",function(e){var b=e.target.closest("[data-same]");if(!b)return;var i=b.dataset.same,x=ITEMS[i];x.left.forEach(function(l,j){if(l.trim()&&(x.right[j]||"").trim()){x.mkey[j]=j;var sel=document.querySelector('select[data-i="'+i+'"][data-j="'+j+'"][data-k="mk"]');if(sel)sel.value=String(j)}})});$("#olRows").addEventListener("change",edit);
   $("#olGo").onclick=publish;
+  $("#olBankBtn").onclick=function(){bankPicker(function(items){
+    items.forEach(function(x){ITEMS.push(x)});
+    $("#olRows").innerHTML='<p class="sub" style="margin-top:12px">متن کامل هر سؤال را ببینید و زمان و بارمش را تعیین کنید. پاسخ صحیح اختیاری است؛ اگر نگذارید، خودتان تصحیح می‌کنید.</p>'+rowsHtml();cc();
+    toast(faN(items.length)+" سؤال از بانک اضافه شد")})};
+}
+
+// ---------- بانک سؤال شخصی ----------
+function toast(m){var t=document.createElement("div");t.textContent=m;t.style.cssText="position:fixed;top:70px;left:50%;transform:translateX(-50%);background:#233044;color:#fff;border-radius:12px;padding:9px 16px;z-index:100000;font-weight:700";document.body.appendChild(t);setTimeout(function(){t.remove()},2200)}
+function fromBank(b){
+  var q=b.q,x={type:q.type,text:q.text||"",options:(q.options||[]).slice(0,6),answer:q.answer==null?"":String(q.answer),images:(q.images||[]).slice(),score:q.score||0,sec:q.sec||DEF_SEC[q.type]||60,photo:q.photo||"none",src:0,fromBank:b.id};
+  x.key=(x.type==="blank"||x.type==="essay")?x.answer:x.answer;
+  if(x.type==="match"){x.left=(q.left||[]).slice();x.right=(q.right||[]).slice();x.mkey=x.left.map(function(_,j){return q.key&&q.key.length?q.key[j]:-1})}
+  if(x.type==="table"){x.cells=(q.cells||[]).map(function(r){return r.slice()});x.tkey=Object.assign({},q.key||{})}
+  if(x.type==="vocab"){x.words=(q.words||[]).slice();x.vkey=x.words.map(function(_,j){return(q.key||[])[j]||""})}
+  return x}
+async function bankPicker(onAdd){
+  var ov=document.createElement("div");ov.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(20,30,45,.55);display:flex;align-items:flex-end;justify-content:center";
+  ov.innerHTML='<div class="olm" style="background:var(--surf,#fff);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:14px 16px 20px" id="bkBox"></div>';
+  document.body.appendChild(ov);var box=ov.firstChild;
+  var F={book:"",type:"",q:""},SELI={},DATA=[],MODE_DEL=false;
+  function shut(){ov.remove()}
+  ov.addEventListener("mousedown",function(e){if(e.target===ov)shut()});
+  async function load(){
+    box.querySelector("#bkList")&&(box.querySelector("#bkList").innerHTML='<p class="sub">در حال بارگذاری…</p>');
+    var j=await api("bank_list",{book:F.book,type:F.type,q:F.q});
+    if(!j.ok){box.innerHTML='<h3>خطا</h3><p class="sub">'+esc(j.message||"")+'</p><button class="btn ghost" id="bkX">بستن</button>';$("#bkX").onclick=shut;return}
+    DATA=j.items;draw(j)}
+  function draw(j){
+    var bks=(j.books||[]).map(function(b){return'<option value="'+esc(b)+'"'+(F.book===b?" selected":"")+'>'+esc(b)+'</option>'}).join("");
+    var tys=Object.keys(TN).filter(function(k){return k!=="matching"&&k!=="pdfq"}).map(function(k){return'<option value="'+k+'"'+(F.type===k?" selected":"")+'>'+TN[k]+'</option>'}).join("");
+    var n=Object.keys(SELI).length;
+    box.innerHTML='<h3>📚 بانک سؤال من</h3><p class="sub">'+faN(j.all)+' سؤال ذخیره شده. سؤال‌های هر آزمونی که می‌سازید خودکار اینجا جمع می‌شود.</p>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><select id="bkB"><option value="">همه‌ی کتاب‌ها</option>'+bks+'</select><select id="bkT"><option value="">همه‌ی انواع</option>'+tys+'</select></div>'
+      +'<input type="text" id="bkQ" value="'+esc(F.q)+'" placeholder="جستجو در متن سؤال…" style="margin-top:8px">'
+      +'<div id="bkList">'+(DATA.length?DATA.map(function(b){var on=SELI[b.id];return'<label class="qrow" style="display:block;cursor:pointer'+(on?';border-color:#3d7aa8;background:rgba(61,122,168,.08)':'')+'"><div style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-id="'+b.id+'" '+(on?"checked":"")+' style="width:auto;margin-top:6px"><div style="flex:1;min-width:0"><b>'+TN[b.type]+'</b> <span class="sub" style="margin:0">'+esc(b.book||"")+(b.grade?" · پایه "+faN(b.grade):"")+'</span>'+qFull(b.q)+'</div></div></label>'}).join(""):'<p class="sub" style="margin-top:12px;text-align:center">سؤالی پیدا نشد.</p>')+'</div>'
+      +(j.more?'<p class="sub" style="text-align:center">فقط ۴۰ سؤال اول نمایش داده شد؛ با جستجو یا فیلتر محدودتر کنید.</p>':'')
+      +'<div class="acts" style="position:sticky;bottom:0;background:var(--surf,#fff);padding-top:10px;display:flex;gap:8px"><button class="btn ghost" id="bkX" type="button">بستن</button><button class="btn" id="bkAdd" type="button"'+(n?"":" disabled")+'>افزودن '+(n?faN(n)+" سؤال":"")+'</button><button class="btn ghost" id="bkDel" type="button" style="color:#b4473f"'+(n?"":" disabled")+'>حذف از بانک</button></div>';
+    $("#bkX").onclick=shut;
+    $("#bkB").onchange=function(){F.book=this.value;SELI={};load()};$("#bkT").onchange=function(){F.type=this.value;SELI={};load()};
+    var tm;$("#bkQ").oninput=function(){var v=this.value;clearTimeout(tm);tm=setTimeout(function(){F.q=v;load()},400)};
+    box.querySelectorAll("[data-id]").forEach(function(c){c.onchange=function(){if(c.checked)SELI[c.dataset.id]=1;else delete SELI[c.dataset.id];draw(j)}});
+    $("#bkAdd").onclick=function(){var items=DATA.filter(function(b){return SELI[b.id]}).map(fromBank);shut();onAdd(items)};
+    $("#bkDel").onclick=async function(){var ids=Object.keys(SELI).map(Number);if(!confirm(faN(ids.length)+" سؤال از بانک شما حذف شود؟ (آزمون‌های ساخته‌شده تغییری نمی‌کنند)"))return;var r=await api("bank_delete",{ids:ids});if(!r.ok)return alert(r.message||"خطا");SELI={};load()}
+  }
+  box.innerHTML='<p class="sub">در حال بارگذاری…</p>';load();
 }
 function paintSch(){var k=Object.keys(SCH);$("#olSch").innerHTML=k.length?k.map(function(s){return'<button type="button" class="chip'+(SCH[s]?" on":"")+'" data-s="'+esc(s)+'">'+esc(s)+'</button>'}).join(""):'<span class="sub">مدرسه‌ای ثبت نشده؛ نام مدرسه را بنویسید.</span>'}
 function edit(e){var t=e.target,i=t.dataset.i;if(i===undefined)return;var x=ITEMS[i],k=t.dataset.k;
@@ -1740,11 +1788,11 @@ async function publish(){
   try{
     for(var k=0;k<ITEMS.length;k++){
       var it=ITEMS[k],urls=[];
-      for(var m=0;m<(it.pdfq&&it.show==="text"?0:Math.min(it.images.length,6));m++){go.textContent="آپلود تصویر "+faN(k+1)+"…";var b=await toBlob(it.images[m]);if(!b)continue;var r=await api("img_up",{},b);if(!r.ok)throw new Error(r.message||"آپلود تصویر ناموفق بود");urls.push(r.url)}
+      for(var m=0;m<(it.pdfq&&it.show==="text"?0:Math.min(it.images.length,6));m++){go.textContent="آپلود تصویر "+faN(k+1)+"…";if(/^https?:/.test(it.images[m])){urls.push(it.images[m]);continue}var b=await toBlob(it.images[m]);if(!b)continue;var r=await api("img_up",{},b);if(!r.ok)throw new Error(r.message||"آپلود تصویر ناموفق بود");urls.push(r.url)}
       var qo={type:it.type,text:(it.pdfq&&it.show==="text"?it.ptxt:it.text),options:it.options,answer:it.key,images:urls,score:it.score,sec:it.sec,photo:it.photo};if(it.type==="match"){qo.left=it.left;qo.right=it.right;qo.key=it.mkey}else if(it.type==="table"){qo.cells=it.cells;qo.key=it.tkey}else if(it.type==="vocab"){qo.words=it.words;qo.key=it.vkey}qs.push(qo);
     }
     go.textContent="در حال انتشار…";
-    var j=await api("publish",{title:$("#olTitle").value,book:book,schools:schools,grades:grades,mode:MODE,total_min:MODE==="total"?parseInt($("#olTotalMin").value||"0"):0,questions:qs});
+    var j=await api("publish",{title:$("#olTitle").value,book:book,schools:schools,grades:grades,mode:MODE,total_min:MODE==="total"?parseInt($("#olTotalMin").value||"0"):0,questions:qs,save_bank:$("#olSaveBank")&&!$("#olSaveBank").checked?0:1});
     if(!j.ok)throw new Error(j.message||"انتشار ناموفق بود");
     BUSY=false;done(j,book);
   }catch(e){BUSY=false;go.disabled=false;go.textContent="انتشار و دریافت لینک";err(e.message)}
