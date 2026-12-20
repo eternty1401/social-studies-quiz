@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#3d7aa8">
+<title>حاضری کلاس</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
+:root{--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--blue:#3d7aa8;--blue-t:#e6f0f8;--ok:#2f8f6b;--ok-t:#e3f4ec;--bad:#b4473f;--bad-t:#f9e5e2;--warn-t:#fbf1d9}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Vazirmatn,Tahoma,sans-serif;background:#f6f9fc;color:var(--ink);line-height:1.8;min-height:100dvh}
+header{background:linear-gradient(135deg,#3d7aa8,#2f6590);color:#fff;padding:22px 18px 26px;text-align:center}
+header h1{font-size:19px;font-weight:800}header p{opacity:.9;font-size:13px}
+main{max-width:520px;margin:-14px auto 0;padding:0 14px 40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 8px 24px -14px rgba(30,60,90,.25)}
+input{width:100%;border:1.5px solid #cdd5e0;border-radius:13px;padding:11px 13px;font:inherit;outline:none;margin-bottom:10px}input:focus{border-color:var(--blue)}
+.s{display:flex;align-items:center;gap:10px;width:100%;text-align:start;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 14px;margin-bottom:8px;font:inherit;cursor:pointer}
+.s:active{background:var(--blue-t)}.s.on{border-color:var(--blue);background:var(--blue-t)}.s small{color:var(--ink2);display:block;font-size:12px}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;font:inherit;font-weight:800;border:0;border-radius:14px;padding:13px;cursor:pointer}.btn:disabled{opacity:.5}
+.msg{text-align:center;padding:30px 10px}.msg .e{font-size:54px}
+.note{background:var(--warn-t);border-radius:12px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+.bad{color:var(--bad)}.ok{color:var(--ok)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="h1">حاضری کلاس</h1><p id="h2">در حال بارگذاری…</p></header>
+<main id="m"><div class="card msg"><p class="ok" style="color:var(--ink2)">لطفاً صبر کنید…</p></div></main>
+<script>
+const API='https://api.motadars.ir/dk_student.php';
+const FA='۰۱۲۳۴۵۶۷۸۹',fa=n=>String(n).replace(/\d/g,d=>FA[d]);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=new URLSearchParams(location.search).get('t')||'';
+let DEV='';try{DEV=localStorage.getItem('dk_dev')||'';if(!DEV){DEV=(crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());localStorage.setItem('dk_dev',DEV)}}catch(e){DEV=sessionStorage.getItem('dk_dev')||('d'+Math.random().toString(36).slice(2)+Date.now().toString(36));try{sessionStorage.setItem('dk_dev',DEV)}catch(x){}}
+async function call(a,d){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,action:a,t:T,device:DEV})});return await r.json()}catch(e){return{ok:false,message:'اتصال برقرار نشد. اینترنت را بررسی کنید و صفحه را دوباره باز کنید.'}}}
+const M=document.getElementById('m');
+function msg(e,t,p,cls){M.innerHTML='<div class="card msg"><div class="e">'+e+'</div><h2 class="'+(cls||'')+'" style="font-size:17px;margin:6px 0">'+t+'</h2><p style="color:var(--ink2);font-size:13px">'+(p||'')+'</p></div>'}
+let SEL=0,ST=[];
+async function init(){
+  if(!T)return msg('⚠️','لینک ناقص است','لینک را دوباره از دبیر بگیرید.','bad');
+  const j=await call('info',{});
+  if(!j.ok)return msg(j.code==='EXPIRED'?'⌛':'⚠️',j.code==='EXPIRED'?'مهلت لینک تمام شد':'لینک معتبر نیست',esc(j.message),'bad');
+  document.getElementById('h1').textContent='حاضری '+j.class.book+' · پایه '+fa(j.class.grade);document.getElementById('h2').textContent=j.class.school;
+  if(j.done_as)return msg('✅','حاضری شما ثبت شده است','«'+esc(j.done_as)+'»');
+  ST=j.students;
+  if(!ST.length)return msg('🎉','همه حاضری زده‌اند','اگر اسم شما نیست، به دبیر بگویید.');
+  M.innerHTML='<div class="card"><div class="note">اسم و نام پدر خودتان را پیدا کنید و بزنید. هر گوشی فقط یک بار می‌تواند حاضری بزند؛ برای دیگران حاضری نزنید.</div><input id="q" placeholder="جستجوی نام…" autocomplete="off"><div id="l"></div><button class="btn" id="go" disabled>ثبت حاضری من</button></div>';
+  document.getElementById('q').oninput=paint;document.getElementById('go').onclick=send;paint();
+}
+function paint(){
+  const q=document.getElementById('q').value.trim();
+  document.getElementById('l').innerHTML=ST.filter(s=>!q||(s.name+' '+s.father).includes(q)).map(s=>'<button class="s'+(SEL===s.id?' on':'')+'" data-i="'+s.id+'"><span><b>'+esc(s.name)+'</b><small>نام پدر: '+esc(s.father||'—')+'</small></span></button>').join('')||'<p style="color:var(--ink2);text-align:center">نامی پیدا نشد</p>';
+  document.querySelectorAll('.s').forEach(b=>b.onclick=()=>{SEL=+b.dataset.i;document.getElementById('go').disabled=false;paint()});
+}
+async function send(){
+  const s=ST.find(x=>x.id===SEL);if(!s)return;if(!confirm('حاضری برای «'+s.name+'» (پدر: '+(s.father||'—')+') ثبت شود؟'))return;
+  const b=document.getElementById('go');b.disabled=true;b.textContent='در حال ثبت…';
+  const j=await call('checkin',{student_id:SEL});
+  if(j.ok)return msg(j.late?'🕒':'✅',j.late?'حاضری ثبت شد (با تأخیر)':'حاضری شما ثبت شد','«'+esc(j.name)+'»',j.late?'':'ok');
+  if(j.code==='DEVICE')return msg('🚫','از این گوشی قبلاً حاضری زده شده',esc(j.message),'bad');
+  b.disabled=false;b.textContent='ثبت حاضری من';alert(j.message||'خطا');if(/قبلاً/.test(j.message||''))init();
+}
+init();
+</script>
+</body>
+</html>

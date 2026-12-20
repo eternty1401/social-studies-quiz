@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f6f9fc">
+<title>دفتر کلاسی سوالینو</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{--bg:#f6f9fc;--surf:#fff;--ink:#2a3441;--ink2:#6a7587;--line:#e2e7ee;--line2:#cdd5e0;--blue:#3d7aa8;--blue-h:#2f6590;--blue-t:#e6f0f8;--coral:#b9675a;--coral-t:#f6e9e6;--ok:#2f8f6b;--ok-t:#e3f4ec;--warn:#b98a1f;--warn-t:#fbf1d9;--bad:#b4473f;--bad-t:#f9e5e2;--ui:Vazirmatn,system-ui,Tahoma,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--ui);background:var(--bg);color:var(--ink);font-size:14px;line-height:1.75;min-height:100dvh}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.top{position:sticky;top:0;z-index:20;background:rgba(245,247,250,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.top-in{max-width:620px;margin:0 auto;height:56px;padding:0 14px;display:flex;align-items:center;gap:10px}
+.top b{font-size:17px;font-weight:800}.top small{display:block;font-size:11px;color:var(--ink2);line-height:1.3}
+.rnd{width:38px;height:38px;border:1px solid var(--line2);border-radius:50%;display:grid;place-items:center;font-size:18px;flex:none;background:#fff}
+main{max-width:620px;margin:0 auto;padding:16px 14px 60px}
+h2.t{font-size:18px;font-weight:800;margin-bottom:4px}p.s{color:var(--ink2);font-size:12.5px;margin-bottom:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.muted{color:var(--ink2);font-size:12px}.grow{flex:1;min-width:0}.row{display:flex;align-items:center;gap:10px}
+.btn{display:block;width:100%;background:var(--blue);color:#fff;font-weight:800;border-radius:14px;padding:12px 16px;text-align:center}
+.btn.ghost{background:var(--blue-t);color:var(--blue-h)}.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad-t);color:var(--bad)}.btn.sm{width:auto;padding:7px 14px;font-size:13px;border-radius:11px;display:inline-block}
+.btn:disabled{opacity:.5}
+.item{display:flex;align-items:center;gap:12px;width:100%;text-align:start;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:10px}
+.av{width:42px;height:42px;border-radius:13px;background:var(--blue-t);display:grid;place-items:center;font-size:20px;flex:none}
+.seg{display:flex;gap:4px;background:#e8edf3;border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;padding:8px 4px;border-radius:11px;font-weight:700;font-size:13px;color:var(--ink2)}.seg button.on{background:#fff;color:var(--blue-h);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+label.f{display:block;font-weight:700;font-size:13px;margin:12px 0 5px}
+input[type=text],input[type=number],input[type=time],textarea,select{width:100%;border:1.5px solid var(--line2);border-radius:12px;padding:10px 12px;background:#fff;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--blue)}textarea{min-height:110px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chip{border:1.5px solid var(--line2);border-radius:99px;padding:5px 13px;font-weight:700;background:#fff}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.pill{display:inline-block;border-radius:99px;padding:2px 11px;font-size:12px;font-weight:700}
+.pill.p{background:var(--ok-t);color:var(--ok)}.pill.a{background:var(--bad-t);color:var(--bad)}.pill.l{background:var(--warn-t);color:var(--warn)}.pill.n{background:var(--blue-t);color:var(--blue-h)}.pill.g{background:#eef1f5;color:var(--ink2)}
+.linkbox{direction:ltr;text-align:left;background:#f1f5f9;border-radius:12px;padding:10px;font-size:12.5px;word-break:break-all;margin:8px 0}
+.gridwrap{overflow:auto;border:1px solid var(--line);border-radius:16px;background:#fff;max-height:62dvh;margin-bottom:12px}
+table.g{border-collapse:separate;border-spacing:0;min-width:100%}
+table.g th,table.g td{border-bottom:1px solid var(--line);border-inline-start:1px solid var(--line);padding:6px 8px;text-align:center;white-space:nowrap;font-size:13px}
+table.g th{position:sticky;top:0;background:#f1f5f9;z-index:2;font-weight:700}
+table.g td.nm,table.g th.nm{position:sticky;inset-inline-start:0;background:#fff;z-index:1;text-align:start;font-weight:700;min-width:130px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+table.g th.nm{background:#f1f5f9;z-index:3}
+table.g td.c{cursor:pointer;min-width:58px}table.g td.c:active{background:var(--blue-t)}
+.sum{font-size:12px;color:var(--ink2)}
+.scrim{position:fixed;inset:0;background:rgba(20,30,45,.45);z-index:50;opacity:0;pointer-events:none;transition:opacity .2s}.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;bottom:0;inset-inline:0;z-index:51;max-width:620px;margin:0 auto;background:#fff;border-radius:24px 24px 0 0;max-height:92dvh;overflow:auto;transform:translateY(105%);transition:transform .25s;padding:10px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet.on{transform:none}.sheet .grab{width:42px;height:5px;border-radius:5px;background:var(--line2);margin:0 auto 12px}.sheet h3{font-size:16px;font-weight:800;margin-bottom:8px}
+.toast{position:fixed;top:64px;inset-inline:16px;z-index:80;max-width:420px;margin:0 auto;background:#233044;color:#fff;border-radius:14px;padding:10px 14px;text-align:center;font-weight:700;opacity:0;transform:translateY(-10px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}.toast.err{background:var(--bad)}.toast.ok{background:var(--ok)}
+.gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;gap:10px}.gate.on{display:flex}
+.err{background:var(--warn-t);border:1px solid #ecd9a3;border-radius:14px;padding:12px;margin-bottom:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="gate" id="gate"><div style="font-size:48px">🔒</div><h2 class="t">ورود فقط از طریق ربات</h2><p class="s">دفتر کلاسی را از داخل ربات سوالینو (بخش «بیشتر») باز کنید.</p></div>
+<header class="top"><div class="top-in"><button class="rnd" id="back" aria-label="بازگشت">›</button><div class="grow"><b id="tt">دفتر کلاسی</b><small id="ts">حضور و غیاب و نمرات · رایگان</small></div></div></header>
+<main id="app"></main>
+<div class="scrim" id="scrim"></div><div class="sheet" id="sheet"><div class="grab"></div><div id="sb"></div></div><div class="toast" id="toast"></div>
+
+<script>
+const API='https://api.motadars.ir/dk_api.php';
+const FA='۰۱۲۳۴۵۶۷۸۹',fa=n=>String(n).replace(/\d/g,d=>FA[d]);
+const enD=s=>String(s==null?'':s).replace(/[۰-۹]/g,d=>FA.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫|\//g,'.');
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tg=window.Telegram&&Telegram.WebApp;try{tg&&tg.ready&&tg.ready();tg&&tg.expand&&tg.expand()}catch(e){}
+function initData(){if(tg&&tg.initData)return tg.initData;try{return sessionStorage.getItem('soalino_init')||''}catch(e){return''}}
+function toast(m,k){const t=$('#toast');t.textContent=m;t.className='toast on '+(k||'');clearTimeout(toast._t);toast._t=setTimeout(()=>t.className='toast',2600)}
+async function api(a,d={}){try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,action:a,initData:initData()})});const j=await r.json();if(j.code==='AUTH')$('#gate').classList.add('on');return j}catch(e){return{ok:false,message:'اتصال به سرور برقرار نشد. اینترنت/VPN را بررسی کنید.'}}}
+
+/* ---- تقویم شمسی ---- */
+function g2j(gy,gm,gd){const t=[0,31,59,90,120,151,181,212,243,273,304,334];const g2=gm>2?gy+1:gy;let days=355666+365*gy+~~((g2+3)/4)-~~((g2+99)/100)+~~((g2+399)/400)+gd+t[gm-1];let jy=-1595+33*~~(days/12053);days%=12053;jy+=4*~~(days/1461);days%=1461;if(days>365){jy+=~~((days-1)/365);days=(days-1)%365}let jm,jd;if(days<186){jm=1+~~(days/31);jd=1+days%31}else{jm=7+~~((days-186)/30);jd=1+(days-186)%30}return[jy,jm,jd]}
+function j2g(jy,jm,jd){jy+=1595;let days=-355668+365*jy+~~(jy/33)*8+~~(((jy%33)+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);let gy=400*~~(days/146097);days%=146097;if(days>36524){gy+=100*~~(--days/36524);days%=36524;if(days>=365)days++}gy+=4*~~(days/1461);days%=1461;if(days>365){gy+=~~((days-1)/365);days=(days-1)%365}let gd=days+1;const sal=[0,31,((gy%4==0&&gy%100!=0)||gy%400==0)?29:28,31,30,31,30,31,31,30,31,30,31];let gm;for(gm=0;gm<13&&gd>sal[gm];gm++)gd-=sal[gm];return[gy,gm,gd]}
+const pad=n=>String(n).padStart(2,'0');
+const isoJ=iso=>{const[a,b,c]=iso.split('-').map(Number);return g2j(a,b,c)};
+const jIso=(y,m,d)=>{const[a,b,c]=j2g(y,m,d);return a+'-'+pad(b)+'-'+pad(c)};
+const short=iso=>{const j=isoJ(iso);return fa(pad(j[1])+'/'+pad(j[2]))};
+const full=iso=>{const j=isoJ(iso);return fa(j[0]+'/'+pad(j[1])+'/'+pad(j[2]))};
+const termOf=iso=>{const m=isoJ(iso)[1];return m>=7&&m<=10?1:2};
+const MN=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+const SL={p:['ح','p','حاضر'],a:['غ','a','غایب'],l:['ت','l','تأخیر'],e:['م','g','موجه']};
+
+/* ---- sheet ---- */
+function openSheet(h){$('#sb').innerHTML=h;$('#sheet').classList.add('on');$('#scrim').classList.add('on')}
+function closeSheet(){$('#sheet').classList.remove('on');$('#scrim').classList.remove('on')}
+$('#scrim').onclick=closeSheet;
+
+let CLS=[],PROF={schools:[],books:[]},TODAY='',CUR=0,D=null,TAB='att',TERM=0,POLL=null,TICK=null;
+const fn=v=>{const x=Math.round(v*100)/100;return fa(String(x)).replace('.','٫')};
+function setHead(t,s){$('#tt').textContent=t;$('#ts').textContent=s||''}
+$('#back').onclick=()=>{if(CUR){stopTimers();CUR=0;D=null;viewList()}else location.href='miniapp.html#more'};
+
+/* ================= فهرست کلاس‌ها ================= */
+async function viewList(){
+  stopTimers();setHead('دفتر کلاسی','حضور و غیاب و نمرات · رایگان');
+  $('#app').innerHTML='<p class="muted" style="text-align:center;padding:30px">در حال بارگذاری…</p>';
+  const j=await api('classes');
+  if(!j.ok){$('#app').innerHTML='<div class="err">'+esc(j.message||'خطا')+'</div>';return}
+  CLS=j.classes;PROF=j.profile;TODAY=j.today;if(!TERM)TERM=termOf(TODAY);
+  let h='<h2 class="t">کلاس‌های من</h2><p class="s">برای هر مدرسه/کتاب/پایه یک کلاس بسازید، دانش‌آموزان را وارد کنید و لینک حاضری بفرستید.</p>';
+  if(!CLS.length)h+='<div class="card" style="text-align:center"><div style="font-size:40px">📒</div><b>هنوز کلاسی نساخته‌اید</b><p class="muted" style="margin:4px 0 12px">اولین کلاس را بسازید؛ کاملاً رایگان است و اعتباری کم نمی‌شود.</p></div>';
+  CLS.forEach(c=>{h+='<button class="item" data-c="'+c.id+'"><span class="av">📒</span><span class="grow"><b>'+esc(c.book)+' · پایه '+fa(c.grade)+'</b><span class="muted" style="display:block">'+esc(c.school)+' · '+fa(c.n)+' دانش‌آموز</span></span><span class="muted">‹</span></button>'});
+  h+='<button class="btn" id="newC">＋ کلاس جدید</button>';
+  $('#app').innerHTML=h;
+  document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>openClass(+b.dataset.c));
+  $('#newC').onclick=()=>classForm();
+}
+function classForm(c){
+  c=c||{school:(PROF.schools[0]||''),book:(PROF.books[0]||''),grade:0};let g=c.grade;
+  const dl=(id,a)=>'<datalist id="'+id+'">'+a.map(x=>'<option value="'+esc(x)+'">').join('')+'</datalist>';
+  let gr='';for(let i=1;i<=12;i++)gr+='<button type="button" class="chip'+(g===i?' on':'')+'" data-g="'+i+'">'+fa(i)+'</button>';
+  openSheet('<h3>'+(c.id?'ویرایش کلاس':'کلاس جدید')+'</h3><label class="f" style="margin-top:0">نام مدرسه</label><input type="text" id="cs" list="dls" value="'+esc(c.school)+'" placeholder="مثلاً حضرت مهدی (سرزه)">'+dl('dls',PROF.schools)
+   +'<label class="f">نام کتاب</label><input type="text" id="cb" list="dlb" value="'+esc(c.book)+'" placeholder="مثلاً مطالعات اجتماعی">'+dl('dlb',PROF.books)
+   +'<label class="f">پایه</label><div class="chips" id="cg">'+gr+'</div><div style="height:14px"></div><button class="btn" id="cOk">ذخیره</button>');
+  $('#cg').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;g=+b.dataset.g;document.querySelectorAll('#cg .chip').forEach(x=>x.classList.toggle('on',x===b))};
+  $('#cOk').onclick=async()=>{const j=await api('class_save',{id:c.id||0,school:$('#cs').value,book:$('#cb').value,grade:g});if(!j.ok)return toast(j.message,'err');closeSheet();if(c.id){await openClass(c.id)}else{toast(j.dup?'این کلاس قبلاً ساخته شده بود':'کلاس ساخته شد','ok');await openClass(j.id,'stu')}}
+}
+
+/* ================= صفحه‌ی کلاس ================= */
+async function openClass(id,tab){
+  CUR=id;if(tab)TAB=tab;await loadSheet();
+}
+async function loadSheet(keep){
+  const j=await api('sheet',{class_id:CUR});
+  if(!j.ok){toast(j.message,'err');CUR=0;return viewList()}
+  D=j;TODAY=j.today;if(!TERM)TERM=termOf(TODAY);drawClass();
+}
+function drawClass(){
+  stopTimers();const c=D.class;setHead(c.book+' · پایه '+fa(c.grade),c.school);
+  const tabs=[['att','حاضری'],['book','دفتر'],['stu','دانش‌آموزان'],['ex','آزمون‌ها']];
+  $('#app').innerHTML='<div class="seg" id="tabs">'+tabs.map(t=>'<button data-t="'+t[0]+'" class="'+(TAB===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div id="tb"></div>';
+  $('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;TAB=b.dataset.t;drawClass()};
+  ({att:tAtt,book:tBook,stu:tStu,ex:tEx})[TAB]();
+}
+function stopTimers(){clearInterval(POLL);clearInterval(TICK);POLL=TICK=null}
+
+/* ---- حاضری ---- */
+function tAtt(){
+  const L=D.link,n=D.students.length;let h='';
+  if(!n){$('#tb').innerHTML='<div class="card" style="text-align:center"><div style="font-size:38px">👥</div><b>اول دانش‌آموزان را وارد کنید</b><p class="muted" style="margin:4px 0 12px">لیست نام و نام پدر لازم است تا دانش‌آموز در صفحه‌ی حاضری اسمش را انتخاب کند.</p><button class="btn sm" onclick="TAB=\'stu\';drawClass()">رفتن به دانش‌آموزان</button></div>';return}
+  if(!L){h='<div class="card"><b>🔗 لینک حاضری امروز</b><p class="muted" style="margin:6px 0 12px">لینکی فعال نیست. با «ساخت لینک» یک لینک <b>یک‌ساعته</b> بسازید و در تلگرام یا واتساپ برای کلاس بفرستید. هر گوشی فقط برای یک نفر می‌تواند حاضری بزند.</p><button class="btn" id="mk">🔗 ساخت لینک حاضری (۱ ساعت)</button></div>';
+    $('#tb').innerHTML=h+lastDay();$('#mk').onclick=async()=>{$('#mk').disabled=true;const j=await api('link_create',{class_id:CUR});if(!j.ok){toast(j.message,'err');$('#mk').disabled=false;return}D.link=j.link;tAtt();shareLink(j.link.url)};return}
+  h='<div class="card"><b>🔗 لینک حاضری · '+full(L.day)+'</b><div class="linkbox" id="lu">'+esc(L.url)+'</div><div class="row" style="flex-wrap:wrap"><button class="btn sm" id="sTg">ارسال در تلگرام</button><button class="btn sm ok" id="sWa">واتساپ</button><button class="btn sm ghost" id="sCp">کپی</button></div>'
+   +'<p class="muted" style="margin-top:8px">⏱ مانده تا پایان لینک: <b id="lt"></b></p></div>'
+   +'<div class="card" id="stc"></div>'
+   +'<div class="card"><div class="row" style="justify-content:space-between"><b>حاضرین</b><span class="pill n" id="cn"></span></div><div id="cl" style="margin-top:8px"></div></div>'
+   +'<button class="btn bad" id="cls">پایان حاضری و ثبت غایب‌ها</button>';
+  $('#tb').innerHTML=h;paintLink();
+  $('#sTg').onclick=()=>shareLink(L.url,'tg');$('#sWa').onclick=()=>shareLink(L.url,'wa');
+  $('#sCp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(D.link.url):Promise.reject()).then(()=>toast('کپی شد','ok')).catch(()=>prompt('لینک:',D.link.url))};
+  $('#cls').onclick=async()=>{if(!confirm('لینک بسته می‌شود و دانش‌آموزانی که حاضری نزده‌اند «غایب» ثبت می‌شوند. ادامه می‌دهید؟'))return;const j=await api('link_close',{class_id:CUR,mark_absent:1});if(!j.ok)return toast(j.message,'err');toast('ثبت شد؛ '+fa(j.absent)+' غایب','ok');TAB='book';await loadSheet()};
+  tick();TICK=setInterval(tick,1000);POLL=setInterval(async()=>{const j=await api('link_state',{class_id:CUR});if(j.ok){D.link=j.link;if(!j.link){TAB='att';return loadSheet()}paintLink()}},7000);
+}
+function lastDay(){return ''}
+function tick(){const L=D&&D.link;if(!L||!$('#lt'))return;const s=Math.max(0,L.expires-(L.now+Math.floor((Date.now()-(D._t||Date.now()))/1000)));$('#lt').textContent=fa(pad(~~(s/60))+':'+pad(s%60));if(!s){clearInterval(TICK);D.link=null;tAtt()}}
+function hhmm(ts){const d=new Date(ts*1000);return fa(d.toLocaleTimeString('fa-IR-u-nu-latn',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran',hour12:false}))}
+function paintLink(){
+  const L=D.link;if(!L||!$('#stc'))return;D._t=Date.now();
+  $('#stc').innerHTML=(L.start_at?'<b>🟢 شروع کلاس: ساعت '+hhmm(L.start_at)+'</b><p class="muted">ورود بعد از '+fa(D.late_min)+' دقیقه‌ی اول «تأخیر» ثبت می‌شود.</p>'
+    :'<b>⏳ کلاس هنوز شروع نشده</b><p class="muted">با حاضری نفر دوم، ساعت شروع ثبت می‌شود (یا دستی تنظیم کنید).</p>')
+   +'<div class="row" style="margin-top:8px;flex-wrap:wrap"><button class="btn sm ghost" id="stNow">▶ شروع کلاس همین الان</button><button class="btn sm ghost" id="stSet">🕒 تنظیم ساعت شروع</button></div>';
+  $('#stNow').onclick=async()=>{const j=await api('link_start',{class_id:CUR,now:1});if(!j.ok)return toast(j.message,'err');D.link=j.link;paintLink()};
+  $('#stSet').onclick=()=>{openSheet('<h3>ساعت شروع کلاس</h3><p class="muted">به وقت ایران، مثلاً ۰۸:۳۰</p><input type="time" id="tm" value="08:00" style="margin:10px 0 14px"><button class="btn" id="tmOk">ثبت</button>');$('#tmOk').onclick=async()=>{const j=await api('link_start',{class_id:CUR,time:$('#tm').value});if(!j.ok)return toast(j.message,'err');closeSheet();D.link=j.link;paintLink()}};
+  $('#cn').textContent=fa(L.checkins.length)+' از '+fa(D.students.length);
+  $('#cl').innerHTML=L.checkins.length?L.checkins.slice().reverse().map(r=>'<div class="row" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="grow"><b>'+esc(r.name)+'</b> <span class="muted">'+esc(r.father?'· پدر: '+r.father:'')+'</span></span><span class="pill '+(r.late?'l':'p')+'">'+(r.late?'تأخیر':'حاضر')+'</span><span class="muted">'+hhmm(r.at)+'</span></div>').join(''):'<p class="muted">هنوز کسی حاضری نزده است.</p>';
+}
+function shareLink(url,how){
+  const txt='📋 حاضری کلاس\nبرای ثبت حاضری روی لینک بزنید و اسم خودتان را انتخاب کنید (لینک یک‌ساعته):\n'+url;
+  const lk=tg&&tg.openTelegramLink,ol=tg&&tg.openLink;
+  if(how==='wa'){const u='https://wa.me/?text='+encodeURIComponent(txt);ol?tg.openLink(u):window.open(u,'_blank');return}
+  if(how==='tg'||!how){if(!how){toast('لینک ساخته شد؛ آن را بفرستید','ok');return}const u='https://t.me/share/url?url='+encodeURIComponent(url)+'&text='+encodeURIComponent('📋 حاضری کلاس — لینک یک‌ساعته');lk?tg.openTelegramLink(u):window.open(u,'_blank')}
+}
+
+/* ---- دفتر ---- */
+function termDays(){return D.days.filter(d=>!TERM||termOf(d)===TERM)}
+function tBook(){
+  const days=termDays(),S=D.students;
+  if(!S.length){$('#tb').innerHTML='<div class="card muted" style="text-align:center">ابتدا دانش‌آموزان را وارد کنید.</div>';return}
+  const sc={};D.scores.forEach(x=>{(sc[x.s+'|'+x.d]=sc[x.s+'|'+x.d]||[]).push(x)});
+  let h='<div class="card" style="padding:10px"><div class="row"><span class="muted">بازه:</span><div class="chips" id="trm">'+[[1,'نوبت اول'],[2,'نوبت دوم'],[0,'کل سال']].map(t=>'<button class="chip'+(TERM===t[0]?' on':'')+'" data-m="'+t[0]+'">'+t[1]+'</button>').join('')+'</div></div></div>';
+  h+='<div class="gridwrap"><table class="g"><thead><tr><th class="nm">دانش‌آموز</th>'+days.map(d=>'<th data-d="'+d+'" style="cursor:pointer">'+short(d)+'</th>').join('')+'<th>غیبت</th><th>معدل</th></tr></thead><tbody>';
+  S.forEach(s=>{let ab=0,all=[];h+='<tr><td class="nm">'+esc(s.name)+'</td>';
+    days.forEach(d=>{const a=D.att[s.id+'|'+d]||'';if(a==='a')ab++;const ss=sc[s.id+'|'+d]||[];ss.forEach(x=>all.push(x.v));
+      h+='<td class="c" data-s="'+s.id+'" data-d="'+d+'">'+(a?'<span class="pill '+SL[a][1]+'">'+SL[a][0]+'</span>':'<span class="muted">·</span>')+ss.map(x=>' <span class="pill n">'+fn(x.v)+'</span>').join('')+'</td>'});
+    h+='<td>'+fa(ab)+'</td><td><b>'+(all.length?fn(all.reduce((a,b)=>a+b,0)/all.length):'—')+'</b></td></tr>'});
+  h+='</tbody></table></div>'+(days.length?'':'<p class="muted" style="text-align:center;margin-bottom:10px">در این بازه روزی ثبت نشده است.</p>')+'<p class="sum" style="margin-bottom:10px">روی هر خانه بزنید تا حضور/نمره را ویرایش کنید. روی تاریخ بزنید تا گزینه‌های آن روز باز شود.</p>';
+  h+='<button class="btn" id="bPdf" style="margin-bottom:8px">⬇ دانلود دفتر به صورت PDF</button><button class="btn" id="bSc" style="margin-bottom:8px">📝 ثبت نمره‌ی آزمون (همه‌ی این کلاس)</button><button class="btn ghost" id="bDay">＋ افزودن روز قبلی (برای ثبت حضور یا نمره)</button>';
+  $('#tb').innerHTML=h;
+  $('#trm').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;TERM=+b.dataset.m;tBook()};
+  $('.gridwrap').onclick=e=>{const c=e.target.closest('td.c');if(c)return cellSheet(+c.dataset.s,c.dataset.d);const t=e.target.closest('th[data-d]');if(t)daySheet(t.dataset.d)};
+  $('#bPdf').onclick=async()=>{const j=await api('report_link',{class_id:CUR,term:TERM});if(!j.ok)return toast(j.message,'err');tg&&tg.openLink?tg.openLink(j.url):window.open(j.url,'_blank');toast('صفحه‌ی چاپ باز شد؛ «ذخیره / چاپ PDF» را بزنید','ok')};
+  $('#bSc').onclick=()=>bulkScore(TODAY);$('#bDay').onclick=addDay;
+}
+function cellSheet(sid,day){
+  const s=D.students.find(x=>x.id==sid),a=D.att[sid+'|'+day]||'',all=D.scores.filter(x=>x.s==sid&&x.d===day),man=all.find(x=>x.r==='m:'+day),oth=all.filter(x=>x.r!=='m:'+day);
+  openSheet('<h3>'+esc(s.name)+'</h3><p class="muted">'+full(day)+(s.father?' · پدر: '+esc(s.father):'')+'</p><label class="f">حضور و غیاب</label><div class="chips" id="as">'+['p','a','l','e'].map(k=>'<button class="chip'+(a===k?' on':'')+'" data-k="'+k+'">'+SL[k][2]+'</button>').join('')+'<button class="chip" data-k="">پاک‌کردن</button></div>'
+   +'<label class="f">نمره‌ی دستی (از ۲۰)</label><input type="text" inputmode="decimal" id="sv" value="'+(man?fa(man.v):'')+'" placeholder="مثلاً ۱۷٫۵ — خالی = بدون نمره"><input type="text" id="st" value="'+esc(man?man.t:'')+'" placeholder="عنوان (اختیاری): مثلاً کوییز درس ۳" style="margin-top:6px">'
+   +(oth.length?'<p class="muted" style="margin-top:8px">نمره از آزمون‌ها: '+oth.map(x=>esc(x.t||'آزمون')+' = '+fn(x.v)).join('، ')+'</p>':'')+'<div style="height:12px"></div><button class="btn" id="cOk">ذخیره</button>');
+  let sel=a;$('#as').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;sel=b.dataset.k;document.querySelectorAll('#as .chip').forEach(x=>x.classList.toggle('on',x===b&&sel!==''))};
+  $('#cOk').onclick=async()=>{let j=await api('att_set',{student_id:sid,day,status:sel});if(!j.ok)return toast(j.message,'err');j=await api('score_set',{student_id:sid,day,score:enD($('#sv').value),title:$('#st').value});if(!j.ok)return toast(j.message,'err');closeSheet();await loadSheet()}
+}
+function daySheet(day){
+  openSheet('<h3>روز '+full(day)+'</h3><button class="btn ghost" id="dR" style="margin-bottom:8px">بقیه‌ی بدون‌وضعیت‌ها «غایب» ثبت شوند</button><button class="btn ghost" id="dP" style="margin-bottom:8px">بقیه‌ی بدون‌وضعیت‌ها «حاضر» ثبت شوند</button><button class="btn ghost" id="dS" style="margin-bottom:8px">📝 ثبت نمره برای همه در این روز</button><button class="btn bad" id="dD">حذف این روز از دفتر</button>');
+  $('#dR').onclick=async()=>{const j=await api('att_rest',{class_id:CUR,day,status:'a'});if(!j.ok)return toast(j.message,'err');closeSheet();toast(fa(j.n)+' نفر ثبت شد','ok');loadSheet()};
+  $('#dP').onclick=async()=>{const j=await api('att_rest',{class_id:CUR,day,status:'p'});if(!j.ok)return toast(j.message,'err');closeSheet();toast(fa(j.n)+' نفر ثبت شد','ok');loadSheet()};
+  $('#dS').onclick=()=>bulkScore(day);
+  $('#dD').onclick=async()=>{if(!confirm('حضور و غیاب و نمره‌های دستیِ این روز پاک می‌شود. ادامه می‌دهید؟'))return;const j=await api('day_delete',{class_id:CUR,day});if(!j.ok)return toast(j.message,'err');closeSheet();loadSheet()};
+}
+function dateInputs(iso,id){const j=isoJ(iso);return '<div class="row" id="'+id+'"><input type="number" inputmode="numeric" class="dy" value="'+j[0]+'" style="flex:1.3"><select class="dm" style="flex:1.6">'+MN.map((m,i)=>'<option value="'+(i+1)+'"'+(j[1]===i+1?' selected':'')+'>'+m+'</option>').join('')+'</select><input type="number" inputmode="numeric" class="dd" min="1" max="31" value="'+j[2]+'" style="flex:1"></div>'}
+function readDate(id){const r=$('#'+id);const y=+enD(r.querySelector('.dy').value),m=+r.querySelector('.dm').value,d=+enD(r.querySelector('.dd').value);if(!y||!d||d<1||d>(m<=6?31:30))return null;return jIso(y,m,d)}
+function addDay(){
+  openSheet('<h3>افزودن روز قبلی</h3><p class="muted">تاریخ روزی که می‌خواهید حضور یا نمره‌اش را ثبت کنید (سال – ماه – روز)</p><div style="height:8px"></div>'+dateInputs(TODAY,'ad')+'<div style="height:14px"></div><button class="btn" id="adOk">افزودن</button>');
+  $('#adOk').onclick=async()=>{const d=readDate('ad');if(!d)return toast('تاریخ نامعتبر است','err');const j=await api('day_add',{class_id:CUR,day:d});if(!j.ok)return toast(j.message,'err');closeSheet();TERM=termOf(d);await loadSheet()}
+}
+function bulkScore(day){
+  openSheet('<h3>ثبت نمره‌ی همه‌ی کلاس</h3><label class="f" style="margin-top:0">تاریخ</label>'+dateInputs(day,'bd')+'<label class="f">عنوان (اختیاری)</label><input type="text" id="bt" placeholder="مثلاً آزمون میان‌ترم">'
+   +'<label class="f">نمره‌ها (از ۲۰؛ خالی = ثبت نشود)</label><div id="bl">'+D.students.map(s=>{const old=D.scores.find(x=>x.s==s.id&&x.r==='m:'+day);return'<div class="row" style="padding:3px 0"><span class="grow">'+esc(s.name)+'</span><input type="text" inputmode="decimal" data-s="'+s.id+'" value="'+(old?fa(old.v):'')+'" style="width:80px;text-align:center"></div>'}).join('')+'</div><div style="height:12px"></div><button class="btn" id="bOk">ذخیره‌ی نمره‌ها</button>');
+  $('#bOk').onclick=async()=>{const d=readDate('bd');if(!d)return toast('تاریخ نامعتبر است','err');const scores={};document.querySelectorAll('#bl input').forEach(i=>{const v=enD(i.value).trim();if(v!=='')scores[i.dataset.s]=v});
+    if(!Object.keys(scores).length)return toast('نمره‌ای وارد نشده','err');const j=await api('scores_bulk',{class_id:CUR,day:d,title:$('#bt').value,scores});if(!j.ok)return toast(j.message,'err');closeSheet();toast('نمره‌ی '+fa(j.n)+' نفر ثبت شد','ok');TERM=termOf(d);TAB='book';await loadSheet()}
+}
+
+/* ---- دانش‌آموزان ---- */
+function tStu(){
+  const S=D.students;
+  let h='<div class="card"><div class="row"><b class="grow">لیست دانش‌آموزان</b><span class="pill n">'+fa(S.length)+' نفر</span></div>';
+  h+=S.length?S.map((s,i)=>'<div class="row" style="padding:8px 0;border-top:1px solid var(--line)"><span class="muted">'+fa(i+1)+'</span><span class="grow"><b>'+esc(s.name)+'</b><span class="muted" style="display:block">پدر: '+esc(s.father||'—')+'</span></span><button class="btn sm ghost" data-e="'+s.id+'">ویرایش</button></div>').join(''):'<p class="muted" style="margin-top:8px">هنوز دانش‌آموزی وارد نشده است.</p>';
+  h+='</div><button class="btn" id="aOne" style="margin-bottom:8px">＋ افزودن دستی یک نفر</button><button class="btn ghost" id="aXl" style="margin-bottom:8px">📥 ورود لیست از اکسل / متن</button><button class="btn ghost" id="eCls">ویرایش مشخصات کلاس</button><div style="height:8px"></div><button class="btn bad" id="dCls">حذف کلاس</button>';
+  $('#tb').innerHTML=h;
+  document.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>stuEdit(S.find(x=>x.id==b.dataset.e)));
+  $('#aOne').onclick=()=>stuEdit(null);$('#aXl').onclick=importSheet;$('#eCls').onclick=()=>classForm(D.class);
+  $('#dCls').onclick=async()=>{if(!confirm('کلاس با تمام دانش‌آموزان، حضور و غیاب و نمره‌هایش حذف می‌شود. مطمئنید؟'))return;const j=await api('class_delete',{class_id:CUR});if(!j.ok)return toast(j.message,'err');CUR=0;viewList()}
+}
+function stuEdit(s){
+  openSheet('<h3>'+(s?'ویرایش دانش‌آموز':'افزودن دانش‌آموز')+'</h3><label class="f" style="margin-top:0">نام و نام خانوادگی</label><input type="text" id="sn" value="'+esc(s?s.name:'')+'"><label class="f">نام پدر</label><input type="text" id="sf" value="'+esc(s?s.father:'')+'"><p class="muted" style="margin-top:6px">نام پدر برای جدا کردن دانش‌آموزانِ هم‌نام است.</p><div style="height:12px"></div><button class="btn" id="sOk">ذخیره</button>'+(s?'<div style="height:8px"></div><button class="btn bad" id="sDel">حذف دانش‌آموز</button>':''));
+  $('#sOk').onclick=async()=>{const j=s?await api('student_update',{id:s.id,name:$('#sn').value,father:$('#sf').value}):await api('students_add',{class_id:CUR,rows:[{name:$('#sn').value,father:$('#sf').value}]});
+    if(!j.ok)return toast(j.message,'err');if(!s&&!j.added)return toast(j.dup?'این دانش‌آموز قبلاً در لیست هست':'نام را کامل بنویسید','err');closeSheet();await loadSheet()};
+  if(s)$('#sDel').onclick=async()=>{if(!confirm('«'+s.name+'» با حضور و نمره‌هایش حذف شود؟'))return;const j=await api('student_delete',{id:s.id});if(!j.ok)return toast(j.message,'err');closeSheet();await loadSheet()};
+}
+
+/* ---- ورود از اکسل/متن ---- */
+function mapRows(rows){
+  rows=rows.map(r=>r.map(c=>String(c??'').trim())).filter(r=>r.some(c=>c));
+  if(!rows.length)return[];
+  let ni=0,fi=1,li=-1,start=0,full=true;
+  const hd=rows[0];
+  if(hd.some(c=>/نام|پدر|ردیف/.test(c))&&!hd.some(c=>/\d{3,}/.test(c))){
+    start=1;let f=-1,n=-1,l=-1,w=-1;
+    hd.forEach((c,i)=>{if(/پدر/.test(c))f=i;else if(/نام\s*و\s*(نام\s*)?(خانوادگی|فامیل)|نام\s*ونام/.test(c)){w=i}else if(/خانوادگی|فامیل/.test(c))l=i;else if(/نام/.test(c))n=i});
+    if(w>=0){ni=w;li=-1}else if(n>=0){ni=n;li=l}else if(l>=0){ni=l}
+    fi=f;
+  }else{
+    const numFirst=rows.slice(0,5).every(r=>/^[\d۰-۹]+$/.test(r[0]||''));const o=numFirst?1:0;const w=Math.max(...rows.slice(0,5).map(r=>r.length));
+    ni=o;if(w-o>=3){li=o+1;fi=o+2}else fi=o+1;
+  }
+  return rows.slice(start).map(r=>({name:(r[ni]||'')+(li>=0&&r[li]?' '+r[li]:''),father:fi>=0?(r[fi]||''):''})).filter(x=>x.name.trim());
+}
+async function inflate(u8){const ds=new DecompressionStream('deflate-raw');const w=ds.writable.getWriter();w.write(u8);w.close();return new Uint8Array(await new Response(ds.readable).arrayBuffer())}
+async function readXlsx(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={},td=new TextDecoder();
+  for(let i=0;i<n;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));
+    files[name]={m,cs,lo};p+=46+nl+xl+cl}
+  const get=async nm=>{const f=files[nm];if(!f)return null;const lo=f.lo,ln=dv.getUint16(lo+26,true),lx=dv.getUint16(lo+28,true),d=u8.subarray(lo+30+ln+lx,lo+30+ln+lx+f.cs);return td.decode(f.m===0?d:await inflate(d))};
+  const dom=s=>new DOMParser().parseFromString(s,'application/xml');
+  const ss=[];const sx=await get('xl/sharedStrings.xml');if(sx)dom(sx).querySelectorAll('si').forEach(si=>ss.push([...si.querySelectorAll('t')].map(t=>t.textContent).join('')));
+  const sheets=Object.keys(files).filter(k=>/^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort((a,b)=>parseInt(a.match(/\d+/))-parseInt(b.match(/\d+/)));
+  if(!sheets.length)throw new Error('sheet');const x=dom(await get(sheets[0])),rows=[];
+  x.querySelectorAll('row').forEach(r=>{const row=[];r.querySelectorAll('c').forEach(c=>{const ref=c.getAttribute('r')||'',col=[...ref.replace(/\d+/,'')].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1,t=c.getAttribute('t');let v='';
+    if(t==='s'){v=ss[+(c.querySelector('v')||{}).textContent]||''}else if(t==='inlineStr'){v=[...c.querySelectorAll('t')].map(z=>z.textContent).join('')}else{v=(c.querySelector('v')||{}).textContent||''}row[col]=v});rows.push(Array.from(row,v=>v||''))});
+  return rows;
+}
+let IMP=[];
+function importSheet(){
+  IMP=[];
+  openSheet('<h3>ورود لیست دانش‌آموزان</h3><p class="muted">ستون‌ها: «نام و نام خانوادگی» و «نام پدر» (اگر نام و فامیل جدا هستند، ستون سوم نام پدر است). ردیف اول می‌تواند عنوان ستون‌ها باشد.</p>'
+   +'<label class="f">فایل اکسل (xlsx) یا CSV</label><input type="file" id="xf" accept=".xlsx,.csv,.txt" style="width:100%"><label class="f">یا متن را اینجا بچسبانید (از اکسل کپی کنید)</label><textarea id="xt" placeholder="علی احمدی&#9;رضا&#10;سارا کریمی&#9;محمد"></textarea>'
+   +'<div id="xp" class="muted" style="margin:8px 0"></div><button class="btn" id="xOk" disabled>افزودن به کلاس</button>');
+  const show=rows=>{IMP=mapRows(rows);$('#xp').innerHTML=IMP.length?'<b>'+fa(IMP.length)+' نفر شناسایی شد</b><br>'+IMP.slice(0,5).map(r=>esc(r.name)+' <span class="muted">(پدر: '+esc(r.father||'—')+')</span>').join('<br>')+(IMP.length>5?'<br>…':''):'<span style="color:var(--bad)">نامی پیدا نشد.</span>';$('#xOk').disabled=!IMP.length};
+  $('#xt').oninput=()=>show($('#xt').value.split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.split(/[,،;]/)));
+  $('#xf').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{
+    if(/\.xlsx$/i.test(f.name)){show(await readXlsx(await f.arrayBuffer()))}
+    else{let t=await f.text();show(t.split(/\r?\n/).map(l=>l.includes('\t')?l.split('\t'):l.split(/[,،;]/)))}
+   }catch(err){$('#xp').innerHTML='<span style="color:var(--bad)">فایل خوانده نشد. اگر xlsx است آن را در اکسل با «Save as CSV» ذخیره کنید یا متن را کپی و بچسبانید.</span>'}};
+  $('#xOk').onclick=async()=>{$('#xOk').disabled=true;const j=await api('students_add',{class_id:CUR,rows:IMP});if(!j.ok){$('#xOk').disabled=false;return toast(j.message,'err')}closeSheet();toast(fa(j.added)+' نفر اضافه شد'+(j.dup?' · '+fa(j.dup)+' تکراری':''),'ok');await loadSheet()};
+}
+
+/* ---- آزمون‌ها ---- */
+function tEx(){
+  let h='<div class="card"><b>آزمون‌های متصل به دفتر</b><p class="muted" style="margin:4px 0 8px">نمره‌ی آزمون‌های آنلاین و بانک سؤال بعد از تصحیح، خودکار وارد دفتر می‌شود. دانش‌آموز با نامی که در آزمون نوشته با لیست کلاس تطبیق داده می‌شود.</p>';
+  h+=D.exam_links.length?D.exam_links.map(x=>'<div class="row" style="padding:7px 0;border-top:1px solid var(--line)"><span class="grow"><b>'+esc(x.title)+'</b><span class="muted" style="display:block">روز '+full(x.day)+'</span></span><button class="btn sm bad" data-u="'+esc(x.ref)+'">قطع</button></div>').join(''):'<p class="muted">آزمونی متصل نشده است.</p>';
+  h+='</div><button class="btn" id="exA">＋ اتصال یک آزمون به این کلاس</button>';
+  if(D.unmatched.length){h+='<div class="card" style="margin-top:12px;background:var(--warn-t);border-color:#ecd9a3"><b>نام‌های تطبیق‌نیافته ('+fa(D.unmatched.length)+')</b><p class="muted" style="margin:4px 0 8px">این نام‌ها با هیچ دانش‌آموزی دقیقاً یکی نبود؛ دانش‌آموز درست را انتخاب کنید.</p>'
+    +D.unmatched.map((u,i)=>'<div style="padding:8px 0;border-top:1px solid #ecd9a3"><b>'+esc(u.name)+'</b> <span class="pill n">'+fn(u.score)+'</span> <span class="muted">'+esc(u.title)+'</span><div class="row" style="margin-top:6px"><select data-i="'+i+'"><option value="">— دانش‌آموز —</option>'+D.students.map(s=>'<option value="'+s.id+'">'+esc(s.name)+(s.father?' ('+esc(s.father)+')':'')+'</option>').join('')+'</select><button class="btn sm" data-a="'+i+'">ثبت</button></div></div>').join('')+'</div>'}
+  $('#tb').innerHTML=h;
+  document.querySelectorAll('[data-u]').forEach(b=>b.onclick=async()=>{if(!confirm('اتصال قطع شود؟ نمره‌های این آزمون از دفتر پاک می‌شود.'))return;const j=await api('exam_unlink',{class_id:CUR,ref:b.dataset.u});if(!j.ok)return toast(j.message,'err');await loadSheet()});
+  document.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const i=+b.dataset.a,u=D.unmatched[i],sel=document.querySelector('select[data-i="'+i+'"]').value;if(!sel)return toast('دانش‌آموز را انتخاب کنید','err');const j=await api('alias_set',{class_id:CUR,ref:u.ref,name:u.name,student_id:+sel});if(!j.ok)return toast(j.message,'err');toast('ثبت شد','ok');await loadSheet()});
+  $('#exA').onclick=examPick;
+}
+async function examPick(){
+  openSheet('<h3>اتصال آزمون</h3><p class="muted">در حال بارگذاری…</p>');
+  const j=await api('exams_avail',{class_id:CUR});if(!j.ok){closeSheet();return toast(j.message,'err')}
+  const list=j.exams.filter(x=>!x.linked);
+  openSheet('<h3>اتصال آزمون به دفتر</h3><label class="f" style="margin-top:0">تاریخ ثبت نمره در دفتر</label>'+dateInputs(TODAY,'ed')+'<label class="f">آزمون</label>'
+   +(list.length?list.map(x=>'<button class="item" data-r="'+esc(x.ref)+'" data-t="'+esc(x.title)+'" style="margin-bottom:6px"><span class="grow"><b>'+esc(x.title)+'</b><span class="muted" style="display:block">'+esc(x.kind)+'</span></span><span class="muted">اتصال ‹</span></button>').join(''):'<p class="muted">آزمون آنلاین جدیدی برای اتصال نیست.</p>'));
+  document.querySelectorAll('#sb [data-r]').forEach(b=>b.onclick=async()=>{const d=readDate('ed');if(!d)return toast('تاریخ نامعتبر است','err');const r=await api('exam_link',{class_id:CUR,ref:b.dataset.r,day:d,title:b.dataset.t});if(!r.ok)return toast(r.message,'err');closeSheet();toast('متصل شد','ok');TERM=termOf(d);await loadSheet()});
+}
+
+/* ---- شروع ---- */
+if(!initData())$('#gate').classList.add('on');else viewList();
+</script>
+</body>
+</html>
