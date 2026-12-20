@@ -250,6 +250,8 @@ details.key{margin-bottom:10px}details.key summary{color:var(--blue-h);font-weig
 <section class="view" id="v-more">
   <h2 class="t">بیشتر</h2><p class="s">حساب، پشتیبانی و ابزارهای مدیریتی</p>
   <button class="item" onclick="openDafter()"><span class="av" style="background:var(--blue-t);color:var(--blue)">📒</span><span class="grow"><b>دفتر کلاسی</b><span class="muted">حضور و غیاب با لینک و ثبت نمرات · رایگان</span></span><span class="muted">‹</span></button>
+  <button class="item" onclick="openInvite()" style="border-color:var(--coral);background:var(--coral-t)"><span class="av" style="background:var(--coral);color:#fff">🎁</span><span class="grow"><b>دعوت از همکار · اعتبار هدیه</b><span class="muted">هر همکاری که با لینک شما بیاید، هر دو اعتبار هدیه می‌گیرید</span></span><span class="muted">‹</span></button>
+  <button class="item" onclick="openTour()"><span class="av" style="background:var(--blue-t);color:var(--blue)">🧭</span><span class="grow"><b>راهنمای کوتاه سوالینو</b><span class="muted">در ۶ قدم همه‌ی امکانات را ببینید</span></span><span class="muted">‹</span></button>
   <button class="item" onclick="openProfile()"><span class="av">👤</span><span class="grow"><b id="mName">…</b><span class="muted" id="mSchool"></span></span><span class="muted">ویرایش ‹</span></button>
   <button class="item" onclick="openTeach()"><span class="av" style="background:var(--ok-t);color:var(--ok)">🏫</span><span class="grow"><b>پروفایل تدریس</b><span class="muted">مدرسه‌ها و کتاب‌هایی که تدریس می‌کنید</span></span><span class="muted">‹</span></button>
   <button class="item" onclick="openSupport()"><span class="av" style="background:var(--coral-t);color:var(--coral)">💬</span><span class="grow"><b>پشتیبانی و ارتباط با مدیر</b><span class="muted">مشکل، پیشنهاد یا انتقاد</span></span><span class="muted">‹</span></button>
@@ -313,7 +315,7 @@ $('#topCredit').onclick=()=>go('credit');
 /* ---------- me ---------- */
 async function loadMe(){
   const j=await api('me'); if(!j.ok){if(j.code!=='AUTH')toast(j.message,'err');return}
-  ME=j; paintMe(); loadOlPending();
+  ME=j; paintMe(); loadOlPending(); if(!loadMe._t){loadMe._t=1;tourAuto()}
 }
 function paintMe(){
   const t=ME.teacher, def=(t.name==='کاربر سوالینو'||!t.name);
@@ -335,6 +337,46 @@ function showC(n){createStep=n;['c1','c2','c3'].forEach((id,i)=>$('#'+id).style.
   document.querySelectorAll('#cSteps i').forEach((e,i)=>e.classList.toggle('on',i<n));$('#backBtn').classList.toggle('on',n>1);if(n===3)renderRange();scrollTo({top:0})}
 function pickType(t){SEL.type=t;haptic();showC(2)}
 function pickGrade(g){SEL.grade=g;haptic();showC(3)}
+
+/* ---------- دعوت از همکار ---------- */
+async function openInvite(){
+  sheet('<h3>🎁 دعوت از همکار</h3><p class="muted">در حال بارگذاری…</p>');
+  const j=await api('referral_info');
+  if(!j.ok)return sheet('<h3>🎁 دعوت از همکار</h3><p class="muted">'+esc(j.message||'خطا')+'</p>');
+  const fa2=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  if(!j.link)return sheet('<h3>🎁 دعوت از همکار</h3><p class="muted">لینک دعوت فعلاً ساخته نشد. کمی بعد دوباره تلاش کنید.</p>');
+  const txt='🎓 سوالینو؛ ساخت آزمون آنلاین، تصحیح خودکار و دفتر کلاسی برای دبیران.\nبا این لینک عضو شو و '+fa2(j.invitee_bonus)+' اعتبار هدیه‌ی اضافه بگیر:\n'+j.link;
+  sheet('<h3>🎁 دعوت از همکار</h3><p class="muted" style="margin-bottom:10px">هر همکار تازه‌ای که با لینک شما در ربات استارت کند، <b>'+fa2(j.inviter_bonus)+' اعتبار</b> به شما و <b>'+fa2(j.invitee_bonus)+' اعتبار</b> اضافه به او هدیه می‌رسد (حداکثر '+fa2(j.max)+' دعوت پاداش‌دار).</p>'
+   +'<div class="card" style="display:flex;gap:10px;text-align:center"><div class="grow"><b style="font-size:22px">'+fa2(j.invited)+'</b><div class="muted">همکار دعوت‌شده</div></div><div class="grow"><b style="font-size:22px">'+fa2(j.earned)+'</b><div class="muted">اعتبار هدیه‌ی شما</div></div></div>'
+   +'<div style="direction:ltr;text-align:left;background:#f1f5f9;border-radius:12px;padding:10px;font-size:12.5px;word-break:break-all;margin:10px 0">'+esc(j.link)+'</div>'
+   +'<button class="btn" id="invTg" style="margin-bottom:8px">ارسال در تلگرام</button><button class="btn ghost" id="invWa" style="margin-bottom:8px">ارسال در واتساپ</button><button class="btn ghost" id="invCp">کپی لینک</button>');
+  $('#invTg').onclick=()=>{const u='https://t.me/share/url?url='+encodeURIComponent(j.link)+'&text='+encodeURIComponent(txt.replace('\n'+j.link,''));tg&&tg.openTelegramLink?tg.openTelegramLink(u):window.open(u,'_blank')};
+  $('#invWa').onclick=()=>{const u='https://wa.me/?text='+encodeURIComponent(txt);tg&&tg.openLink?tg.openLink(u):window.open(u,'_blank')};
+  $('#invCp').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(j.link):Promise.reject()).then(()=>toast('لینک کپی شد','ok')).catch(()=>prompt('لینک:',j.link))};
+}
+
+/* ---------- راهنمای کوتاه ---------- */
+const TOUR=[
+ ['📝','ساخت آزمون','از «ساخت آزمون» یکی از راه‌ها را انتخاب کنید: <b>بانک سؤال مطالعات</b> (انتخاب پایه و درس‌ها)، یا <b>آزمون دستی / از روی PDF</b> برای هر درسی. آزمون آنلاین لینک می‌دهد و آزمون چاپی PDF.'],
+ ['🔗','لینک آزمون آنلاین','بعد از انتشار، لینک را در گروه کلاس بفرستید. دانش‌آموز از گوشی جواب می‌دهد؛ می‌توانید زمان هر سؤال یا کل آزمون را تعیین کنید. از «آزمون‌های من» لینک را فعال/غیرفعال کنید.'],
+ ['✅','تصحیح خودکار و دستی','چهارگزینه‌ای و صحیح/غلط خودکار تصحیح می‌شود. تشریحی‌ها را در بخش «تصحیح» نمره می‌دهید. گزارش و PDF کارنامه‌ی کلاس هم آماده است.'],
+ ['📚','بانک سؤال من','سؤال‌های هر آزمونی که می‌سازید خودکار در بانک شما ذخیره می‌شود. در آزمون بعدی با «افزودن سؤال از بانک من» دوباره استفاده کنید.'],
+ ['📒','دفتر کلاسی (رایگان)','کلاس بسازید، لیست دانش‌آموزان را با اکسل وارد کنید، لینک حاضری یک‌ساعته بفرستید و نمره‌ی آزمون‌ها را مستقیم در دفتر ببینید و PDF بگیرید.'],
+ ['🎁','اعتبار و دعوت همکار','هر آزمون آنلاین از اعتبار کم می‌کند. از «اعتبار» پکیج بخرید یا همکاران را دعوت کنید تا هر دو اعتبار هدیه بگیرید.']];
+let TOURI=0;
+function openTour(){TOURI=0;tourDraw()}
+function tourDraw(){
+  const t=TOUR[TOURI],last=TOURI===TOUR.length-1,fa2=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+  sheet('<div style="text-align:center;padding:6px 4px 2px"><div style="font-size:56px;line-height:1.2">'+t[0]+'</div><h3 style="margin:6px 0">'+t[1]+'</h3><p class="muted" style="line-height:2;font-size:13.5px;min-height:96px">'+t[2]+'</p>'
+   +'<div style="display:flex;gap:6px;justify-content:center;margin:8px 0 14px">'+TOUR.map((_,i)=>'<span style="width:'+(i===TOURI?22:8)+'px;height:8px;border-radius:8px;background:'+(i===TOURI?'var(--blue)':'var(--line2)')+'"></span>').join('')+'</div>'
+   +'<div style="display:flex;gap:8px">'+(TOURI?'<button class="btn ghost" id="tpv" style="flex:1">قبلی</button>':'<button class="btn ghost" id="tsk" style="flex:1">رد کردن</button>')+'<button class="btn" id="tnx" style="flex:2">'+(last?'شروع می‌کنم ✔':'بعدی ('+fa2(TOURI+1)+' از '+fa2(TOUR.length)+')')+'</button></div></div>');
+  if($('#tpv'))$('#tpv').onclick=()=>{TOURI--;tourDraw()};
+  if($('#tsk'))$('#tsk').onclick=tourDone;
+  $('#tnx').onclick=()=>{if(last)tourDone();else{TOURI++;tourDraw()}};
+}
+function tourDone(){try{localStorage.setItem('soalino_tour_v1','1')}catch(e){}closeSheet&&closeSheet()}
+function tourAuto(){let seen='1';try{seen=localStorage.getItem('soalino_tour_v1')}catch(e){}if(!seen)setTimeout(openTour,900)}
+
 function openDafter(){try{sessionStorage.setItem('soalino_init',initData())}catch(e){}location.href='dafter.html'}
 function openStudio(){try{sessionStorage.setItem('soalino_init',initData())}catch(e){}const u=new URL(STUDIO,location.href);u.searchParams.set('tg','1');location.href=u.href}
 (function(){const t=$('#track');for(let i=0;i<24;i++)t.appendChild(document.createElement('i'))})();
