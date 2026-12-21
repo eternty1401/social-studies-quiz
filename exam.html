@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>آزمون | مدرّس</title>
-<link href="vazirmatn-local.css" rel="stylesheet"><style>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<style>
   :root { --primary: #1e40af; --bg: #f0f4f8; --card: #fff; --text: #1e293b; --border: #cbd5e1; --success: #16a34a; --error: #dc2626; --warning: #f59e0b; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Vazirmatn', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; user-select: none; -webkit-user-select: none; }
@@ -196,6 +197,15 @@
 <script>
   const API_BASE = 'https://api.motadars.ir';
   const urlParams = new URLSearchParams(window.location.search);
+  // پایه‌ی سربرگ: اول از لینک (gr یا g)، بعد از اطلاعات آزمون؛ اگر معلوم نبود خالی می‌ماند (نه «هفتم» اشتباه)
+  const GR_NAMES = { 7: 'هفتم', 8: 'هشتم', 9: 'نهم' };
+  function gradeName() {
+    const fromUrl = GR_NAMES[parseInt(urlParams.get('gr') || urlParams.get('g') || '', 10)];
+    if (fromUrl) return fromUrl;
+    const g = examData && examData.grade ? String(examData.grade).trim() : '';
+    if (g && g !== 'نامشخص') return GR_NAMES[parseInt(g, 10)] || g;
+    return '..........';
+  }
   const examCode = urlParams.get('code');
   const urlType = urlParams.get('type'); // ⭐ چک کردن نوع آزمون از URL
   const showAnswerKey = urlParams.get('key') !== '0'; // ⭐ key=0 یعنی بدون پاسخنامه
@@ -520,9 +530,9 @@
 
       const headerHTML = `
         <table class="exam-header-table">
-          <tr><td colspan="3" class="exam-header-title">به نام خدای رنگین کمان</td></tr>
+          <tr><td colspan="3" class="exam-header-title">به نام خداوند جان و خرد</td></tr>
           <tr><td style="width: 33%;">نام درس: مطالعات اجتماعی</td><td style="width: 34%;">${admin}</td><td style="width: 33%;">مدرسه ${school}</td></tr>
-          <tr><td>پایه: ${examData.grade || 'هفتم'}</td><td>مدت امتحان: ${duration} دقیقه</td><td>تاریخ امتحان: ${examDate}</td></tr>
+          <tr><td>پایه: ${gradeName()}</td><td>مدت امتحان: ${duration} دقیقه</td><td>تاریخ امتحان: ${examDate}</td></tr>
           <tr><td colspan="2" style="text-align: right;">نام و نام خانوادگی دانش‌آموز: ......................................................</td><td><b>طراح سوال: ${teacherName}</b></td></tr>
         </table>`;
 
@@ -636,9 +646,9 @@
       
       const headerHTML = `
             <table class="exam-header-table">
-                <tr><td colspan="3" class="exam-header-title">به نام خدای رنگین کمان</td></tr>
+                <tr><td colspan="3" class="exam-header-title">به نام خداوند جان و خرد</td></tr>
                 <tr><td style="width: 33%;">نام درس: مطالعات اجتماعی</td><td style="width: 34%;">${admin}</td><td style="width: 33%;">مدرسه ${school}</td></tr>
-                <tr><td>پایه: ${examData.grade || 'هفتم'}</td><td>مدت امتحان: ${duration} دقیقه</td><td>تاریخ امتحان: ${examDate}</td></tr>
+                <tr><td>پایه: ${gradeName()}</td><td>مدت امتحان: ${duration} دقیقه</td><td>تاریخ امتحان: ${examDate}</td></tr>
                 <tr><td colspan="2" style="text-align: right;">نام و نام خانوادگی دانش‌آموز: ......................................................</td><td><b>طراح سوال: ${teacherName}</b></td></tr>
             </table>
             <div class="exam-motto">«در سکوت سخت تلاش کن، بگذار موفقیتت صدای تو باشد»</div>
