@@ -219,7 +219,9 @@
   let studentName = '';
 
   const TIME_PER_QUESTION = 120; 
+  let timing = { mode: 'perq', total_sec: 0, per_q: {} }; // تنظیم زمان از طرف معلم (پیش‌فرض: ۱۲۰ ثانیه برای هر سوال)
   let questionTimeLeft = TIME_PER_QUESTION;
+  let totalTimeLeft = 0, totalStarted = false;
   let timerInterval;
   let isSubmitted = false;
   let cheatCounter = 0; 
@@ -309,6 +311,11 @@
       }
 
       onlineQuestions = data.questions;
+      try {
+        const tr = await fetch(`${API_BASE}/exam_time.php?code=${encodeURIComponent(examCode)}`);
+        const td = await tr.json();
+        if (td && td.ok && td.timing) timing = td.timing;
+      } catch(e) {}
       document.getElementById('loading').style.display = 'none';
       document.getElementById('exam-wrapper').style.display = 'block';
       
@@ -329,8 +336,12 @@
   }
 
   function renderOnlineQuestion() {
-    clearInterval(timerInterval);
-    startQuestionTimer();
+    if (timing.mode === 'total') {
+      if (!totalStarted) startTotalTimer();
+    } else {
+      clearInterval(timerInterval);
+      startQuestionTimer();
+    }
 
     const container = document.getElementById('online-question-container');
     const q = onlineQuestions[currentIndex];
@@ -364,16 +375,41 @@
     `;
   }
 
-  function startQuestionTimer() {
-    questionTimeLeft = TIME_PER_QUESTION;
+  function fmtTime(t) {
+    const m = Math.floor(t / 60), sec = t % 60;
+    return `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
+  }
+
+  function startTotalTimer() {
+    totalStarted = true;
+    totalTimeLeft = Math.max(1, parseInt(timing.total_sec, 10) || 3600);
     const timerText = document.getElementById('timer-text'), timerBox = document.getElementById('timer-box');
+    timerBox.firstChild.textContent = 'زمان باقیمانده آزمون: ';
+    timerBox.classList.remove('warning');
+    timerText.textContent = fmtTime(totalTimeLeft);
+    const warnAt = Math.min(60, Math.floor(totalTimeLeft / 5));
+    timerInterval = setInterval(() => {
+      totalTimeLeft--;
+      timerText.textContent = fmtTime(Math.max(0, totalTimeLeft));
+      if (totalTimeLeft <= warnAt) timerBox.classList.add('warning');
+      if (totalTimeLeft <= 0) {
+        clearInterval(timerInterval);
+        alert('زمان آزمون به پایان رسید. آزمون ثبت می‌شود.');
+        submitOnlineExam(true);
+      }
+    }, 1000);
+  }
+
+  function startQuestionTimer() {
+    const q = onlineQuestions[currentIndex];
+    const own = q && timing.per_q ? parseInt(timing.per_q[q.id], 10) : 0;
+    questionTimeLeft = own > 0 ? own : TIME_PER_QUESTION;
+    const warnAt = Math.min(20, Math.floor(questionTimeLeft / 4));
+    const timerText = document.getElementById('timer-text'), timerBox = document.getElementById('timer-box');
+    timerBox.firstChild.textContent = 'زمان باقیمانده این سوال: ';
     timerBox.classList.remove('warning');
     
-    const updateTimerUI = () => {
-      const minutes = Math.floor(questionTimeLeft / 60);
-      const seconds = questionTimeLeft % 60;
-      timerText.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
-    };
+    const updateTimerUI = () => { timerText.textContent = fmtTime(questionTimeLeft); };
     
     updateTimerUI();
 
@@ -381,7 +417,7 @@
       questionTimeLeft--;
       updateTimerUI();
 
-      if (questionTimeLeft <= 20) timerBox.classList.add('warning');
+      if (questionTimeLeft <= warnAt) timerBox.classList.add('warning');
 
       if (questionTimeLeft <= 0) {
         clearInterval(timerInterval);

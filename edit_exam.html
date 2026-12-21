@@ -74,7 +74,14 @@
         .key-yes { background: var(--success); color: #fff; }
         .key-no { background: var(--primary); color: #fff; }
         .key-cancel { background: transparent; color: var(--hint); font-weight: 600 !important; margin-bottom: 0 !important; }
-    </style>
+    
+        .tm-opt { display:flex; align-items:center; gap:8px; padding:8px 0; font-size:.95rem; cursor:pointer; }
+        .tm-row { display:flex; gap:8px; margin-top:6px; }
+        .tm-row input { flex:1; } .tm-row select { width:110px; }
+        .tm-note { font-size:.78rem; color:var(--hint); margin-top:6px; }
+        .q-time { display:flex; align-items:center; gap:6px; margin-top:10px; font-size:.85rem; color:var(--hint); }
+        .q-time input { width:70px; padding:6px; text-align:center; } .q-time select { width:90px; padding:6px; }
+</style>
 </head>
 <body>
 
@@ -101,7 +108,23 @@
                 <div class="form-group"><label>نام دبیر <b style="color:#d6453d">*</b></label><input type="text" id="head-teacher" class="form-control" required></div>
                 <div class="form-group"><label>تاریخ امتحان <b style="color:#d6453d">*</b></label><input type="text" id="head-date" class="form-control" required></div>
             </div>
-            <div class="form-group" style="width: 50%;"><label>مدت زمان (دقیقه)</label><input type="number" id="head-duration" class="form-control"></div>
+            <div class="form-group" style="width: 50%;" id="dur-group"><label>مدت زمان (دقیقه)</label><input type="number" id="head-duration" class="form-control"></div>
+        </div>
+
+        <div class="card" id="time-card" style="display:none;">
+            <div class="card-title">⏱ زمان آزمون آنلاین</div>
+            <label class="tm-opt"><input type="radio" name="tmode" value="total" onchange="tmChange()"> یک زمان کلی برای کل آزمون</label>
+            <label class="tm-opt"><input type="radio" name="tmode" value="perq" checked onchange="tmChange()"> زمان جداگانه برای هر سوال</label>
+            <div id="tm-total" style="display:none;margin-top:10px;">
+                <label style="font-size:.85rem;color:var(--hint);">زمان کل آزمون</label>
+                <div class="tm-row"><input type="number" id="tm-total-val" class="form-control" min="1" value="60" oninput="tmSyncDur()"><select id="tm-total-unit" class="form-control" onchange="tmSyncDur()"><option value="60">دقیقه</option><option value="1">ثانیه</option></select></div>
+                <div class="tm-note">با پایان زمان، آزمون خودکار ثبت می‌شود. دانش‌آموز می‌تواند بین سوال‌ها آزادانه جلو برود.</div>
+            </div>
+            <div id="tm-perq" style="margin-top:10px;">
+                <label style="font-size:.85rem;color:var(--hint);">زمان پیش‌فرض هر سوال (برای همه‌ی سوال‌ها)</label>
+                <div class="tm-row"><input type="number" id="tm-def-val" class="form-control" min="1" value="2" oninput="tmApplyDefault()"><select id="tm-def-unit" class="form-control" onchange="tmApplyDefault()"><option value="60">دقیقه</option><option value="1">ثانیه</option></select></div>
+                <div class="tm-note">زمان هر سوال را می‌توانید پایین‌تر روی خودِ همان سوال جداگانه تغییر دهید.</div>
+            </div>
         </div>
 
         <h3 style="margin-bottom: 16px; color: var(--text);">📚 ویرایش سوالات</h3>
@@ -226,13 +249,51 @@
                     <textarea class="q-text-input text-input" data-qid="${q.id}" rows="2">${q.question_text || ''}</textarea>
                     ${optionsHtml}
                     ${keyHtml}
+                    ${examData.exam_type === 'online' ? `<div class="q-time perq-only">⏱ زمان این سوال: <input type="number" min="1" class="form-control qt-val" data-qid="${q.id}" value="2" oninput="this.dataset.manual=1"><select class="form-control qt-unit" data-qid="${q.id}" onchange="this.dataset.manual=1"><option value="60">دقیقه</option><option value="1">ثانیه</option></select></div>` : ''}
                 `;
                 container.appendChild(div);
             });
 
+            if (examData.exam_type === 'online') { document.getElementById('time-card').style.display = 'block'; tmApplyDefault(); }
             document.getElementById('loading').style.display = 'none';
             document.getElementById('main-content').style.display = 'block';
             document.getElementById('bottom-bar').style.display = 'block';
+        }
+
+        // ⭐ تنظیم زمان آزمون آنلاین
+        function tmMode() { const r = document.querySelector('input[name="tmode"]:checked'); return r ? r.value : 'perq'; }
+        function tmChange() {
+            const total = tmMode() === 'total';
+            document.getElementById('tm-total').style.display = total ? 'block' : 'none';
+            document.getElementById('tm-perq').style.display = total ? 'none' : 'block';
+            document.querySelectorAll('.perq-only').forEach(e => e.style.display = total ? 'none' : 'flex');
+            document.getElementById('dur-group').style.display = total ? 'none' : '';
+            if (total) tmSyncDur();
+        }
+        function tmSec(valEl, unitEl) { return Math.round((parseFloat(valEl.value) || 0) * (parseInt(unitEl.value, 10) || 60)); }
+        function tmSyncDur() {
+            const sec = tmSec(document.getElementById('tm-total-val'), document.getElementById('tm-total-unit'));
+            if (sec > 0) document.getElementById('head-duration').value = Math.max(1, Math.round(sec / 60));
+        }
+        function tmApplyDefault() {
+            const v = document.getElementById('tm-def-val').value, u = document.getElementById('tm-def-unit').value;
+            document.querySelectorAll('.qt-val').forEach(inp => {
+                if (inp.dataset.manual) return;
+                inp.value = v;
+                inp.parentNode.querySelector('.qt-unit').value = u;
+            });
+        }
+        function tmCollect() {
+            if (!examData || examData.exam_type !== 'online') return null;
+            if (tmMode() === 'total') {
+                const sec = tmSec(document.getElementById('tm-total-val'), document.getElementById('tm-total-unit'));
+                return { mode: 'total', total_sec: sec, per_q: {} };
+            }
+            const per = {};
+            document.querySelectorAll('.qt-val').forEach(inp => {
+                per[inp.dataset.qid] = tmSec(inp, inp.parentNode.querySelector('.qt-unit'));
+            });
+            return { mode: 'perq', total_sec: 0, per_q: per };
         }
 
         // ⭐ بعد از زدن «تایید نهایی»، برای آزمون چاپی می‌پرسد پاسخنامه می‌خواهید یا نه
@@ -254,6 +315,15 @@
                     el.style.borderColor = '#d6453d';
                     return;
                 }
+            }
+            const timing = tmCollect();
+            if (timing) {
+                if (timing.mode === 'total' && timing.total_sec < 60) { alert('زمان کل آزمون باید حداقل ۱ دقیقه باشد.'); document.getElementById('tm-total-val').focus(); return; }
+                if (timing.mode === 'perq') {
+                    const bad = Object.values(timing.per_q).some(x => x < 5);
+                    if (bad) { alert('زمان هر سوال باید حداقل ۵ ثانیه باشد.'); return; }
+                }
+                if (timing.mode === 'total') document.getElementById('head-duration').value = Math.max(1, Math.round(timing.total_sec / 60));
             }
             const btn = document.getElementById('btn-confirm');
             const originalLabel = btn.innerHTML;
@@ -309,6 +379,7 @@
                     body: JSON.stringify({
                         code: examCode,
                         header: headerData,
+                        timing: timing,
                         questions: editedQuestions
                     })
                 });
