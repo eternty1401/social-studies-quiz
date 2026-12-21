@@ -148,11 +148,13 @@
   /* ===== قالب فضایی (th=space) — فقط آزمون آنلاین ===== */
   body.th-space { background: #0a0a2e url('space_bg.webp') center top / cover fixed no-repeat; color: #e8e8ff; }
   body.th-space::before { content:''; position: fixed; inset: 0; background: linear-gradient(180deg, rgba(8,8,40,.35) 0%, rgba(8,8,40,.72) 100%); z-index: -1; }
-  body.th-space .exam-header { background: rgba(20,18,70,.72); border: 1px solid rgba(139,120,255,.55); color: #e8e8ff; backdrop-filter: blur(4px); }
+  body.th-space .exam-header { display: none; } /* سربرگ در قالب فضایی نمایش داده نمی‌شود تا فضانورد دیده شود */
   body.th-space .header-row { color: #b8b8e8; }
   body.th-space .header-title { color: #fff; }
   body.th-space .student-name-line { border-bottom-color: rgba(184,184,232,.5); }
-  body.th-space .timer-box { background: rgba(40,30,110,.85); border: 1.5px solid #7c6cff; box-shadow: 0 0 14px rgba(124,108,255,.45); color: #fff; }
+  body.th-space .timer-box { background: rgba(40,30,110,.8); border: 1px solid #7c6cff; box-shadow: 0 0 10px rgba(124,108,255,.4); color: #fff; width: fit-content; margin: 0 0 0 auto; padding: 4px 14px; font-size: .8rem; font-weight: normal; border-radius: 999px; top: 8px; margin-bottom: 10px; }
+  body.th-space #exam-wrapper { padding-top: 8px; }
+  body.th-space #online-question-container { margin-top: 30vh; } /* جا برای دیده‌شدن فضانورد */
   body.th-space .timer-box.warning { background: rgba(185,28,28,.9); border-color: #f87171; }
   body.th-space .question-card { background: rgba(18,16,62,.82); border: 1px solid rgba(139,120,255,.45); color: #f1f0ff; backdrop-filter: blur(4px); }
   body.th-space .q-text span { color: #a99bff !important; }
