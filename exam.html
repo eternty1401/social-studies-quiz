@@ -144,6 +144,34 @@
     @page { margin: 8mm; size: A4; }
     .no-print { display: none !important; }
   }
+
+  /* ===== قالب فضایی (th=space) — فقط آزمون آنلاین ===== */
+  body.th-space { background: #0a0a2e url('space_bg.webp') center top / cover fixed no-repeat; color: #e8e8ff; }
+  body.th-space::before { content:''; position: fixed; inset: 0; background: linear-gradient(180deg, rgba(8,8,40,.35) 0%, rgba(8,8,40,.72) 100%); z-index: -1; }
+  body.th-space .exam-header { background: rgba(20,18,70,.72); border: 1px solid rgba(139,120,255,.55); color: #e8e8ff; backdrop-filter: blur(4px); }
+  body.th-space .header-row { color: #b8b8e8; }
+  body.th-space .header-title { color: #fff; }
+  body.th-space .student-name-line { border-bottom-color: rgba(184,184,232,.5); }
+  body.th-space .timer-box { background: rgba(40,30,110,.85); border: 1.5px solid #7c6cff; box-shadow: 0 0 14px rgba(124,108,255,.45); color: #fff; }
+  body.th-space .timer-box.warning { background: rgba(185,28,28,.9); border-color: #f87171; }
+  body.th-space .question-card { background: rgba(18,16,62,.82); border: 1px solid rgba(139,120,255,.45); color: #f1f0ff; backdrop-filter: blur(4px); }
+  body.th-space .q-text span { color: #a99bff !important; }
+  body.th-space .option-item { background: rgba(60,52,140,.45); border-color: rgba(139,120,255,.4); color: #fff; }
+  body.th-space .option-item:hover { background: rgba(80,70,180,.55); border-color: #a99bff; }
+  body.th-space .option-item.selected { background: rgba(105,85,255,.55); border-color: #b9aeff; box-shadow: 0 0 10px rgba(124,108,255,.5); }
+  body.th-space input[type="text"], body.th-space textarea { background: rgba(255,255,255,.95); }
+  body.th-space .btn-next, body.th-space .btn-submit { background: linear-gradient(90deg,#5b3df5,#7c5cff); color: #fff; box-shadow: 0 4px 14px rgba(91,61,245,.5); }
+  body.th-space .btn-submit { background: linear-gradient(90deg,#059669,#10b981); }
+  .qpal { display: none; }
+  body.th-space .qpal { display: block; background: rgba(18,16,62,.82); border: 1px solid rgba(139,120,255,.45); border-radius: 16px; padding: 14px; margin-top: 16px; pointer-events: none; }
+  .qpal-t { font-weight: bold; font-size: .9rem; margin-bottom: 10px; color: #fff; }
+  .qpal-g { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; }
+  .qpal-g i { font-style: normal; position: relative; text-align: center; padding: 7px 0; border-radius: 9px; background: rgba(80,72,170,.45); font-size: .8rem; color: #d6d3ff; }
+  .qpal-g i.ans { border: 1.5px solid #22c55e; color: #fff; }
+  .qpal-g i.ans::after { content:''; position:absolute; bottom:2px; left:50%; width:4px; height:4px; margin-left:-2px; border-radius:50%; background:#22c55e; }
+  .qpal-g i.cur { background: #6d4aff; border: 1.5px solid #c4b8ff; color: #fff; box-shadow: 0 0 10px rgba(124,108,255,.8); }
+  .qpal-l { display:flex; gap:14px; margin-top:10px; font-size:.72rem; color:#b8b8e8; }
+  .qpal-l b { display:inline-block; width:9px; height:9px; border-radius:50%; margin-left:4px; vertical-align:middle; }
 </style>
 </head>
 <body>
@@ -176,6 +204,7 @@
   <div class="exam-header" id="exam-header-online"></div>
   
   <div id="online-question-container"></div>
+  <div class="qpal" id="qpal"></div>
 </div>
 
 <!-- بخش PDF -->
@@ -207,6 +236,7 @@
     return '..........';
   }
   const examCode = urlParams.get('code');
+  if (urlParams.get('th') === 'space') document.body.classList.add('th-space'); // قالب فضایی (آزمایشی)
   const urlType = urlParams.get('type'); // ⭐ چک کردن نوع آزمون از URL
   const showAnswerKey = urlParams.get('key') !== '0'; // ⭐ key=0 یعنی بدون پاسخنامه
   
@@ -343,6 +373,7 @@
       startQuestionTimer();
     }
 
+    drawPalette();
     const container = document.getElementById('online-question-container');
     const q = onlineQuestions[currentIndex];
     
@@ -373,6 +404,19 @@
         }
       </div>
     `;
+  }
+
+  // پالت شماره‌ی سوال‌ها (قالب فضایی): فقط نمایشی، بدون پرش
+  function drawPalette() {
+    const el = document.getElementById('qpal');
+    if (!el || !document.body.classList.contains('th-space')) return;
+    el.innerHTML = '<div class="qpal-t">شماره سوالات</div><div class="qpal-g">' +
+      onlineQuestions.map((q, i) => {
+        const a = answers[q.id];
+        const done = a !== undefined && String(a).trim() !== '';
+        return `<i class="${i === currentIndex ? 'cur' : ''} ${done ? 'ans' : ''}">${i + 1}</i>`;
+      }).join('') +
+      '</div><div class="qpal-l"><span><b style="background:#22c55e"></b>پاسخ داده شده</span><span><b style="background:#6d4aff"></b>سوال فعلی</span><span><b style="background:#5048aa"></b>بی‌پاسخ</span></div>';
   }
 
   function fmtTime(t) {
@@ -434,6 +478,7 @@
 
   function saveAnswer(qId, value) {
     answers[qId] = value;
+    drawPalette();
     if(event && event.target.type === 'radio') {
       document.querySelectorAll('.option-item').forEach(el => el.classList.remove('selected'));
       event.target.closest('.option-item').classList.add('selected');
