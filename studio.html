@@ -1636,11 +1636,7 @@ function qFull(x){
   if(x.type==="vocab"){h+='<div class="qo">'+x.words.map(function(w,j){return'<div>'+faN(j+1)+'. <b>'+(window.richMath?richMath(w):esc(w))+'</b>: …</div>'}).join("")+'</div>'}
   if(x.type==="mcq"){var L=["الف","ب","ج","د"];(x.options||[]).forEach(function(o,k){if(o)h+='<div class="qo"><b>'+L[k]+')</b> '+(window.richMath?richMath(o):esc(o))+'</div>'})}
   return h+'</div>'}
-function pdfqEd(x,i){
-  if(!x.pdfq)return"";
-  return '<div class="keyed"><label>نمایش سؤال به دانش‌آموز</label><select data-i="'+i+'" data-k="show"><option value="text"'+(x.show==="text"?" selected":"")+'>متن بزرگ و تمیز (پیشنهادی)</option><option value="img"'+(x.show==="img"?" selected":"")+'>تصویر برش‌خورده</option></select>'
-   +'<textarea data-i="'+i+'" data-k="ptxt" placeholder="متنِ سؤال؛ اگر خوانده نشد یا اشتباه بود اینجا درست کنید" style="min-height:90px;margin-top:6px">'+esc(x.ptxt)+'</textarea>'
-   +'<div class="sub" style="margin:4px 0 0">متن از خودِ PDF خوانده شده؛ اگر فرمول یا شکل دارد، «تصویر برش‌خورده» را انتخاب کنید.</div></div>'}
+function pdfqEd(x,i){return""}
 function keyEd(x,i){
   if(x.type==="match"){var h='<div class="keyed"><label>پاسخ صحیح هر مورد (اختیاری؛ یا همه یا هیچ‌کدام)</label>';
     x.left.forEach(function(l,j){if(!l.trim())return;h+='<div class="kr"><span>'+faN(j+1)+'. '+esc(plain(l)).slice(0,50)+'</span><select data-i="'+i+'" data-j="'+j+'" data-k="mk"><option value="-1">— بدون کلید —</option>'+x.right.map(function(r,k){return r.trim()?'<option value="'+k+'"'+(x.mkey[j]===k?" selected":"")+'>'+LT[k]+') '+esc(plain(r)).slice(0,40)+'</option>':""}).join("")+'</select></div>'});
@@ -1676,7 +1672,7 @@ async function open(){
   if(!initData())return alert("آزمون آنلاین فقط از داخل ربات تلگرام سوالینو ساخته می‌شود.\nربات را باز کنید و از مینی‌اپ وارد «آزمون دستی» شوید.");
   var c=collect(S);
   if(c.bad.length)return alert("این سؤال‌ها در آزمون آنلاین پشتیبانی نمی‌شوند: "+c.bad.join("، ")+"\nآن‌ها را به «تشریحی» تغییر دهید یا حذف کنید.");
-  ITEMS=c.items.map(function(x){x.sec=DEF_SEC[x.type]||60;x.photo="none";x.key=x.type==="blank"||x.type==="essay"?"":x.answer;if(x.pdfq)x.show=x.ptxt?"text":"img";if(x.type==="match")x.mkey=x.left.map(function(){return -1});if(x.type==="table")x.tkey={};if(x.type==="vocab")x.vkey=x.words.map(function(){return ""});return x});
+  ITEMS=c.items.map(function(x){x.sec=DEF_SEC[x.type]||60;x.photo="none";x.key=x.type==="blank"||x.type==="essay"?"":x.answer;if(x.pdfq)x.show="img";if(x.type==="match")x.mkey=x.left.map(function(){return -1});if(x.type==="table")x.tkey={};if(x.type==="vocab")x.vkey=x.words.map(function(){return ""});return x});
   box('<p class="sub">در حال بارگذاری…</p>');
   var j=await api("profile_get",{});
   if(!j.ok){box('<h3>خطا</h3><p class="sub">'+esc(j.message||"")+'</p><div class="acts"><button class="btn ghost" id="olX">بستن</button></div>');$("#olX").onclick=close;return}
@@ -1781,15 +1777,15 @@ async function publish(){
   if(BUSY)return;err("");
   var schools=Object.keys(SCH).filter(function(s){return SCH[s]}),grades=Object.keys(GR).filter(function(g){return GR[g]}).map(Number),book=$("#olBook").value.trim();
   if(!book)return err("نام کتاب/درس را بنویسید.");if(!schools.length)return err("حداقل یک مدرسه انتخاب کنید.");if(!grades.length)return err("حداقل یک پایه انتخاب کنید.");
-  for(var i=0;i<ITEMS.length;i++){var x=ITEMS[i];if(x.pdfq&&x.show==="text"&&!String(x.ptxt).trim())return err("متن سؤال "+faN(i+1)+" را بنویسید یا نمایش را روی «تصویر» بگذارید.");if(!String(x.text).trim()&&!x.images.length&&x.type!=="match"&&x.type!=="table"&&x.type!=="vocab")return err("سؤال "+faN(i+1)+" متن یا تصویر ندارد.")}
+  for(var i=0;i<ITEMS.length;i++){var x=ITEMS[i];if(!String(x.text).trim()&&!x.images.length&&x.type!=="match"&&x.type!=="table"&&x.type!=="vocab")return err("سؤال "+faN(i+1)+" متن یا تصویر ندارد.")}
   var c=cost();if(P.credits<c.n)return err("اعتبار کافی نیست. در مینی‌اپ بخش «اعتبار» را شارژ کنید.");
   BUSY=true;var go=$("#olGo");go.disabled=true;
   var qs=[];
   try{
     for(var k=0;k<ITEMS.length;k++){
       var it=ITEMS[k],urls=[];
-      for(var m=0;m<(it.pdfq&&it.show==="text"?0:Math.min(it.images.length,6));m++){go.textContent="آپلود تصویر "+faN(k+1)+"…";if(/^https?:/.test(it.images[m])){urls.push(it.images[m]);continue}var b=await toBlob(it.images[m]);if(!b)continue;var r=await api("img_up",{},b);if(!r.ok)throw new Error(r.message||"آپلود تصویر ناموفق بود");urls.push(r.url)}
-      var qo={type:it.type,text:(it.pdfq&&it.show==="text"?it.ptxt:it.text),options:it.options,answer:it.key,images:urls,score:it.score,sec:it.sec,photo:it.photo};if(it.type==="match"){qo.left=it.left;qo.right=it.right;qo.key=it.mkey}else if(it.type==="table"){qo.cells=it.cells;qo.key=it.tkey}else if(it.type==="vocab"){qo.words=it.words;qo.key=it.vkey}qs.push(qo);
+      for(var m=0;m<Math.min(it.images.length,6);m++){go.textContent="آپلود تصویر "+faN(k+1)+"…";if(/^https?:/.test(it.images[m])){urls.push(it.images[m]);continue}var b=await toBlob(it.images[m]);if(!b)continue;var r=await api("img_up",{},b);if(!r.ok)throw new Error(r.message||"آپلود تصویر ناموفق بود");urls.push(r.url)}
+      var qo={type:it.type,text:it.text,options:it.options,answer:it.key,images:urls,score:it.score,sec:it.sec,photo:it.photo};if(it.type==="match"){qo.left=it.left;qo.right=it.right;qo.key=it.mkey}else if(it.type==="table"){qo.cells=it.cells;qo.key=it.tkey}else if(it.type==="vocab"){qo.words=it.words;qo.key=it.vkey}qs.push(qo);
     }
     go.textContent="در حال انتشار…";
     var j=await api("publish",{title:$("#olTitle").value,book:book,schools:schools,grades:grades,mode:MODE,total_min:MODE==="total"?parseInt($("#olTotalMin").value||"0"):0,questions:qs,save_bank:$("#olSaveBank")&&!$("#olSaveBank").checked?0:1});
