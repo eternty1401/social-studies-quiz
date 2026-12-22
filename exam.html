@@ -243,6 +243,8 @@
   const showAnswerKey = urlParams.get('key') !== '0'; // ⭐ key=0 یعنی بدون پاسخنامه
   
   let examData = null;
+  let SCORE_OV = {}; // بارم‌های دستی معلم: {id سوال: نمره}
+  const ovOf = q => { const v = q && q.id != null ? parseFloat(SCORE_OV[String(q.id)]) : NaN; return isFinite(v) && v > 0 ? v : null; };
   let questionsData = []; 
   let onlineQuestions = []; 
   
@@ -319,6 +321,11 @@
         document.getElementById('name-overlay').style.display = 'flex';
       } else {
         questionsData = data.questions;
+        try {
+          const sr = await fetch(`${API_BASE}/exam_time.php?code=${encodeURIComponent(examCode)}`);
+          const sd = await sr.json();
+          if (sd && sd.scores && typeof sd.scores === 'object') SCORE_OV = sd.scores;
+        } catch (err) {}
         document.getElementById('loading').style.display = 'none';
         renderPDFLayout();
       }
@@ -633,6 +640,7 @@
           { kind: 'sh', q: esQ[2 * k], sc: S[3] },
           { kind: 'lg', q: esQ[2 * k + 1], sc: S[4] }
         ].filter(x => x.q);
+        slots.forEach(x => { const o = ovOf(x.q); if (o !== null) x.sc = o; });
         if (!slots.length) continue;
         const total = Math.round(slots.reduce((a, x) => a + x.sc, 0) * 100) / 100;
 
@@ -724,6 +732,15 @@
         }
       }
 
+      // ⭐ بارم دستی: جمع بخش = مجموع نمره‌ی سؤال‌ها (دستی یا سهمِ خودکار)
+      const secScore = (list, auto) => {
+        if (!list.some(q => ovOf(q) !== null)) return auto;
+        const share = auto / (list.length || 1);
+        return Math.round(list.reduce((a, q) => a + (ovOf(q) !== null ? ovOf(q) : share), 0) * 100) / 100;
+      };
+      tfScore = secScore(tfQ, tfScore); testiScore = secScore(testiQ, testiScore); jkScore = secScore(jakhaliQ, jkScore); shortScore = secScore(shortAnswerQ, shortScore);
+      const mk = q => (ovOf(q) !== null ? ` <span class="sc">(${fa1(ovOf(q))} نمره)</span>` : '');
+
       let qCounter = 1; 
       let answerKeyHTML = '';
       
@@ -744,7 +761,7 @@
         tfQ.forEach(q => {
           const a = Array.isArray(q.answer) ? q.answer[0] : q.answer;
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${a === 0 ? 'صحیح' : 'غلط'}</td></tr>`;
-          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span><span class="tf-paren">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</span></div></div>`;
+          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}${mk(q)}</span><span class="tf-paren">( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; )</span></div></div>`;
         });
         page1HTML += sectionRow('الف) عبارات صحیح و غلط را مشخص کنید.', tfScore, items);
       }
@@ -755,7 +772,7 @@
           const ci = Array.isArray(q.answer) ? q.answer[0] : q.answer;
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${q.options[ci] || 'نامشخص'}</td></tr>`;
           const opts = q.options.map((opt, j) => `<div class="mc-option"><span class="mc-box"></span><span>${['الف', 'ب', 'ج', 'د'][j]}) ${opt}</span></div>`).join('');
-          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div><div class="mc-options c${mcCols(q.options)}">${opts}</div></div>`;
+          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}${mk(q)}</span></div><div class="mc-options c${mcCols(q.options)}">${opts}</div></div>`;
         });
         page1HTML += sectionRow('ب) گزینه صحیح را انتخاب کنید.', testiScore, items);
       }
@@ -765,7 +782,7 @@
         jakhaliQ.forEach(q => {
           const a = Array.isArray(q.answer) ? q.answer.join(' / ') : q.answer;
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${a}</td></tr>`;
-          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></div>`;
+          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}${mk(q)}</span></div></div>`;
         });
         page1HTML += sectionRow('پ) عبارات زیر را با کلمات مناسب پر کنید.', jkScore, items);
       }
@@ -781,7 +798,7 @@
           const first = Array.isArray(q.answer) ? q.answer[0] : q.answer;
           const key = s(q.question_key) || s(first) || 'پاسخ بررسی شود.';
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${key}</td></tr>`;
-          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></div>`;
+          items += `<div class="q-item"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}${mk(q)}</span></div></div>`;
         });
         items += `<div class="section-gap"></div>`;
         page2HTML += sectionRow('ت) به سوالات زیر پاسخ کوتاه دهید.', shortScore, items);
@@ -794,7 +811,7 @@
           const first = Array.isArray(q.answer) ? q.answer[0] : q.answer;
           const key = s(q.question_key) || s(first) || 'پاسخ بررسی شود.';
           answerKeyHTML += `<tr><td>${qCounter}</td><td>${key}</td></tr>`;
-          const sc = longUnits[i] / 2 || 1;
+          const sc = ovOf(q) !== null ? ovOf(q) : (longUnits[i] / 2 || 1);
           page2HTML += `<tr class="keep"><td class="content-col" style="min-height:${sc * 34 + 14}px; height:${sc * 34 + 14}px;"><div class="q-line"><span class="q-t"><b>${toFa(qCounter++)}-</b> ${q.question_text}</span></div></td><td class="score-col">${fa1(sc)}</td></tr>`;
         });
       }
