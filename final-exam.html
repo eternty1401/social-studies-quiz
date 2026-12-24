@@ -103,6 +103,7 @@ textarea.field{min-height:150px;resize:vertical}
 </div></div>
 
 <script src="exam-guard.js"></script>
+<script src="qdedupe.js"></script>
 <script src="questions-grade7.js"></script>
 <script src="questions-grade8.js"></script>
 <script src="questions-grade9.js"></script>
@@ -216,9 +217,12 @@ function buildExam() {
     essay: pool('essay').filter(function (x) { return x.key && x.key.length > 60; })
   };
   if (pools.essay.length < 7) pools.essay = pool('essay').filter(function (x) { return x.key; }).sort(function (a, b) { return b.key.length - a.key.length; }).slice(0, 40);
-  var list = [], used = {};
+  var list = [], used = {}, chosen = [];
   COUNTS.forEach(function (c) {
-    var picked = shuffle(pools[c[0]].filter(function (x) { return !used[x.q]; })).slice(0, c[1]);
+    var avail = shuffle(pools[c[0]].filter(function (x) { return !used[x.q]; }));
+    var picked = qPickDistinct(avail, c[1], chosen);                       // بدون سؤال مشابه به سؤال‌های قبلی
+    if (picked.length < c[1]) picked = picked.concat(avail.filter(function (x) { return picked.indexOf(x) < 0; })).slice(0, c[1]);
+    picked.forEach(function (x) { chosen.push(x); });
     picked.forEach(function (x) {
       used[x.q] = 1;
       var it = { type: c[0], q: x.q, lesson: x.lesson, mark: MARKS[c[0]], time: TIMES[c[0]], ans: null, got: 0 };

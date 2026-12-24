@@ -261,7 +261,7 @@
 
             <!-- تصحیح تشریحی -->
             <div id="essaySection" style="display: none;">
-                <h3 style="color: white; margin-bottom: 15px; text-align: center;">پاسخ‌های در انتظار تصحیح</h3>
+                <h3 style="color:#334155; margin-bottom: 15px; text-align: center;">پاسخ‌های در انتظار تصحیح</h3>
                 <div id="essayBox"></div>
             </div>
 
@@ -325,7 +325,7 @@
                     </div>
                     <button class="btn-generate" onclick="sendAnnouncement()">🚀 ارسال اطلاعیه</button>
                 </div>
-                <h3 style="color: white; margin-bottom: 15px;">آخرین اطلاعیه‌ها</h3>
+                <h3 style="color:#334155; margin-bottom: 15px;">آخرین اطلاعیه‌ها</h3>
                 <div id="recent-announcements"></div>
             </div>
 
@@ -416,6 +416,7 @@
 
     <div id="pdf-container" style="display: none;"></div>
 
+    <script src="qdedupe.js"></script>
     <script src="questions-grade7.js"></script>
     <script src="questions-grade8.js"></script>
     <script src="questions-grade9.js"></script>
@@ -576,11 +577,11 @@
         }
 
         async function loadAnnouncements() {
-            const box = document.getElementById('recent-announcements'); box.innerHTML = '<p style="color: white; text-align: center;">در حال دریافت...</p>';
+            const box = document.getElementById('recent-announcements'); box.innerHTML = '<p style="color:#334155; text-align: center;">در حال دریافت...</p>';
             try {
                 const res = await fetch('https://api.motadars.ir/get_announcements.php'); const data = await res.json();
                 if(data.status === 'success') {
-                    if(data.data.length === 0) { box.innerHTML = '<p style="color: white; text-align: center;">هیچ اطلاعیه‌ای نیست.</p>'; return; }
+                    if(data.data.length === 0) { box.innerHTML = '<p style="color:#334155; text-align: center;">هیچ اطلاعیه‌ای نیست.</p>'; return; }
                     box.innerHTML = '';
                     data.data.forEach(ann => {
                         let gradeLabel = ann.target_grade === 'all' ? 'همه' : `پایه ${ann.target_grade}`;
@@ -686,9 +687,9 @@
         function renderAccounts() {
             document.getElementById('totalAccountsCount').innerText = allData.students ? allData.students.length : 0;
             const box = document.getElementById('accountsBox'), query = document.getElementById('searchAccountInput').value.trim().toLowerCase(); box.innerHTML = '';
-            if (!allData.students || allData.students.length === 0) { box.innerHTML = '<p style="color:white; text-align:center;">اکانتی نیست.</p>'; return; }
+            if (!allData.students || allData.students.length === 0) { box.innerHTML = '<p style="color:#334155; text-align:center;">اکانتی نیست.</p>'; return; }
             const filtered = allData.students.filter(s => s.full_name.toLowerCase().includes(query) || (s.username && s.username.toLowerCase().includes(query)));
-            if (filtered.length === 0) { box.innerHTML = '<p style="color:white; text-align:center;">یافت نشد.</p>'; return; }
+            if (filtered.length === 0) { box.innerHTML = '<p style="color:#334155; text-align:center;">یافت نشد.</p>'; return; }
             filtered.forEach(s => {
                 const isRegistered = (s.username && s.username !== 'null' && s.username.trim() !== '');
                 let usernameDisplay = isRegistered ? s.username : '<span style="color:#ef4444; font-weight:bold; font-size:0.85rem;">ثبت‌نام نکرده</span>';
@@ -719,7 +720,7 @@
         }
 
         async function renderAttendance() {
-            const box = document.getElementById('attendanceBox'); box.innerHTML = '<p style="color:white; text-align:center;">در حال دریافت...</p>';
+            const box = document.getElementById('attendanceBox'); box.innerHTML = '<p style="color:#334155; text-align:center;">در حال دریافت...</p>';
             try { const res = await fetch('https://api.motadars.ir/get_attendance.php', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({}) }); const data = await res.json(); if (data.status === 'success') todayAttendance = data.data; } catch (e) {}
             box.innerHTML = ''; if (typeof schoolData === 'undefined') return;
             for (const schoolKey in schoolData) {
@@ -780,10 +781,10 @@
             const order = ['7', '8', '9', '?'].filter(g => g !== '?' || groups['?'].length);
             if (!essayTab || order.indexOf(essayTab) < 0) essayTab = order.find(g => groups[g].length) || '7';
             const total = ['7', '8', '9', '?'].reduce((a, g) => a + groups[g].length, 0);
-            let h = `<div style="color:white;text-align:center;font-weight:bold;margin-bottom:10px">مجموع برگه‌های در انتظار تصحیح: ${fa(total)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">`;
+            let h = `<div style="color:#334155;text-align:center;font-weight:bold;margin-bottom:10px">مجموع برگه‌های در انتظار تصحیح: ${fa(total)}</div><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">`;
             order.forEach(g => { h += `<button type="button" onclick="essayTab='${g}';showEssayTab()" data-et="${g}" style="flex:1;min-width:90px;padding:12px 8px;border:0;border-radius:12px;font-family:inherit;font-weight:900;cursor:pointer;background:${g === essayTab ? '#fff' : 'rgba(255,255,255,.25)'};color:${g === essayTab ? '#4338ca' : '#fff'}">${names[g]}<br><span style="font-size:1.2rem">${fa(groups[g].length)}</span> برگه</button>`; });
             h += '</div>';
-            order.forEach(g => { h += `<div class="et-pane" data-ep="${g}">` + (groups[g].length ? groups[g].join('') : `<p style="color:white;text-align:center">برگه‌ای برای ${names[g]} در انتظار تصحیح نیست. ✅</p>`) + '</div>'; });
+            order.forEach(g => { h += `<div class="et-pane" data-ep="${g}">` + (groups[g].length ? groups[g].join('') : `<p style="color:#334155;text-align:center">برگه‌ای برای ${names[g]} در انتظار تصحیح نیست. ✅</p>`) + '</div>'; });
             box.innerHTML = h; showEssayTab();
         }
         // جابه‌جایی بین پایه‌ها فقط نمایش را عوض می‌کند (نمره‌های انتخاب‌شده از بین نمی‌روند)
@@ -793,11 +794,11 @@
         }
 
         async function renderEssays() {
-            const box = document.getElementById('essayBox'); box.innerHTML = '<p style="color:white; text-align:center;">در حال دریافت...</p>'; manualScores = {};
+            const box = document.getElementById('essayBox'); box.innerHTML = '<p style="color:#334155; text-align:center;">در حال دریافت...</p>'; manualScores = {};
             try {
                 const res = await fetch('https://api.motadars.ir/get_essay_submissions.php'); const result = await res.json();
                 if(result.status === 'success') {
-                    if(result.data.length === 0) { box.innerHTML = '<p style="color:white; text-align:center;">پاسخی نیست.</p>'; return; }
+                    if(result.data.length === 0) { box.innerHTML = '<p style="color:#334155; text-align:center;">پاسخی نیست.</p>'; return; }
                     box.innerHTML = ''; const groups = { '7': [], '8': [], '9': [], '?': [] };
                     result.data.forEach(sub => {
                         const answers = JSON.parse(sub.answers_data); let questionsHtml = ''; manualScores[sub.id] = {};
@@ -945,18 +946,22 @@
             let selectedQuestions = [];
             let currentScore = 0;
 
+            // انتخاب بدون سؤال مشابه/تکراری (qdedupe.js)؛ اگر بازه کوچک بود و نمره کم آمد، در مرحلهٔ آخر شل می‌شود
+            function tryAdd(q, strict) {
+                let qScore = (q.type === 'essay') ? 2 : 0.5;
+                if (currentScore + qScore > 20) return false;
+                if (strict && selectedQuestions.some(s => qSimilar(s, q))) return false;
+                selectedQuestions.push({ ...q, score: qScore });
+                currentScore += qScore;
+                return true;
+            }
             function addQ(type, maxCount) {
                 let pool = filteredQuestions.filter(q => q.type === type);
                 pool.sort(() => Math.random() - 0.5);
                 let count = 0;
                 for (let q of pool) {
                     if (count >= maxCount) break;
-                    let qScore = (q.type === 'essay') ? 2 : 0.5;
-                    if (currentScore + qScore <= 20) {
-                        selectedQuestions.push({ ...q, score: qScore });
-                        currentScore += qScore;
-                        count++;
-                    }
+                    if (tryAdd(q, true)) count++;
                 }
             }
 
@@ -965,16 +970,13 @@
             addQ('jakhali', 4);
             addQ('essay', 10); 
 
-            if (currentScore < 20) {
-                let remainingPool = filteredQuestions.filter(q => !selectedQuestions.includes(q));
+            for (const strict of [true, false]) {
+                if (currentScore >= 20) break;
+                let remainingPool = filteredQuestions.filter(q => !selectedQuestions.some(s => s.q === q.q));
                 remainingPool.sort(() => Math.random() - 0.5);
                 for (let q of remainingPool) {
                     if (currentScore >= 20) break;
-                    let qScore = (q.type === 'essay') ? 2 : 0.5;
-                    if (currentScore + qScore <= 20) {
-                        selectedQuestions.push({ ...q, score: qScore });
-                        currentScore += qScore;
-                    }
+                    tryAdd(q, strict);
                 }
             }
 

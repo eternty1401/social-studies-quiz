@@ -91,6 +91,7 @@
 
 <script src="telegram.js"></script>
 <script src="exam-guard.js"></script>
+<script src="qdedupe.js"></script>
 
 <script>
     let currentQuestions = [];
@@ -203,7 +204,10 @@
             }
 
             let filtered = bank.filter(q => q.lesson >= fromLesson && q.lesson <= toLesson);
-            currentQuestions = filtered.sort(() => Math.random() - 0.5).slice(0, 20);
+            filtered.sort(() => Math.random() - 0.5);
+            currentQuestions = qPickDistinct(filtered, 20, []);           // بدون سؤال مشابه
+            if (currentQuestions.length < 20)                              // بازه کوچک: با باقی‌مانده تکمیل شود
+                currentQuestions = currentQuestions.concat(filtered.filter(q => currentQuestions.indexOf(q) < 0)).slice(0, 20);
             
             if (currentQuestions.length === 0) {
                 loadingEl.innerText = `سوالی برای دروس ${fromLesson} تا ${toLesson} یافت نشد.`;
