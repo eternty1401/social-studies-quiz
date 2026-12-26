@@ -438,22 +438,24 @@ let RV=null;
 async function openReview(id){
   sheet(skel(2));const j=await api('review_get',{result_id:id});
   if(!j.ok){closeSheet();return toast(j.message,'err')}
-  RV={id,auto:j.auto_score,pending:j.status==='pending_review',sc:{},q:j.questions};
+  RV={id,auto:j.auto_score,pending:j.status==='pending_review',sc:{},q:j.questions,manual:false};
   const body=j.questions.length?j.questions.map((q,i)=>`<div class="q-block"><div class="muted">سؤال ${fa(i+1)} · ${q.type==='essay'?'تشریحی':'جاخالی'}</div><div class="qt">${esc(q.text)}</div>
     <div class="muted">پاسخ دانش‌آموز</div><div class="ans ${q.answer?'':'empty'}">${q.answer?esc(q.answer):'پاسخی داده نشده است.'}</div>
     ${q.key?`<details class="key"><summary>👁 پاسخ صحیح (کلید)</summary><div>${esc(q.key)}</div></details>`:''}
     <div class="muted" style="margin-bottom:6px">نمره‌ی این سؤال</div>
     <div class="chips" data-q="${esc(q.id)}">${MARKS.map(m=>`<button data-v="${m}" onclick="setMark('${esc(q.id)}',${m},this)">${mk(m)}</button>`).join('')}</div></div>`).join(''):'<div class="empty">این برگه سؤال تشریحی ندارد.</div>';
-  sheet(`<h3>تصحیح برگه‌ی ${esc(j.student)}</h3><div class="muted" style="margin-bottom:12px">${esc(j.subject||'')} · نمره‌ی بخش تستی: ${fa(j.auto_score)}</div>${body}
-    <div class="totalbar"><div class="grow"><div class="muted">نمره‌ی نهایی از ۲۰</div><div class="sc" id="rvTotal">${fa(j.auto_score)}</div></div><button class="btn" style="width:auto;min-width:140px" id="rvSave" onclick="saveReview()">ثبت نمره</button></div>`);
+  sheet(`<h3>تصحیح برگه‌ی ${esc(j.student)}</h3><div class="muted" style="margin-bottom:12px">${esc(j.subject||'')} · راهنما: بخش تستی طبق کلید ${fa(j.auto_score)} نمره (خودکار اعمال نمی‌شود)</div>${body}
+    <div class="totalbar"><div class="grow"><div class="muted">نمره‌ی نهایی از ۲۰ (قابل ویرایش)</div><input id="rvTotal" type="text" inputmode="decimal" placeholder="—" value="${j.status==='pending_review'?'':fa(j.auto_score)}" oninput="RV.manual=true" style="font-size:1.5rem;font-weight:bold;width:120px;text-align:center;border:1.5px solid var(--line,#dbe2ea);border-radius:12px;padding:6px"></div><button class="btn" style="width:auto;min-width:140px" id="rvSave" onclick="saveReview()">ثبت نمره</button></div>`);
 }
 function setMark(q,v,btn){RV.sc[q]=v;btn.parentNode.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b===btn));haptic();
-  const sum=Object.values(RV.sc).reduce((a,b)=>a+b,0);$('#rvTotal').textContent=fa(Math.min(20,Math.round((RV.auto+sum)*100)/100))}
+  if(RV.manual)return; // اگر معلم نمره را دستی نوشته، جمع خودکار روی آن نمی‌نشیند
+  const sum=Object.values(RV.sc).reduce((a,b)=>a+b,0);$('#rvTotal').value=fa(Math.min(20,Math.round((RV.auto+sum)*100)/100))}
+function rvNum(s){return parseFloat(String(s||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[٫,،\/]/g,'.').trim())}
 async function saveReview(){
-  const missing=RV.q.filter(q=>RV.sc[q.id]===undefined).length;
-  if(missing&&!confirm(missing+' سؤال نمره ندارد و صفر حساب می‌شود. ثبت شود؟'))return;
+  const fin=rvNum($('#rvTotal').value);
+  if(!isFinite(fin)||fin<0||fin>20)return toast('نمره‌ی نهایی را (بین ۰ تا ۲۰) وارد کنید','err');
   const b=$('#rvSave');b.disabled=true;
-  const j=await api('review_save',{result_id:RV.id,scores:RV.sc,base:RV.auto});
+  const j=await api('review_save',{result_id:RV.id,scores:RV.sc,base:RV.auto,final:fin});
   if(j.ok){haptic('ok');toast('نمره ثبت شد: '+fa(j.final),'ok');closeSheet();loadResults();loadMe()}else{toast(j.message,'err');b.disabled=false}
 }
 

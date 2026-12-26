@@ -219,10 +219,10 @@
 
 <!-- نتیجه آزمون آنلاین -->
 <div class="result-box container" id="result-box">
-  <h2>نتیجه آزمون</h2>
-  <div class="score-circle" id="score-display">0</div>
-  <p>از ۲۰ نمره</p>
-  <p id="result-detail" style="color:#64748b; margin-top:10px;"></p>
+  <h2>آزمون شما ثبت شد</h2>
+  <div class="score-circle" id="score-display" style="font-size:3rem;">✓</div>
+  <p style="font-weight:bold;">پاسخ‌های شما برای تصحیح به دبیر ارسال شد.</p>
+  <p id="result-detail" style="color:#64748b; margin-top:10px;">نمره‌ی شما را دبیر پس از تصحیح اعلام می‌کند.</p>
 </div>
 
 <script>
@@ -528,15 +528,7 @@
       if (data.ok) {
         document.getElementById('exam-wrapper').style.display = 'none';
         document.getElementById('result-box').style.display = 'block';
-        document.getElementById('score-display').textContent = data.score;
-        
-        if (data.status === 'pending_review') {
-            document.getElementById('score-display').style.borderColor = '#f59e0b';
-            document.getElementById('score-display').style.color = '#f59e0b';
-            document.getElementById('result-detail').innerHTML = `پاسخ صحیح تستی: ${data.correct_count} از ${data.total_questions}<br><br><b style="color:#dc2626">⚠️ این آزمون شامل سوالات تشریحی است و نیاز به تصحیح دستی توسط معلم دارد.</b>`;
-        } else {
-            document.getElementById('result-detail').textContent = `تعداد پاسخ صحیح: ${data.correct_count} از ${data.total_questions}`;
-        }
+        // نمره به دانش‌آموز نشان داده نمی‌شود؛ دبیر تصحیح و اعلام می‌کند
       } else { 
         alert('خطای سرور: ' + (data.message || 'ناشناخته')); 
         isSubmitted = false;
