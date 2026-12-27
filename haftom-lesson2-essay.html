@@ -109,7 +109,7 @@
                     for (let i = 0; i < 10; i++) {
                         scoreStr = scoreStr.replace(persianNumbers[i], i);
                     }
-                    finalScore = parseInt(scoreStr);
+                    finalScore = Math.max(0, Math.min(20, parseInt(scoreStr) || 0));
                     aiText = aiText.replace(/\[نمره:.*?\]/g, ''); // حذف تگ نمره از متن نمایشی
                 }
 
@@ -124,7 +124,7 @@
                 }
 
                 // 👇 ذخیره نمره در دیتابیس با استفاده از تابع telegram.js
-                if (typeof submitScoreToTelegram === "function") {
+                if (scoreMatch && typeof submitScoreToTelegram === "function") {
                     submitScoreToTelegram(finalScore, 0, "tashrihi");
                 } else {
                     console.error("تابع ذخیره نمره پیدا نشد. فایل telegram.js را بررسی کنید.");

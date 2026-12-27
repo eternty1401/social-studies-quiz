@@ -242,7 +242,7 @@ var Q = [], idx = 0, timer = null, left = 0, startedAt = 0, finished = false, vi
 
 function start() {
   Q = buildExam();
-  if (Q.length < 12) { $('startMsg').innerHTML = '<div class="notice">بانک سؤال این بخش کافی نیست.</div>'; return; }
+  if (Q.length < 23) { $('startMsg').innerHTML = '<div class="notice">بانک سؤال این بخش کافی نیست.</div>'; return; }
   $('startBtn').disabled = true;
   examGuard('final-' + GRADE + '-' + TERM, student, function (ok, msg) {
     if (!ok) { $('startMsg').innerHTML = '<div class="notice">⛔ ' + String(msg).replace(/</g, '&lt;') + '</div>'; return; }

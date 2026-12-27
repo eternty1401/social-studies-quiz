@@ -803,10 +803,10 @@
                     result.data.forEach(sub => {
                         const answers = JSON.parse(sub.answers_data); let questionsHtml = ''; manualScores[sub.id] = {};
                         answers.forEach((item, index) => {
-                            let buttonsHtml = `<div class="score-buttons-container" id="score-btns-${sub.id}-${index}"><span class="score-label">نمره:</span><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 0, this)">۰</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 0.5, this)">۰.۵</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 1, this)">۱</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 1.5, this)">۱.۵</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 2, this)">۲</button></div>`;
+                            let buttonsHtml = String(item.question).includes('هشدار سیستم') ? '' : `<div class="score-buttons-container" id="score-btns-${sub.id}-${index}"><span class="score-label">نمره:</span><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 0, this)">۰</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 0.5, this)">۰.۵</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 1, this)">۱</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 1.5, this)">۱.۵</button><button type="button" class="btn-score" onclick="setScore(${sub.id}, ${index}, 2, this)">۲</button></div>`;
                             questionsHtml += `<div class="q-item"><div class="q-text">${index+1}. ${item.question}</div><div class="a-text">پاسخ: ${item.answer || '[بدون پاسخ]'}</div><span class="key-text">کلید: ${item.correct}</span>${buttonsHtml}</div>`;
                         });
-                        groups[subGrade(sub)].push(`<div class="submission-card" id="sub-${sub.id}"><div class="sub-header"><h3>👤 ${sub.student_name}</h3><span>${sub.exam_name}</span></div><div style="font-size:0.85rem; color:#64748b; margin-bottom:15px;">${sub.school_name} | ${sub.submitted_at}</div>${questionsHtml}<div class="grading-box"><div class="total-score-display">نمره: <span id="total-score-${sub.id}">0</span> / 20</div><button class="btn-submit-grade" onclick="submitEssayGrade(${sub.id}, '${sub.student_name}', '${sub.school_name}', '${sub.exam_name}', ${answers.length})">ثبت نمره</button></div></div>`);
+                        groups[subGrade(sub)].push(`<div class="submission-card" id="sub-${sub.id}" data-qcount="${answers.filter(a => !String(a.question).includes('هشدار سیستم')).length}"><div class="sub-header"><h3>👤 ${sub.student_name}</h3><span>${sub.exam_name}</span></div><div style="font-size:0.85rem; color:#64748b; margin-bottom:15px;">${sub.school_name} | ${sub.submitted_at}</div>${questionsHtml}<div class="grading-box"><div class="total-score-display">نمره: <span id="total-score-${sub.id}">0</span> / 20</div><button class="btn-submit-grade" onclick="submitEssayGrade(${sub.id}, '${sub.student_name}', '${sub.school_name}', '${sub.exam_name}', ${answers.filter(a => !String(a.question).includes('هشدار سیستم')).length})">ثبت نمره</button></div></div>`);
                     });
                     renderEssayTabs(box, groups);
                 }
@@ -817,7 +817,7 @@
             manualScores[subId][qIndex] = score; const container = document.getElementById(`score-btns-${subId}-${qIndex}`);
             container.querySelectorAll('.btn-score').forEach(btn => btn.classList.remove('active')); btnElement.classList.add('active');
             let total = 0; for (let key in manualScores[subId]) total += manualScores[subId][key];
-            document.getElementById(`total-score-${subId}`).innerText = total;
+            const qCount = Number(document.getElementById(`sub-${subId}`).dataset.qcount) || 10; const scaled = Math.max(0, Math.min(20, Math.round(total * 10 / qCount * 100) / 100)); document.getElementById(`total-score-${subId}`).innerText = scaled;
         }
 
         async function submitEssayGrade(id, studentName, schoolName, examName, totalQuestionsCount) {
@@ -871,7 +871,7 @@
 
         async function submitManualGrade() {
             const examName = document.getElementById('manualExamName').value.trim(), score = document.getElementById('manualScore').value, examType = document.getElementById('manualExamType').value, btn = document.getElementById('saveManualBtn');
-            if(!examName || score === '') return alert('پر کنید.');
+            if(!examName || score === '' || !(parseFloat(score) >= 0 && parseFloat(score) <= 20)) return alert('نمره باید بین ۰ تا ۲۰ باشد.');
             btn.disabled = true; btn.innerText = 'ذخیره...';
             const now = new Date(); const manualDate = now.toLocaleDateString('fa-IR') + ' - ' + now.toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' });
             try {

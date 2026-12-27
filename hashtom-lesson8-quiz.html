@@ -232,12 +232,12 @@ function showResult() {
   document.getElementById('quizScreen').classList.add('hidden');
   document.getElementById('resultScreen').classList.remove('hidden');
 
-  const score = Math.round((correct / questions.length) * 20);
+  const score = Math.round((correct / questions.length) * 20 * 10) / 10;
 
   // 🐛 اصلاح باگ: متغیر correctCount وجود نداشت، باید correct باشد
   submitScoreToTelegram(score, correct);
 if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, examName, Math.ceil((correct / QUESTIONS_COUNT) * 20), correct);
+  window.saveGradeToFirebase(studentName, document.title, score, correct);
 }
 
   // ==========================================

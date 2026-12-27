@@ -148,7 +148,6 @@
       <div class="score-num" id="score-display">0</div>
       <div class="score-text">از ۲۰</div>
 <p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>
-<p id="out-of-20-text" style="font-size:1.2rem; font-weight:700; color:#00838f; margin-bottom:15px;"></p>>
     </div>
     <p id="result-message" style="font-size:1.1rem; font-weight:700; margin-bottom:25px;"></p>
     <div class="result-stats">
@@ -342,17 +341,17 @@ if (typeof window.saveGradeToFirebase === 'function') {
   window.saveGradeToFirebase(studentName, document.title, score, correctCount);
 }
 // -- ارسال نمره به Web3Forms ----
-const examName = "هشتم - درس ۷ تستی"; // اسم این آزمون
+const examName = document.title; // اسم این آزمون
 
 // پیدا کردن نام دانش‌آموز (بر اساس کد خودت)
-const studentName = document.getElementById('student-name').value || "دانش‌آموز ناشناس"; 
+const studentNameInput = document.getElementById('student-name').value || studentName || "دانش‌آموز ناشناس"; 
 
 const formData = new FormData();
 formData.append("access_key", "a45e3cfb-d669-4853-95ad-d84fa9759109"); // 👈 کلیدت رو اینجا بذار
-formData.append("subject", "نمره جدید: " + studentName);
-formData.append("نام دانش‌آموز", studentName);
+formData.append("subject", "نمره جدید: " + studentNameInput);
+formData.append("نام دانش‌آموز", studentNameInput);
 formData.append("نام آزمون", examName);
-formData.append("نمره (درصد)", score);
+formData.append("نمره (از ۲۰)", score);
 formData.append("تعداد درست", correctCount);
 
 fetch("https://api.web3forms.com/submit", {
