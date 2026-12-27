@@ -411,7 +411,7 @@ function sendToTelegram() {
     const correctCount = Math.round(score / 2);
     submitScoreToTelegram(score, correctCount);
 if (typeof window.saveGradeToFirebase === 'function') {
-  window.saveGradeToFirebase(studentName, document.title, Math.ceil((correctCount / selectedQuestions.length) * 20), correctCount);
+  window.saveGradeToFirebase(studentName, document.title, score, correctCount);
 }
     console.log("✅ نمره به تلگرام ارسال شد:", { score, correctCount });
   } catch (err) {

@@ -322,7 +322,9 @@
             }
             
             let correctKey = "";
-            if (q.type === 'essay' || q.type === 'jakhali') {
+            if (q.type === 'jakhali') {
+                correctKey = Array.isArray(q.answer) ? q.answer.join(' / ') : (q.answer || "تصحیح دستی");
+            } else if (q.type === 'essay') {
                 correctKey = q.key || "تصحیح دستی";
             } else {
                 correctKey = q.options[q.answer];

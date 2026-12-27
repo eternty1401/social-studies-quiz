@@ -283,7 +283,7 @@ function finishQuiz() {
   let correct = 0;
   quizQuestions.forEach((q, i) => { if (userAnswers[i] === q.correctIndex) correct++; });
   const wrong   = TOTAL_QUESTIONS - correct;
-  const score20 = Math.round((correct / TOTAL_QUESTIONS) * 20);
+  const score20 = Math.round((correct / TOTAL_QUESTIONS) * 20 * 10) / 10;
   const percent = Math.round((correct / TOTAL_QUESTIONS) * 100);
 
   const studentName = (document.getElementById("studentName").value || "دانش‌آموز").trim();

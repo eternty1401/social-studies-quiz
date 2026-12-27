@@ -773,7 +773,7 @@ document.getElementById('btnSaveGrades').addEventListener('click', async functio
   let invalid = false;
   inputs.forEach(inp => {
     const max = Number(inp.max);
-    if (inp.value.trim() !== '' && Number(inp.value) > max){
+    if (inp.value.trim() !== '' && (Number(inp.value) > max || Number(inp.value) < 0 || !Number.isFinite(Number(inp.value)))){
       inp.classList.add('invalid');
       invalid = true;
     }

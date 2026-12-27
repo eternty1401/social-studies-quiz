@@ -476,7 +476,7 @@
             }
             let totalScore = 0, validExamsCount = 0;
             grades.forEach(g => {
-                if (g.score > 0) { totalScore += parseInt(g.score); validExamsCount++; }
+                if (g.score > 0) { totalScore += parseFloat(g.score) || 0; validExamsCount++; }
                 let scoreClass = "score-low"; if (g.score >= 17) scoreClass = "score-high"; else if (g.score >= 10) scoreClass = "score-mid";
                 let typeLabel = g.exam_type === 'tashrihi' ? '📝 تشریحی' : '✅ تستی', typeBadgeClass = g.exam_type === 'tashrihi' ? 'badge-tashrihi' : 'badge-testi';
                 const div = document.createElement('div');
