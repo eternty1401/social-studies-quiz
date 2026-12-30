@@ -23,7 +23,7 @@
   document.head.appendChild(st);
   var card = document.createElement('div'); card.className = 'pp-card'; card.innerHTML = '<div style="text-align:center;color:#888">در حال دریافت امتیازها...</div>';
   anchor.parentNode.insertBefore(card, anchor.nextSibling);
-  var K = { note: '📖 درسنامه', quiz: '📝 آزمون تستی', essay: '✍️ تشریحی', files: '🖼️ فایل‌ها', flash: '🃏 فلش‌کارت', game: '🔤 بازی', exam: '🎓 فلش آزمون ترم', final: '🏆 آزمون جامع', bonus: '🎁 پاداش درس' };
+  var K = { note: '📖 درسنامه', quiz: '📝 آزمون تستی', essay: '✍️ تشریحی', files: '🖼️ فایل‌ها', flash: '🃏 فلش‌کارت', game: '🔤 بازی', exercise: '✏️ تمرین', exam: '🎓 فلش آزمون ترم', final: '🏆 آزمون جامع', bonus: '🎁 پاداش درس' };
   var PK = { haftom: 'هفتم', hashtom: 'هشتم', nohom: 'نهم' };
   Promise.all([post('summary'), post('board')]).then(function (r) {
     var s = r[0], b = r[1];
@@ -37,7 +37,7 @@
     h += '</div><div style="font-weight:700;margin-bottom:6px">پیشرفت درس‌ها (بستهٔ پایهٔ ' + PK[s.pkg] + ')</div><div class="pp-grid">';
     for (var i = 1; i <= 24; i++) {
       var L = s.lessons[s.pkg + '-' + i] || {}, n = Object.keys(L).length;
-      h += '<div class="pp-l ' + (n >= 6 ? 'd' : n ? 'p' : '') + '">درس ' + fa(i) + '<br>' + fa(n) + '/۶</div>';
+      h += '<div class="pp-l ' + (n >= 7 ? 'd' : n ? 'p' : '') + '">درس ' + fa(i) + '<br>' + fa(n) + '/۷</div>';
     }
     h += '</div><div style="font-weight:700;margin-bottom:6px">🏅 برترین‌های کلاس</div>';
     (b.rows || []).forEach(function (x) { h += '<div class="pp-b' + (x.me ? ' me' : '') + '"><span>' + fa(x.rank) + '. ' + esc(x.name) + (x.me ? ' (شما)' : '') + '</span><span>' + fa(x.total) + '</span></div>'; });
