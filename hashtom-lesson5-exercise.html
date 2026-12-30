@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تمرین درس ۵: آسیب‌های اجتماعی و پیشگیری از آنها (پایه هشتم)</title>
+<link rel="stylesheet" href="lesson-polish.css">
+<style>
+body{font-family:'Vazirmatn',Tahoma,Arial,sans-serif;background:#f7f9f9;background-image:radial-gradient(#d1d5db 1px,transparent 1px);background-size:20px 20px;margin:0;padding:20px;color:#333}
+.container{max-width:600px;margin:0 auto}
+.head{background:linear-gradient(135deg,#1e7a8a,#39a7b6);color:#fff;border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 6px 18px rgba(30,122,138,.25)}
+.head h1{margin:0 0 6px;font-size:1.25rem}
+.head p{margin:0;opacity:.92;font-size:.9rem}
+.bar-wrap{background:#e2e8f0;border-radius:99px;height:12px;overflow:hidden;margin-bottom:6px}
+.bar{background:linear-gradient(90deg,#f4b942,#f59e0b);height:100%;width:0;transition:width .4s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:#64748b;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:20px;box-shadow:0 4px 14px rgba(0,0,0,.06);margin-bottom:14px}
+.kind{display:inline-block;background:#e0f2f7;color:#1e7a8a;border-radius:99px;padding:3px 12px;font-size:.78rem;font-weight:700;margin-bottom:10px}
+.q{font-size:1.05rem;font-weight:700;line-height:1.9;margin-bottom:14px}
+.opt{display:block;width:100%;text-align:right;font:inherit;background:#f8fafc;border:2px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer;line-height:1.8}
+.opt:hover{border-color:#39a7b6}
+.opt.sel{border-color:#1e7a8a;background:#e0f2f7}
+.opt.ok{border-color:#16a34a;background:#dcfce7}
+.opt.bad{border-color:#dc2626;background:#fee2e2}
+.opt:disabled{cursor:default;opacity:.95}
+.match-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match-grid .opt{margin:0;font-size:.92rem}
+.match-grid .opt.done{border-color:#16a34a;background:#dcfce7;opacity:.75}
+.order-slot{min-height:52px;border:2px dashed #cbd5e1;border-radius:12px;padding:8px;margin-bottom:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chip{background:#e0f2f7;border:2px solid #39a7b6;border-radius:99px;padding:6px 14px;font-size:.9rem}
+.feedback{border-radius:12px;padding:12px 14px;line-height:1.9;margin-top:6px;display:none}
+.feedback.ok{background:#dcfce7;color:#166534}
+.feedback.bad{background:#fee2e2;color:#991b1b}
+.btn{display:block;width:100%;font:inherit;font-weight:700;border:none;border-radius:12px;padding:14px;cursor:pointer;background:#1e7a8a;color:#fff;font-size:1rem}
+.btn:disabled{background:#cbd5e1;cursor:default}
+.btn.gold{background:#f4b942;color:#7c4a03}
+.score-big{font-size:2.6rem;font-weight:900;color:#1e7a8a;text-align:center;margin:8px 0}
+.center{text-align:center}
+.stars{font-size:2rem;text-align:center;letter-spacing:6px}
+.back{display:inline-block;margin-top:10px;color:#1e7a8a;font-weight:700;text-decoration:none}
+.note{font-size:.85rem;color:#64748b;line-height:1.9}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="head">
+    <h1>✏️ تمرین درس ۵: آسیب‌های اجتماعی و پیشگیری از آنها</h1>
+    <p>مطالعات اجتماعی پایه هشتم — تمرین را کامل کن تا امتیازش به پنل دانش‌آموزی‌ات اضافه شود.</p>
+  </div>
+  <div class="bar-wrap"><div class="bar" id="bar"></div></div>
+  <div class="meta"><span id="step"></span><span id="points-live"></span></div>
+  <div id="app"></div>
+  <a class="back" href="hashtom-lesson5-files.html">← برگشت به فایل‌های درس</a>
+</div>
+<script>
+var EXERCISE = {"activities": [{"answer": 1, "options": ["هویت‌جویی", "استقلال‌طلبی", "هیجان‌طلبی", "پرخاشگری"], "q": "نوجوانی دوست دارد خودش تصمیم بگیرد و دربارهٔ مسائل نظر بدهد. این ویژگی دوران نوجوانی چه نام دارد؟", "type": "choice", "why": "استقلال‌طلبی یعنی نوجوان دوست دارد خودش تصمیم بگیرد و وابستگی‌اش به دیگران کم شود."}, {"answer": 0, "options": ["مهارت نه گفتن", "پرخاشگری", "فرار از مشکلات", "تقلید از دیگران"], "q": "دوستی تو را به کاری دعوت می‌کند که به سلامتت آسیب می‌زند و تو با احترام قبول نمی‌کنی. کدام مهارت را به کار برده‌ای؟", "type": "choice", "why": "نداشتن مهارت «نه گفتن» از علت‌های گرفتار شدن در آسیب‌هایی مانند اعتیاد است."}, {"answer": 2, "options": ["استقلال‌طلبی", "هویت‌جویی", "پرخاشگری و نزاع", "تجربه‌کردن سالم"], "q": "دانش‌آموزی هنگام عصبانیت وسایل کلاس را می‌شکند و به دیگران ناسزا می‌گوید. این رفتار نمونهٔ چیست؟", "type": "choice", "why": "آزار دیگران و شکستن و تخریب وسایل از نشانه‌های پرخاشگری و نزاع است."}, {"answer": 1, "options": ["هیجان‌طلبی", "هویت‌جویی", "اعتیاد", "پرخاشگری"], "q": "نوجوانی می‌پرسد «من کیستم و هدفم در زندگی چیست؟» این پرسش نشانهٔ کدام ویژگی است؟", "type": "choice", "why": "هویت‌جویی یعنی نوجوان می‌خواهد خودش را بشناسد و بداند هدفش در زندگی چیست."}, {"answer": true, "q": "هر نوجوانی نخست باید خودش از خود مراقبت کند و از رفتارهای آسیب‌زننده به سلامت بدنی و روانی بپرهیزد.", "type": "truefalse", "why": "در درسنامه آمده است که نخست هر نوجوان باید خودش از خود مراقبت کند."}, {"answer": false, "q": "فرار از مشکلات زندگی راه خوبی برای دور ماندن از اعتیاد است.", "type": "truefalse", "why": "فرار از مشکلات زندگی از علت‌های روی آوردن به اعتیاد به مواد مخدر شمرده شده است."}, {"pairs": [["هویت‌جویی", "شناختن خود و هدف زندگی"], ["استقلال‌طلبی", "تصمیم‌گیری و انتخاب به دست خود نوجوان"], ["پرخاشگری", "آزار دیگران و تخریب وسایل"], ["آسیب اجتماعی", "پدیدهٔ نامطلوب و مضر برای سلامت اجتماعی"]], "q": "هر مورد را به توضیحش وصل کن", "type": "match"}, {"answer": 1, "options": ["فقط بزرگسالان", "نوجوانان", "فقط معلمان", "فقط والدین"], "q": "قانون از حقوق همهٔ افراد از جمله ...... حمایت می‌کند.", "type": "fill", "why": "قانون از حقوق همهٔ افراد از جمله نوجوانان حمایت می‌کند."}]};
+var PKG='hashtom', LESSON='5';
+var fa=function(n){return String(n).replace(/\d/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]})};
+var app=document.getElementById('app'), bar=document.getElementById('bar'),
+    stepEl=document.getElementById('step'), liveEl=document.getElementById('points-live');
+var idx=0, score=0, total=EXERCISE.activities.length, startTime=Date.now();
+var KINDS={choice:'🎯 سؤال موقعیتی',truefalse:'✅ درست یا نادرست؟',match:'🔗 وصل کن',order:'🧩 مرتب کن',fill:'✍️ جای خالی'};
+function esc(s){return String(s).replace(/[&<>\"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function updateMeta(){bar.style.width=(idx/total*100)+'%';stepEl.textContent='فعالیت '+fa(Math.min(idx+1,total))+' از '+fa(total);liveEl.textContent='امتیاز تمرین تا اینجا: '+fa(score)}
+function render(){
+  updateMeta();
+  if(idx>=total)return finish();
+  var a=EXERCISE.activities[idx], h='<div class="card"><span class="kind">'+KINDS[a.type]+'</span><div class="q">'+esc(a.q)+'</div><div id="zone"></div><div class="feedback" id="fb"></div></div><button class="btn" id="next" disabled>'+(idx===total-1?'دیدن نتیجه 🏁':'فعالیت بعدی ←')+'</button>';
+  app.innerHTML=h;
+  var zone=document.getElementById('zone'), fb=document.getElementById('fb'), next=document.getElementById('next');
+  next.onclick=function(){idx++;render()};
+  function done(ok,why){
+    if(ok)score+=10;
+    fb.className='feedback '+(ok?'ok':'bad');fb.style.display='block';
+    fb.innerHTML=(ok?'🎉 آفرین! درست گفتی. ':'💡 اشکالی نداره، یاد بگیر: ')+esc(why||'');
+    next.disabled=false;updateMeta();
+  }
+  if(a.type==='choice'||a.type==='fill'){
+    var order=shuffle(a.options.map(function(o,i){return{t:o,i:i}}));
+    order.forEach(function(o){
+      var b=document.createElement('button');b.className='opt';b.textContent=o.t;
+      b.onclick=function(){
+        zone.querySelectorAll('.opt').forEach(function(x){x.disabled=true});
+        var ok=o.i===a.answer;
+        b.classList.add(ok?'ok':'bad');
+        if(!ok)zone.querySelectorAll('.opt').forEach(function(x,k){if(order[k].i===a.answer)x.classList.add('ok')});
+        done(ok,a.why);
+      };
+      zone.appendChild(b);
+    });
+  }else if(a.type==='truefalse'){
+    [['درست است ✅',true],['نادرست است ❌',false]].forEach(function(o){
+      var b=document.createElement('button');b.className='opt';b.textContent=o[0];
+      b.onclick=function(){
+        zone.querySelectorAll('.opt').forEach(function(x){x.disabled=true});
+        var ok=o[1]===a.answer;b.classList.add(ok?'ok':'bad');done(ok,a.why);
+      };
+      zone.appendChild(b);
+    });
+  }else if(a.type==='match'){
+    var left=shuffle(a.pairs.map(function(p,i){return{t:p[0],i:i}}));
+    var right=shuffle(a.pairs.map(function(p,i){return{t:p[1],i:i}}));
+    var grid=document.createElement('div');grid.className='match-grid';
+    var colL=document.createElement('div'),colR=document.createElement('div');
+    colL.style.display=colR.style.display='flex';colL.style.flexDirection=colR.style.flexDirection='column';colL.style.gap=colR.style.gap='10px';
+    var sel=null,matched=0,mistakes=0;
+    left.forEach(function(o){
+      var b=document.createElement('button');b.className='opt';b.textContent=o.t;b.dataset.i=o.i;
+      b.onclick=function(){if(b.classList.contains('done'))return;colL.querySelectorAll('.opt').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');sel=b};
+      colL.appendChild(b);
+    });
+    right.forEach(function(o){
+      var b=document.createElement('button');b.className='opt';b.textContent=o.t;b.dataset.i=o.i;
+      b.onclick=function(){
+        if(!sel||b.classList.contains('done'))return;
+        if(sel.dataset.i===b.dataset.i){sel.classList.add('done');b.classList.add('done');sel.classList.remove('sel');sel=null;matched++;
+          if(matched===a.pairs.length)done(mistakes===0,mistakes===0?'همهٔ جفت‌ها را درست وصل کردی.':'جفت‌ها کامل شد؛ دفعهٔ بعد بدون اشتباه وصلشان کن.');}
+        else{mistakes++;b.classList.add('bad');setTimeout(function(){b.classList.remove('bad')},700)}
+      };
+      colR.appendChild(b);
+    });
+    grid.appendChild(colL);grid.appendChild(colR);zone.appendChild(grid);
+    var hint=document.createElement('p');hint.className='note';hint.textContent='اول روی مورد سمت راست بزن، بعد توضیح درستش را از سمت چپ انتخاب کن.';zone.appendChild(hint);
+  }else if(a.type==='order'){
+    var slot=document.createElement('div');slot.className='order-slot';
+    slot.innerHTML='<span class="note">به ترتیب درست روی موردها بزن تا اینجا چیده شوند:</span>';
+    var pool=document.createElement('div');var picked=[];
+    shuffle(a.items).forEach(function(t){
+      var b=document.createElement('button');b.className='opt';b.textContent=t;
+      b.onclick=function(){
+        b.disabled=true;b.style.opacity=.4;picked.push(t);
+        var c=document.createElement('span');c.className='chip';c.textContent=fa(picked.length)+'. '+t;slot.appendChild(c);
+        if(picked.length===a.items.length){
+          var ok=picked.every(function(x,i){return x===a.items[i]});
+          done(ok,ok?'ترتیب را دقیق چیدی.':'ترتیب درست: '+a.items.join(' ← '));
+        }
+      };
+      pool.appendChild(b);
+    });
+    zone.appendChild(slot);zone.appendChild(pool);
+  }
+}
+function finish(){
+  bar.style.width='100%';stepEl.textContent='تمرین تمام شد';liveEl.textContent='';
+  var max=total*10, pct=Math.round(score/max*100);
+  var stars=pct>=90?'⭐⭐⭐':pct>=70?'⭐⭐☆':pct>=50?'⭐☆☆':'☆☆☆';
+  var name='';try{name=localStorage.getItem('student_name')||''}catch(e){}
+  app.innerHTML='<div class="card center"><div class="stars">'+stars+'</div>'+
+    '<div class="score-big">'+fa(score)+' از '+fa(max)+'</div>'+
+    '<p>'+(pct>=70?'آفرین'+(name?' '+esc(name):'')+'! تمرین این درس را خوب انجام دادی. 🎉':'تمرین تمام شد؛ درسنامه را یک بار دیگر بخوان و دوباره تلاش کن تا امتیاز بیشتری بگیری.')+'</p>'+
+    '<p class="note" id="pts-msg">'+(name?'در حال ثبت امتیاز در پنل دانش‌آموزی...':'برای ثبت امتیاز، اول از پنل دانش‌آموزی وارد شو و بعد تمرین را انجام بده.')+'</p></div>'+
+    '<button class="btn gold" onclick="location.reload()">🔁 انجام دوبارهٔ تمرین</button>'+
+    '<a class="back" href="student-panel.html">مشاهدهٔ پنل دانش‌آموزی و امتیازها ←</a>';
+  if(!name)return;
+  var school='';try{school=localStorage.getItem('school_name')||''}catch(e){}
+  var secs=Math.max(1,Math.round((Date.now()-startTime)/1000));
+  fetch('https://api.motadars.ir/pts_api.php',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'award',student_name:name,school_name:school,pkg:PKG,lesson:LESSON,kind:'exercise',score:score,secs:secs})})
+    .then(function(r){return r.json()}).then(function(d){
+      var m=document.getElementById('pts-msg');
+      if(d.status==='success')m.textContent=d.gained>0?('🎉 '+fa(d.gained)+' امتیاز به پنل دانش‌آموزی‌ات اضافه شد.'):'امتیاز این تمرین قبلاً برایت ثبت شده است.';
+      else if(d.status==='denied')m.textContent='امتیاز فقط از بستهٔ پایهٔ خودت ثبت می‌شود.';
+      else m.textContent='ثبت امتیاز انجام نشد؛ نتیجهٔ تمرینت همین‌جا محفوظ است.';
+    }).catch(function(){var m=document.getElementById('pts-msg');if(m)m.textContent='اتصال برای ثبت امتیاز برقرار نشد.'});
+}
+render();
+</script>
+</body>
+</html>
