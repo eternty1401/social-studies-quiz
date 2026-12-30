@@ -171,7 +171,27 @@
             </div>
         </div>
         <a href="infographic-hashtom-lesson2.svg" target="_blank"><img src="infographic-hashtom-lesson2.svg" alt="اینفوگرافی درس ۲ تعاون (۲)" style="width:100%;border-radius:12px;margin-bottom:12px;" loading="lazy"></a>
-        <a href="infographic-hashtom-lesson2.svg" download class="btn btn-primary">📥 دانلود اینفوگرافی</a>
+        <button type="button" class="btn btn-primary" onclick="downloadInfographic(this)">📥 دانلود اینفوگرافی</button>
+    <script>
+    function downloadInfographic(btn){
+      var card = btn.closest('.download-card') || btn.parentElement;
+      var img = card.querySelector('img');
+      var name = (img.getAttribute('src')||'infographic').replace('.svg','.png');
+      var im = new Image();
+      im.onload = function(){
+        var c = document.createElement('canvas');
+        c.width = im.naturalWidth; c.height = im.naturalHeight;
+        c.getContext('2d').drawImage(im,0,0);
+        c.toBlob(function(b){
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(b); a.download = name; a.click();
+          setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+        },'image/png');
+      };
+      im.src = img.getAttribute('src');
+    }
+    </script>
+
     </div>
 
 
